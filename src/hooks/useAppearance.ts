@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isNativeApp, setStatusBarTheme } from '../lib/native'
 
 export type AppearancePreference = 'auto' | 'light' | 'dark'
 
@@ -22,6 +23,7 @@ function applyTheme(preference: AppearancePreference) {
   root.style.colorScheme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b14' : '#f3f6fc')
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default')
+  if (isNativeApp) setStatusBarTheme(theme).catch(() => {})
 }
 
 export function useAppearance() {

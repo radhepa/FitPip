@@ -1,5 +1,7 @@
 /** Small bits of physical feedback: a buzz on phones that support it, and a confetti burst. */
 
+import { isNativeApp, nativeBuzz } from '../lib/native'
+
 // One query object for the whole app: matchMedia() parses the query again on every call, and this is
 // asked on every render of an animated number and on every tab tap.
 let reducedMotionQuery: MediaQueryList | null | undefined
@@ -10,8 +12,12 @@ export function reduceMotion(): boolean {
   return reducedMotionQuery?.matches ?? false
 }
 
-/** A short vibration (Android; iOS Safari ignores it). */
+/** A short vibration (Android; iOS Safari ignores it, the iPhone app taps instead). */
 export function buzz(pattern: number | number[] = 12): void {
+  if (isNativeApp) {
+    nativeBuzz(pattern).catch(() => {})
+    return
+  }
   try {
     navigator.vibrate?.(pattern)
   } catch {

@@ -1,8 +1,11 @@
+import { isNativeApp, shareFileNatively } from './native'
+
 /**
  * Hands a file to the person: the share sheet on a phone (Save to Files, AirDrop, mail...), a
  * download elsewhere. Resolves false if they closed the share sheet without choosing anything.
  */
 export async function saveFile(file: { name: string; type: string; text: string }): Promise<boolean> {
+  if (isNativeApp) return shareFileNatively(file)
   const blob = new Blob([file.text], { type: file.type })
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
   if (touch && typeof File === 'function' && typeof navigator.canShare === 'function') {

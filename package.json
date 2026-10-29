@@ -10,9 +10,18 @@
     "test": "vitest run",
     "lint": "oxlint",
     "icons": "node scripts/generate-icons.mjs",
-    "badges": "node scripts/generate-badges.mjs"
+    "badges": "node scripts/generate-badges.mjs",
+    "ios:assets": "node scripts/generate-ios-assets.mjs",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.4",
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@supabase/supabase-js": "^2.116.0",
@@ -23,6 +32,7 @@
     "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",

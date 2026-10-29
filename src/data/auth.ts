@@ -1,4 +1,6 @@
 import type { Session as SupabaseSession } from '@supabase/supabase-js'
+import { brand } from '../config/brand'
+import { isNativeApp } from '../lib/native'
 import { isConfigured, supabase } from '../lib/supabase'
 import { GUEST_USER_ID, isGuestMode, setGuestMode } from './guest'
 
@@ -110,13 +112,13 @@ export async function signUp(email: string, password: string): Promise<boolean> 
   return data.session === null
 }
 
-/** Where the reset email links to. */
+/** Where the reset email links to (on the website: the iPhone app's own address can't be opened from mail). */
 export const RESET_PATH = '/reset-password'
 
 /** Emails a link to choose a new password. Says nothing about whether the address has an account. */
 export async function requestPasswordReset(email: string): Promise<void> {
   if (!isConfigured) throw new Error('Accounts are not configured yet.')
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${RESET_PATH}` })
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${isNativeApp ? brand.webUrl : window.location.origin}${RESET_PATH}` })
   if (error) throw error
 }
 

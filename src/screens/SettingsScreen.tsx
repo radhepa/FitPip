@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button'
+import { DeleteAccountSheet } from '../components/DeleteAccountSheet'
 import { PageHeader } from '../components/PageHeader'
 import { RestSetting } from '../components/RestSetting'
 import { SyncCard } from '../components/SyncCard'
@@ -52,6 +53,7 @@ export function SettingsScreen() {
   const { unit, setUnit, distanceUnit, setDistanceUnit, restSeconds, setRestSeconds } = useSettings()
   const [message, setMessage] = useState<{ text: string; key: number } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const exportFile = (make: () => Promise<ExportFile>) =>
     run(async () => {
@@ -162,6 +164,14 @@ export function SettingsScreen() {
             }>
             Sign out
           </Button>
+          {session && !session.guest && (
+            <>
+              <Button variant="ghost" block className="mt-2 !text-danger" disabled={busy} onClick={() => setDeleting(true)}>
+                Delete account
+              </Button>
+              <DeleteAccountSheet open={deleting} userId={session.user.id} email={session.user.email} onClose={() => setDeleting(false)} />
+            </>
+          )}
         </Card>
       </div>
     </>

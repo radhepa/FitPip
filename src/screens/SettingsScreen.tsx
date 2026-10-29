@@ -6,6 +6,7 @@ import { PageHeader } from '../components/PageHeader'
 import { RestSetting } from '../components/RestSetting'
 import { SyncCard } from '../components/SyncCard'
 import { Toast } from '../components/Toast'
+import { brand } from '../config/brand'
 import { signOut } from '../data/auth'
 import { loadStarterExercises } from '../data/exercises'
 import { exportEverything, exportWeighIns, exportWorkouts, type ExportFile } from '../data/export'
@@ -172,6 +173,13 @@ export function SettingsScreen() {
               <DeleteAccountSheet open={deleting} userId={session.user.id} email={session.user.email} onClose={() => setDeleting(false)} />
             </>
           )}
+        </Card>
+
+        <Card title="About">
+          <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+            <Link to="/privacy" className="app-button button-secondary w-full">Privacy policy</Link>
+            <a href={brand.supportUrl} target="_blank" rel="noreferrer" className="app-button button-secondary w-full">Help and feedback</a>
+          </div>
         </Card>
       </div>
     </>

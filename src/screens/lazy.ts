@@ -35,6 +35,7 @@ export const ExerciseDetailScreen = screen(() => import('./ExerciseDetailScreen'
 export const HistoryScreen = screen(() => import('./HistoryScreen'), 'HistoryScreen')
 export const NotFoundScreen = screen(() => import('./NotFoundScreen'), 'NotFoundScreen')
 export const PlanScreen = screen(() => import('./PlanScreen'), 'PlanScreen')
+export const PrivacyScreen = screen(() => import('./PrivacyScreen'), 'PrivacyScreen')
 export const ProfileScreen = screen(() => import('./ProfileScreen'), 'ProfileScreen')
 export const ProgressScreen = screen(() => import('./ProgressScreen'), 'ProgressScreen')
 export const ResetPasswordScreen = screen(() => import('./ResetPasswordScreen'), 'ResetPasswordScreen')

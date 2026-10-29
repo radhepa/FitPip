@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Pip } from '../components/Pip'
 import { ErrorBanner } from '../components/feedback'
@@ -123,6 +123,9 @@ export function LoginScreen() {
       >
         {mode === 'in' ? 'No account yet? Create one' : 'Already have an account? Sign in'}
       </button>
+      <Link to="/privacy" className="mt-1 block min-h-11 py-3 text-center text-xs text-muted underline underline-offset-4">
+        Privacy policy
+      </Link>
       </section>
       </div>
     </main>

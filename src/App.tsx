@@ -13,6 +13,7 @@ import {
   NotFoundScreen,
   PlanScreen,
   preloadScreens,
+  PrivacyScreen,
   ProfileScreen,
   ProgressScreen,
   ResetPasswordScreen,
@@ -38,6 +39,7 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<ResetPasswordScreen />} />
+              <Route path="/privacy" element={<PrivacyScreen />} />
               <Route element={<RequireAuth />}>
                 <Route path="welcome" element={<WelcomeScreen />} />
                 <Route element={<RequireOnboarding />}>

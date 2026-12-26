@@ -10,6 +10,6 @@ export function StartingRankCard({ result }: { result: AssessmentResult }) {
       <div><p className="text-xs font-bold text-muted">FITNESS ASSESSMENT</p><h2 className="m-0 font-display text-xl font-extrabold">{rankInfo(result.rank).name} starting rank</h2></div>
     </div>
     <p className="mt-3 text-sm text-muted">{result.answered ? `Your starting estimate from ${result.answered} exercise${result.answered === 1 ? '' : 's'}.` : 'Your starting point until you have exercise scores.'} Your overall rank is calculated separately from logged workouts.</p>
-    <Link to="/welcome" state={{ returnTo: '/profile' }} className="app-button button-secondary mt-3 w-full">Review or retake assessment</Link>
+    <Link to="/welcome" state={{ returnTo: '/profile' }} className="app-button button-secondary mt-3 w-full text-center">Review or retake assessment</Link>
   </section>
 }

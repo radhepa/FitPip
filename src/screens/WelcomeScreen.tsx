@@ -118,7 +118,7 @@ function AssessmentFlow({ initial }: { initial: WelcomeData }) {
           {draftError && <p role="status" className="mt-3 text-xs text-danger">Your draft couldn’t be saved. Keep this page open and try finishing again.</p>}
           <div className="welcome-actions">
             {step > 0 && <Button variant="secondary" disabled={busy} onClick={() => { setError(null); setStep((s) => s - 1) }}><BackIcon size="size-4" />Back</Button>}
-            <Button type="submit" variant="primary" className="flex-1" disabled={busy}>
+            <Button type="submit" variant="primary" disabled={busy}>
               {busy ? 'Saving…' : isResult ? 'Save my starting rank' : step === 5 ? 'Find my rank' : step === 0 ? 'Let’s begin' : 'Continue'}{!busy && <ChevronIcon size="size-4" />}
             </Button>
           </div>

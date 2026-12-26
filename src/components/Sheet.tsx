@@ -56,8 +56,8 @@ function SheetDialog({ title, onClose, children, footer }: Omit<Props, 'open'>) 
         >
           <div {...grab} className="shrink-0 cursor-grab touch-none select-none active:cursor-grabbing">
             <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-strong/60" aria-hidden="true" />
-            <div className="flex items-center justify-between px-4 pt-2 pb-1">
-              <h2 className="font-display text-xl font-extrabold">{title}</h2>
+            <div className="flex items-center justify-between gap-3 px-4 pt-2 pb-1">
+              <h2 className="min-w-0 wrap-anywhere font-display text-xl leading-tight font-extrabold">{title}</h2>
               <button type="button" aria-label="Close" onClick={onClose} className="icon-button">
                 ×
               </button>

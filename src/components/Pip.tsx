@@ -82,7 +82,7 @@ export function Pip({ pose = 'idle', size = 140, build = 0, line, reaction, reac
                   <g className="pip-head">
                     <g className="pip-head-follow">
                       <g transform={mood === 'sleep' ? undefined : `translate(0 ${5 - 10 * build})`}>
-                        <PipFace id={id} mood={mood} />
+                        <PipFace id={id} mood={mood} build={build} />
                       </g>
                     </g>
                   </g>

@@ -1,18 +1,8 @@
+import { PIP_STAGES, TRAINING_DAYS_PER_WEEK } from '../../config/pip/growth'
 import type { BegunSession, SetRow } from '../../types/db'
 import { daysBetween } from './time'
 
-// A design timeline for Pip. The reference year is a pacing choice, independent of body measurements.
-export const TRAINING_DAYS_PER_WEEK = 3
-const GROWTH_RATE = 1.25
-const milestone = (referenceWeeks: number) => Math.ceil(referenceWeeks * TRAINING_DAYS_PER_WEEK / GROWTH_RATE)
-
-export const PIP_STAGES = [
-  { number: 1, name: 'Rookie', start: 0 },
-  { number: 2, name: 'Regular', start: milestone(5) },
-  { number: 3, name: 'Athlete', start: milestone(15) },
-  { number: 4, name: 'Powerhouse', start: milestone(30) },
-  { number: 5, name: 'Peak', start: milestone(52) },
-] as const
+export { PIP_STAGES, TRAINING_DAYS_PER_WEEK }
 export const REST_DAYS = 14
 export const DAYS_PER_STEP_BACK = 3
 const MAX = PIP_STAGES[PIP_STAGES.length - 1].start
@@ -36,7 +26,7 @@ export interface PipGrowth {
   build: number
   trainingDays: number
   /** Only the first finish on the latest training date can claim that day's credit. */
-  latest: { sessionId: string; age: number; advanced: boolean; comeback: boolean } | null
+  latest: { sessionId: string; age: number; advanced: boolean; regained: boolean; comeback: boolean } | null
 }
 
 function stageAt(steps: number): Stage {
@@ -57,10 +47,14 @@ export const weeksToStage = (remaining: number) => Math.ceil(remaining / TRAININ
  */
 export function pipGrowth({ sessions, sets, now }: {
   sessions: readonly Pick<BegunSession, 'id' | 'started_at' | 'ended_at'>[]
-  sets: readonly Pick<SetRow, 'session_id'>[]
+  sets: readonly Pick<SetRow, 'session_id' | 'reps' | 'duration_seconds' | 'distance_m'>[]
   now: Date
 }): PipGrowth {
-  const logged = new Set(sets.map(set => set.session_id))
+  const logged = new Set<string>()
+  for (const set of sets) {
+    // A saved row can still be empty, for example after a correction or import.
+    if (set.reps > 0 || (set.duration_seconds ?? 0) > 0 || (set.distance_m ?? 0) > 0) logged.add(set.session_id)
+  }
   const days = new Map<number, { id: string; end: number }>()
   for (const session of sessions) {
     if (!session.ended_at || !logged.has(session.id)) continue
@@ -85,13 +79,16 @@ export function pipGrowth({ sessions, sets, now }: {
     const earned = Math.min(UNITS_PER_STEP, available)
     available -= earned
     units = Math.min(before + earned, MAX * UNITS_PER_STEP)
+    const reached = stageAt(units / UNITS_PER_STEP)
+    const advanced = before < reached.start * UNITS_PER_STEP
+    const regained = advanced && best >= reached.start * UNITS_PER_STEP
+    latest = { sessionId: id, age, advanced, regained, comeback: gap > REST_DAYS }
     best = Math.max(best, units)
-    latest = { sessionId: id, age, advanced: stageAt(before / UNITS_PER_STEP) !== stageAt(units / UNITS_PER_STEP), comeback: gap > REST_DAYS }
   }
 
   const steps = afterBreak(units, latest?.age ?? 0) / UNITS_PER_STEP
   const stage = stageAt(steps)
-  const next = PIP_STAGES.find(item => item.start > steps) ?? null
+  const next = PIP_STAGES[stage.number] ?? null
   const progress = next ? (steps - stage.start) / (next.start - stage.start) : 1
   return {
     stage,
@@ -110,6 +107,7 @@ export function pipGrowth({ sessions, sets, now }: {
 export function growthReward(growth: PipGrowth, sessionId: string): string | null {
   const { latest, progress, stage, next } = growth
   if (!latest || latest.sessionId !== sessionId || latest.age > 1) return null
+  if (latest.regained) return `Pip is back at stage ${stage.number} · ${stage.name}!`
   if (latest.advanced) return `Pip reached stage ${stage.number} · ${stage.name}!`
   if (latest.comeback) return 'Back together. Pip’s training again!'
   if (!next) return 'Pip is holding Peak form!'

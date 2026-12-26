@@ -1,3 +1,4 @@
+import { stripeCount } from '../../config/pip/growth'
 import type { PipVisualMood } from './types'
 
 type Side = 'left' | 'right'
@@ -29,20 +30,27 @@ function Eye({ side, focused }: { side: Side; focused: boolean }) {
   )
 }
 
-function Headband() {
+function Headband({ build }: { build: number }) {
+  const stripes = stripeCount(build)
   return (
     <g data-part="headband">
       <path d="M78 63Q131 44 192 62L193 74Q140 57 77 76Z" fill="#244E82" opacity=".28" />
       <path d="M79 58Q130 39 191 57L194 70Q134 54 76 72Z" fill="#B8EFFF" />
       <path d="M78 62L79 58Q130 39 191 57Q135 43 78 62" fill="#E5FAFF" />
       <path d="M76 72L77 66Q89 61 102 61L96 64Q107 61 117 62Q97 65 76 72M194 70L191 57L176 54L184 60L173 59L187 68Z" fill="#8BD9F6" />
+      {Array.from({ length: stripes }, (_, index) => (
+        <g key={index} fill="#326CAC" transform={`translate(0 ${index * index * 0.48})`}>
+          <path d="M116 53L121 53L124 61L119 61Z" transform={`translate(${-9 * index} 0)`} />
+          <path d="M154 53L149 53L146 61L151 61Z" transform={`translate(${9 * index} 0)`} />
+        </g>
+      ))}
       <path d="M135 50L142 56L135 63L128 56Z" fill="#326CAC" />
       <path d="M128 56L135 50L142 56L135 54Z" fill="#599ED2" />
     </g>
   )
 }
 
-export function PipFace({ id, mood }: { id: string; mood: PipVisualMood }) {
+export function PipFace({ id, mood, build }: { id: string; mood: PipVisualMood; build: number }) {
   const happy = ['love', 'bounce', 'peekaboo', 'heart-hug', 'dance'].includes(mood)
   const grin = happy || ['cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea'].includes(mood)
   const focused = ['box', 'flex', 'lift', 'strong-finish'].includes(mood)
@@ -64,7 +72,7 @@ export function PipFace({ id, mood }: { id: string; mood: PipVisualMood }) {
       <path d="M78 98C86 94 87 80 101 76C117 71 123 85 125 93L120 105Q135 97 150 105L145 93C147 85 153 71 169 76C183 80 184 94 192 98L181 99L184 103L164 112H106L86 103L89 99Z" fill={`url(#${id}-cream)`} />
       <path d="M90 92Q102 102 117 96Q115 103 100 110L93 108L98 104ZM180 92Q168 102 153 96Q155 103 170 110L177 108L172 104Z" fill="#326CAC" />
       <path d="M84 103Q97 110 105 107C115 104 122 98 135 98C149 98 155 105 165 107Q173 110 186 103L174 114L178 114Q162 135 135 135Q108 135 92 114L96 114Z" fill={`url(#${id}-cream)`} />
-      <Headband />
+      <Headband build={build} />
       <g className="pip-brows" fill="#203A58">
         <path d={focused ? 'M95 71Q105 70 118 76L119 79Q103 77 95 71' : 'M95 74Q101 67 116 71Q119 72 118 75Q104 71 95 74'} />
         <path className="pip-brow--right" d={focused ? 'M175 71Q165 70 152 76L151 79Q167 77 175 71' : 'M175 74Q167 68 154 72Q151 73 152 76Q167 72 175 74'} />

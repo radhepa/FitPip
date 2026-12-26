@@ -26,12 +26,10 @@ export function habitMoments(facts: PipFacts): PipMoment[] {
   const out: PipMoment[] = []
   const { latest, stage, next, remaining } = facts.growth
   if (latest?.age === 0 && latest.advanced) {
-    const id = `habit:growth:${stage.number}`
-    const text = say(facts, id, [
-      'We made it to {stage}! Check out my flex.',
-      'I’m at {stage} now. Every one of those training days counted.',
-      'Stage {number} together! I think my sleeves just got a little tighter.',
-    ], { stage: stage.name, number: stage.number })
+    const id = `habit:${latest.regained ? 'regained' : 'growth'}:${stage.number}`
+    const text = latest.regained
+      ? `Back at ${stage.name} together. I remember this flex!`
+      : `Stage ${stage.number} · ${stage.name}! ${stage.line}`
     out.push(moment({ id, text, topic: 'habit', priority: 92, mood: 'flex', cooldownHours: 24 }))
   } else if (latest?.age === 0 && latest.comeback) {
     out.push(moment({ id: 'habit:reunion', text: 'First session back together. I missed this part.', topic: 'habit', priority: 82, mood: 'wave' }))

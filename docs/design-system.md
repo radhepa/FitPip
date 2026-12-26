@@ -141,22 +141,26 @@ Use the shared coat, dark and cream gradients for new poses. Reserve gold for pr
 His relaxed stance, small smile, training singlet and wrist wraps carry through from login to Today.
 Keep the eyes small enough for the brows to show a shift in focus during a lift.
 
-**Growth.** Pip’s design uses a 52-week reference year at three training days a week. A 1.25×
-pace turns milestones at 5, 15, 30 and 52 reference weeks into 12, 36, 72 and 125 steps.
-That puts Regular around week 4, Athlete at 12, Powerhouse at 24 and Peak at 42. Use these
-estimates for Pip only. People’s progress varies.
+**Growth.** Pip has 20 stages. At three training days a week, he reaches Starter around
+week 2, Athlete around week 24, All-Star around week 52 and Peak around week 104. The
+schedule in `src/config/pip/growth.ts` runs a fictional 130-week plan at 1.25× speed.
+That gives Pip 312 steps to Peak. Use these estimates for Pip only. People’s progress varies.
 
-A local date with a finished workout and at least one logged set earns up to one step. Three
-consecutive training days can count in full. As sessions get closer together, growth tapers
-toward three steps a week. Rest replenishes capacity without adding steps. After 14 days off,
-every three more days take Pip back one step. His stance, singlet, arms and calves change
-gradually while his face and colours stay consistent.
-`src/lib/pip/growth.ts` replays the workout history to calculate his current build and best stage.
-Weigh-ins and goals have no effect. Keep the dialogue encouraging at every stage.
+Each local workout start date earns up to one step. A finished session must have a set with
+positive reps, duration or distance. Three consecutive training days can count in full.
+As sessions get closer together, growth tapers toward three steps a week. Rest replenishes
+capacity without adding steps. After 14 days off, every three more days take Pip back one step.
+His stance, singlet, arms and calves change gradually while his face and colours stay consistent.
+Add a blue stripe on each side of the headband at stages 5, 10, 15 and 20.
 
-The growth row on Today opens a preview of all five stages. Only the large portrait in that
-sheet changes when previewing a stage. A workout celebration shows the day's progress once,
-alongside any personal record. Replaying a celebration leaves the history untouched.
+`src/lib/pip/growth.ts` replays the workout history to calculate his current build and best
+stage. Both update when the timeline or workout history changes. Weigh-ins and goals have
+no effect. Keep the dialogue encouraging when Pip regains a stage after a break.
+
+On Today, the growth panel lets people preview any stage with the slider or arrows and jump
+to milestones with the thumbnails. Keep actual progress visible during previews. Only the first
+qualifying workout to finish for each date gets a growth reward. Replaying a celebration
+leaves the history untouched.
 
 `Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`. The head, ears,
 eyes, shoulders, elbows, feet, tail and headband ties have separate pivots. Each forearm rotates

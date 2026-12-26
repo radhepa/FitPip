@@ -55,7 +55,7 @@ function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = t
         </p>
       </div>
       <PipTalk said={voice.said} onTalk={voice.talk} onChoose={voice.choose} />
-      {facts ? <PipGrowthPanel growth={facts.growth} /> : !voice.said && <div aria-hidden="true" className="h-12" />}
+      <PipGrowthPanel growth={facts?.growth} loading={!voice.said} />
     </div>
   )
 }

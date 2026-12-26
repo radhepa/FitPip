@@ -4,6 +4,7 @@
 .pip--jog .pip-action { animation: pip-stride .35s ease-in-out 8; }
 .pip--jog .pip-foot { animation: pip-step .7s ease-in-out 4; }
 .pip--jog .pip-arm { animation: pip-pump .7s ease-in-out 4; }
+.pip--jog .pip-forearm { transform: rotate(-55deg); }
 .pip--jog .pip-foot--right, .pip--jog .pip-arm--left { animation-direction: reverse; }
 .pip--jog .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
 .pip--jog .pip-band-ties { animation-duration: .35s; }
@@ -18,9 +19,9 @@
   75% { transform: translate(5px,4px) rotate(14deg) scale(.88); }
 }
 @keyframes pip-pump {
-  0%, 50%, 100% { transform: rotate(-24deg); }
-  25% { transform: rotate(-83deg) scale(1.1); }
-  75% { transform: rotate(42deg) scale(.88); }
+  0%, 50%, 100% { transform: rotate(-5deg); }
+  25% { transform: rotate(-68deg) scale(1.08); }
+  75% { transform: rotate(34deg) scale(.91); }
 }
 @keyframes pip-dust {
   from { transform: translateX(14px); opacity: 0; }
@@ -30,7 +31,7 @@
 
 .pip--clap .pip-arm { animation: pip-applause 2.8s var(--pip-ease) both; }
 .pip--clap .pip-action { animation: pip-clap-bob 2.8s ease-in-out both; }
-.pip-clap-flash { transform-origin: 135px 182px; animation: pip-clap-spark 2.8s ease-out both; }
+.pip-clap-flash { transform-origin: 135px 162px; animation: pip-clap-spark 2.8s ease-out both; }
 @keyframes pip-applause {
   0%, 100% { transform: none; }
   15%, 44% { transform: rotate(39deg); }
@@ -68,12 +69,19 @@
 }
 
 .pip--box .pip-arm { animation: pip-jab 1.4s ease-in-out 2; }
-.pip--box .pip-arm--right { animation-delay: -.7s; animation-iteration-count: 2.5; }
+.pip--box .pip-forearm { animation: pip-guard 1.4s ease-in-out 2; }
+@keyframes pip-guard {
+  0%, 40%, 100% { transform: rotate(-110deg); }
+  15% { transform: rotate(-70deg); }
+  24% { transform: rotate(5deg); }
+  74% { transform: rotate(-120deg); }
+}
+.pip--box .pip-arm--right, .pip--box .pip-arm--right .pip-forearm { animation-delay: -.7s; animation-iteration-count: 2.5; }
 .pip--box .pip-action { animation: pip-duck 1.4s ease-in-out 2; }
 @keyframes pip-jab {
-  0%, 35%, 100% { transform: rotate(-40deg); }
+  0%, 35%, 100% { transform: rotate(-20deg); }
   15% { transform: translateX(-4px) rotate(12deg) scale(.93); }
-  24% { transform: translate(-6px,-6px) rotate(66deg) scale(1.6); }
+  24% { transform: translate(-3px,-6px) rotate(73deg) scale(1.31); }
   74% { transform: rotate(-16deg) translateY(-11px); }
 }
 @keyframes pip-duck {
@@ -84,7 +92,7 @@
 
 .pip--breathe .pip-action { animation: pip-inhale 2.8s ease-in-out both; }
 .pip--breathe .pip-arm { animation: pip-open-chest 2.8s ease-in-out both; }
-.pip-exhale { transform-origin: 149px 145px; animation: pip-exhale 2.8s ease-out both; }
+.pip-exhale { transform-origin: 149px 121px; animation: pip-exhale 2.8s ease-out both; }
 @keyframes pip-inhale {
   0%, 100% { transform: scaleY(.98); }
   41%, 49% { transform: scale(1.035,1.06); }
@@ -102,7 +110,7 @@
 /* The award settles as Pip comes back up from his bow. */
 .pip--medal .pip-action { animation: pip-bow var(--pip-finish-time) ease-in-out both; }
 .pip--medal .pip-arm { animation: pip-present var(--pip-finish-time) var(--pip-ease) both; }
-.pip-medal { transform-origin: 135px 156px; animation: pip-award var(--pip-finish-time) ease-out both; }
+.pip-medal { transform-origin: 135px 138px; animation: pip-award var(--pip-finish-time) ease-out both; }
 @keyframes pip-bow {
   0%, 100% { transform: none; }
   22% { transform: scaleY(.91); }
@@ -124,12 +132,19 @@
 }
 
 .pip--lift .pip-arm { animation: pip-curl var(--pip-finish-time) ease-in-out both; }
+.pip--lift .pip-forearm { animation: pip-curl-elbows var(--pip-finish-time) ease-in-out both; }
+@keyframes pip-curl-elbows {
+  0%, 46% { transform: rotate(5deg); }
+  12%, 57% { transform: rotate(44deg); }
+  29%, 35%, 72%, 85% { transform: rotate(68deg); }
+  100% { transform: rotate(74deg); }
+}
 .pip--lift .pip-action { animation: pip-brace var(--pip-finish-time) ease-in-out both; }
 @keyframes pip-curl {
   0%, 46% { transform: rotate(9deg); }
   12%, 57% { transform: rotate(38deg); }
-  29%, 35%, 72%, 85% { transform: translateX(-12px) rotate(104deg) scale(1.12); }
-  100% { transform: rotate(78deg); }
+  29%, 35%, 72%, 85% { transform: translateX(-5px) rotate(78deg) scale(1.12); }
+  100% { transform: rotate(60deg); }
 }
 @keyframes pip-brace {
   0%, 100% { transform: none; }
@@ -139,13 +154,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pip--jog .pip-foot--right { transform: translateY(-12px) rotate(12deg); }
-  .pip--jog .pip-arm--left { transform: rotate(-80deg); }
+  .pip--jog .pip-arm--left { transform: rotate(-62deg); }
   .pip--clap .pip-arm { transform: rotate(-68deg); }
   .pip--idea .pip-head { transform: rotate(-10deg); }
   .pip--idea .pip-arm--right { transform: rotate(117deg); }
   .pip--box .pip-arm--left { transform: rotate(59deg) scale(1.35); }
-  .pip--box .pip-arm--right { transform: rotate(-38deg); }
+  .pip--box .pip-arm--right { transform: rotate(-16deg); }
+  .pip--box .pip-arm--right .pip-forearm { transform: rotate(-120deg); }
   :is(.pip--breathe, .pip--medal) .pip-arm { transform: rotate(51deg); }
-  .pip--lift .pip-arm { transform: translateX(-12px) rotate(104deg) scale(1.12); }
+  .pip--lift .pip-forearm { transform: rotate(68deg); }
+  .pip--lift .pip-arm { transform: translateX(-5px) rotate(78deg) scale(1.12); }
 }
 }

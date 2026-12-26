@@ -1,6 +1,4 @@
-import type { PipVisualMood } from './types'
-
-export function HandProp({ mood, id }: { mood: PipVisualMood; id: string }) {
+export function HandProp({ mood, id }: { mood: 'box' | 'lift'; id: string }) {
   if (mood === 'box') return (
     <g transform="rotate(15 89 200)">
       <rect x="74" y="175" width="30" height="16" rx="5" fill="#D9EFFF" />
@@ -9,7 +7,7 @@ export function HandProp({ mood, id }: { mood: PipVisualMood; id: string }) {
       <path d="M77 198Q78 191 87 190" stroke="#FFC4CB" strokeWidth="5" fill="none" strokeLinecap="round" />
     </g>
   )
-  if (mood === 'lift') return (
+  return (
     <g transform="rotate(13 89 200)">
       <path d="M58 196H120V205H58Z" fill="#91B7DB" />
       {[60, 103].map(x => (
@@ -22,17 +20,18 @@ export function HandProp({ mood, id }: { mood: PipVisualMood; id: string }) {
       <path d="M86 197V203M92 197V203" stroke="#91B7DB" strokeLinecap="round" strokeWidth="2" />
     </g>
   )
-  return null
 }
 
 export function GoldMedal({ id }: { id: string }) {
   return (
     <g className="pip-medal" strokeLinejoin="round">
-      <path d="M101 156L135 202L169 156L154 160L135 183L116 160Z" fill="#8BD9F6" />
-      <path d="M109 159L135 194L161 159" fill="none" stroke="#326CAC" strokeWidth="3" />
-      <circle cx="135" cy="193" r="22" fill={`url(#${id}-gold)`} stroke="#CF9343" strokeWidth="2" />
-      <circle cx="135" cy="193" r="16" fill="#DC9D48" stroke="#FFF7B9" strokeWidth="2" />
-      <path d="M135 179L139 188L149 189L142 196L143 205L135 200L127 205L128 196L121 189L131 188Z" fill="#FFF2BD" />
+      <path d="M107 132L135 178L163 132L149 134L135 160L121 134Z" fill="#8BD9F6" />
+      <path d="M114 133L135 169L156 133" fill="none" stroke="#326CAC" strokeWidth="3" />
+      <g transform="translate(0 -20)">
+        <circle cx="135" cy="193" r="22" fill={`url(#${id}-gold)`} stroke="#CF9343" strokeWidth="2" />
+        <circle cx="135" cy="193" r="16" fill="#DC9D48" stroke="#FFF7B9" strokeWidth="2" />
+        <path d="M135 179L139 188L149 189L142 196L143 205L135 200L127 205L128 196L121 189L131 188Z" fill="#FFF2BD" />
+      </g>
     </g>
   )
 }

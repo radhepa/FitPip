@@ -18,7 +18,7 @@ export function LoginScreen() {
     <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(3rem,12vh)] pb-8 md:px-8">
       <div className="mx-auto max-w-md">
         <div className="card card-hero mb-5 flex items-end gap-3 p-4">
-          <Pip pose="cheer" size={110} />
+          <Pip pose="idle" size={110} />
           <div className="mb-2 min-w-0">
             <p className="gradient-text font-display text-3xl font-extrabold">{brand.name}</p>
             <p className="text-sm font-semibold text-muted">Lift, run, swim, stretch. Pip keeps count.</p>

@@ -1,11 +1,16 @@
 @layer components {
 /* Ambient fidgets are brief moments within a quiet 24-second idle cycle. */
-.pip--idle .pip-arm--right { animation: pip-cheek-rub 24s ease-in-out infinite; }
+.pip--idle .pip-arm--right { animation: pip-wrist-check 24s ease-in-out infinite; }
+.pip--idle .pip-head-position { animation: pip-check-glance 24s ease-in-out infinite; transform-origin: 135px 135px; }
 .pip--idle .pip-foot--left { animation: pip-toe-tap 24s ease-in-out infinite; }
-@keyframes pip-cheek-rub {
+@keyframes pip-wrist-check {
   0%, 68%, 88%, 100% { transform: rotate(0); }
-  74%, 82% { transform: translateX(-7px) rotate(126deg) scaleY(1.34); }
-  76%, 80% { transform: translateX(-6px) rotate(116deg) scaleY(1.24); }
+  74%, 82% { transform: rotate(-49deg); }
+  76%, 80% { transform: rotate(-55deg); }
+}
+@keyframes pip-check-glance {
+  0%, 70%, 86%, 100% { transform: none; }
+  75%, 81% { transform: translateY(2px) rotate(4deg) scaleY(.98); }
 }
 @keyframes pip-toe-tap {
   0%, 43%, 49%, 55%, 100% { transform: none; }
@@ -37,7 +42,7 @@
 @keyframes pip-stretch-paws {
   0%, 100% { transform: none; }
   16% { transform: rotate(-15deg); }
-  38%, 70% { transform: translateX(-10px) rotate(125deg) scaleY(1.45); }
+  38%, 70% { transform: translateX(-10px) rotate(125deg) scaleY(1.28); }
   88% { transform: rotate(30deg); }
 }
 @keyframes pip-stretch-head { 0%, 100% { transform: none; } 38% { transform: translateY(-3px); } 54% { transform: rotate(8deg); } 70% { transform: rotate(-8deg); } }
@@ -78,17 +83,23 @@
 .pip--peekaboo .pip-particle { animation: pip-sparkle 1.4s ease-out 1 1.2s both; }
 @keyframes pip-peek-body { 0%, 100% { transform: none; } 20%, 48% { transform: translateY(4px) scale(.98, .95); } 64% { transform: translateY(-5px) scale(1.035); } 80% { transform: scale(1.02, .98); } }
 @keyframes pip-peek-head { 0%, 100% { transform: none; } 20% { transform: translateY(3px); } 38%, 48% { transform: translateY(3px) rotate(-6deg); } 64%, 78% { transform: rotate(7deg); } }
-@keyframes pip-peek-paw { 0%, 100% { transform: none; } 20%, 50% { transform: rotate(176deg) scaleY(1.6); } 64%, 78% { transform: rotate(82deg); } }
-@keyframes pip-peek-right { 0%, 100% { transform: none; } 20%, 30%, 50% { transform: rotate(176deg) scaleY(1.6); } 38%, 44% { transform: rotate(148deg) scaleY(1.45); } 64%, 78% { transform: rotate(82deg); } }
+@keyframes pip-peek-paw { 0%, 100% { transform: none; } 20%, 50% { transform: rotate(176deg) scaleY(1.37); } 64%, 78% { transform: rotate(82deg); } }
+@keyframes pip-peek-right { 0%, 100% { transform: none; } 20%, 30%, 50% { transform: rotate(176deg) scaleY(1.37); } 38%, 44% { transform: rotate(148deg) scaleY(1.28); } 64%, 78% { transform: rotate(82deg); } }
 
 /* Puff up, hold a tiny strongman pose, then let the shoulders relax. */
 .pip--flex .pip-action { animation: pip-flex-body var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-arm { animation: pip-flex-paws var(--pip-gesture) ease-in-out both; }
+.pip--flex .pip-forearm { animation: pip-flex-elbows var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-head { animation: pip-flex-head var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
 .pip-strength-marks { opacity: 0; animation: pip-flex-marks var(--pip-gesture) ease-in-out both; }
 @keyframes pip-flex-body { 0%, 100% { transform: none; } 12% { transform: scale(1.02, .96); } 30%, 67% { transform: translateY(-3px) scale(1.065, 1.025); } 45% { transform: translateY(-4px) scale(1.08, 1.035); } 84% { transform: scale(1.02, .98); } }
-@keyframes pip-flex-paws { 0%, 100% { transform: none; } 12% { transform: rotate(-18deg); } 30%, 67% { transform: rotate(104deg) scale(1.15); } 43%, 55% { transform: rotate(115deg) scale(1.2); } 84% { transform: rotate(30deg); } }
+@keyframes pip-flex-paws { 0%, 100% { transform: none; } 12% { transform: rotate(-18deg); } 30%, 67% { transform: rotate(56deg) scale(1.13); } 43%, 55% { transform: rotate(71deg) scale(1.16); } 84% { transform: rotate(30deg); } }
+@keyframes pip-flex-elbows {
+  0%, 12%, 100% { transform: none; }
+  30%, 67% { transform: rotate(86deg); }
+  43%, 55% { transform: rotate(92deg); }
+}
 @keyframes pip-flex-head { 0%, 100% { transform: none; } 30%, 67% { transform: translateY(-4px) rotate(-5deg); } 45% { transform: rotate(4deg); } }
 @keyframes pip-flex-marks { 0%, 22%, 85%, 100% { opacity: 0; } 34%, 68% { opacity: .95; } 48% { opacity: .4; } }
 
@@ -106,27 +117,28 @@
 .pip--yawn .pip-head { animation: pip-yawn-head var(--pip-gesture) ease-in-out both; }
 .pip--yawn .pip-arm--right { animation: pip-yawn-paw var(--pip-gesture) ease-in-out both; }
 .pip--yawn .pip-tail { animation: pip-yawn-tail var(--pip-gesture) ease-in-out both; }
-.pip-yawn-mouth { transform-origin: 135px 146px; animation: pip-yawn-mouth var(--pip-gesture) ease-in-out both; }
+.pip-yawn-mouth { transform-origin: 135px 122px; animation: pip-yawn-mouth var(--pip-gesture) ease-in-out both; }
 @keyframes pip-yawn-body { 0%, 100% { transform: none; } 25%, 56% { transform: scale(1.02, 1.035); } 76% { transform: translateY(3px) scale(1.02, .96); } }
 @keyframes pip-yawn-head { 0%, 100% { transform: none; } 25%, 56% { transform: translateY(-4px) rotate(-7deg); } 76% { transform: translateY(5px) rotate(8deg); } }
-@keyframes pip-yawn-paw { 0%, 100% { transform: none; } 23%, 60% { transform: rotate(-137deg) scaleY(1.2); } 77% { transform: rotate(-30deg); } }
+@keyframes pip-yawn-paw { 0%, 100% { transform: none; } 23%, 60% { transform: rotate(-137deg) scaleY(1.06); } 77% { transform: rotate(-30deg); } }
 @keyframes pip-yawn-tail { 0%, 100% { transform: rotate(-5deg); } 40%, 72% { transform: rotate(-18deg); } }
 @keyframes pip-yawn-mouth { 0%, 100% { transform: scale(.7, .16); } 28%, 56% { transform: scale(1, 1); } 76% { transform: scale(.8, .3); } }
 
 /* Each reaction still has a distinct, readable pose when motion is disabled. */
 @media (prefers-reduced-motion: reduce) {
-  .pip--stretch .pip-arm { transform: translateX(-10px) rotate(125deg) scaleY(1.45); }
+  .pip--stretch .pip-arm { transform: translateX(-10px) rotate(125deg) scaleY(1.28); }
   .pip--stretch .pip-head { transform: rotate(6deg); }
   .pip--dance .pip-action { transform: rotate(-5deg); }
   .pip--dance .pip-arm--left { transform: rotate(105deg); }
   .pip--dance .pip-arm--right { transform: rotate(-28deg); }
-  .pip--peekaboo .pip-arm--left { transform: rotate(176deg) scaleY(1.6); }
+  .pip--peekaboo .pip-arm--left { transform: rotate(176deg) scaleY(1.37); }
   .pip--peekaboo .pip-arm--right { transform: rotate(100deg); }
-  .pip--flex .pip-arm { transform: rotate(104deg) scale(1.15); }
+  .pip--flex .pip-arm { transform: rotate(66deg) scale(1.13); }
+  .pip--flex .pip-forearm { transform: rotate(90deg); }
   .pip--nod .pip-head { transform: rotate(5deg) translateY(3px); }
   .pip--nod .pip-arm--right { transform: rotate(-65deg); }
   .pip--yawn .pip-head { transform: rotate(-7deg); }
-  .pip--yawn .pip-arm--right { transform: rotate(-137deg) scaleY(1.2); }
+  .pip--yawn .pip-arm--right { transform: rotate(-137deg) scaleY(1.06); }
   .pip-music, .pip-strength-marks { display: none; }
 }
 }

@@ -1,82 +1,98 @@
 import type { PipVisualMood } from './types'
 
-function Eye({ x, side }: { x: number; side: string }) {
+type Side = 'left' | 'right'
+
+function Ear({ id, side }: { id: string; side: Side }) {
   return (
-    <g transform={`translate(${x} 109)`}>
-      <g className={`pip-eye pip-eye--${side}`}>
-        <ellipse rx="10" ry="13" fill="#102039" />
-        <ellipse cy="5" rx="6.5" ry="6" fill="#244B79" />
-        <circle cx="-3" cy="-5" r="3.5" fill="#fff" />
-        <circle cx="4" cy="4" r="1.6" fill="#B2E7FF" />
+    <g className={`pip-ear pip-ear--${side}`} data-part={`ear-${side}`}>
+      <g transform={side === 'right' ? 'translate(270 0) scale(-1 1)' : undefined}>
+        <path d="M82 72C69 62 63 44 66 28Q67 22 74 23C91 25 105 34 112 48Z" fill={`url(#${id}-dark)`} />
+        <path d="M82 60Q72 47 73 31Q91 35 100 48Z" fill="#5379A4" />
+        <path d="M85 63Q74 51 75 36L84 45L83 39Q95 44 100 53Z" fill="#BCDFF8" />
       </g>
-      <path className={`pip-lid pip-lid--${side}`} d="M-9 2Q0-8 9 2" stroke="#172B46" strokeWidth="4" strokeLinecap="round" fill="none" />
+    </g>
+  )
+}
+
+function Eye({ side, focused }: { side: Side; focused: boolean }) {
+  return (
+    <g transform={`translate(${side === 'left' ? 110 : 160} 88)`}>
+      <g className={`pip-eye pip-eye--${side}`}>
+        <g transform={side === 'right' ? 'scale(-1 1)' : undefined}>
+          <path d={focused ? 'M-8-4Q-8-9 7-4C10 11-10 11-8-4Z' : 'M-8-2C-8-12 8-11 8-2C9 11-9 11-8-2Z'} fill="#102039" />
+          <path d="M-6 1Q0 6 6 0C6 8-5 9-6 1Z" fill="#244B79" />
+        </g>
+        <circle cx="-2.5" cy={focused ? -2 : -4} r="2.2" fill="#F1F9FF" />
+      </g>
+      <path className={`pip-lid pip-lid--${side}`} d="M-8 2Q0-4 8 2" stroke="#172B46" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+    </g>
+  )
+}
+
+function Headband() {
+  return (
+    <g data-part="headband">
+      <path d="M78 63Q131 44 192 62L193 74Q140 57 77 76Z" fill="#244E82" opacity=".28" />
+      <path d="M79 58Q130 39 191 57L194 70Q134 54 76 72Z" fill="#B8EFFF" />
+      <path d="M78 62L79 58Q130 39 191 57Q135 43 78 62" fill="#E5FAFF" />
+      <path d="M76 72L77 66Q89 61 102 61L96 64Q107 61 117 62Q97 65 76 72M194 70L191 57L176 54L184 60L173 59L187 68Z" fill="#8BD9F6" />
+      <path d="M135 50L142 56L135 63L128 56Z" fill="#326CAC" />
+      <path d="M128 56L135 50L142 56L135 54Z" fill="#599ED2" />
     </g>
   )
 }
 
 export function PipFace({ id, mood }: { id: string; mood: PipVisualMood }) {
-  const happy = ['cheer', 'bounce', 'love', 'celebrate', 'dance', 'peekaboo', 'high-five', 'victory-dance', 'strong-finish', 'heart-hug', 'clap', 'medal'].includes(mood)
-  const grin = happy || mood === 'jog' || mood === 'idea' || mood === 'lift'
-  const focused = mood === 'box' || mood === 'lift' || mood === 'flex'
-  const asleep = mood === 'sleep'
-  const relaxed = asleep || mood === 'stretch' || mood === 'yawn' || mood === 'breathe'
+  const happy = ['love', 'bounce', 'peekaboo', 'heart-hug', 'dance'].includes(mood)
+  const grin = happy || ['cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea'].includes(mood)
+  const focused = ['box', 'flex', 'lift', 'strong-finish'].includes(mood)
+  const relaxed = ['sleep', 'stretch', 'yawn', 'breathe'].includes(mood)
+
   return (
     <>
-      <g className="pip-ear pip-ear--left" data-part="ear-left">
-        <path d="M78 83C62 74 60 48 68 35c21 0 39 13 44 31Z" fill={`url(#${id}-dark)`} />
-        <path d="M79 70c-9-9-10-20-7-26 13 2 23 11 26 19Z" fill="#BCDFF8" />
-        <path d="m77 57 9 7-7 1" fill="#EBF7FF" />
-      </g>
-      <g className="pip-ear pip-ear--right" data-part="ear-right">
-        <path d="M163 66c8-21 26-31 45-29 7 18 1 37-14 47Z" fill={`url(#${id}-dark)`} />
-        <path d="M179 65c5-11 14-17 23-19 2 10-3 20-12 27Z" fill="#BCDFF8" />
-        <path d="m196 56-9 8 8 1" fill="#EBF7FF" />
-      </g>
+      <Ear id={id} side="left" />
+      <Ear id={id} side="right" />
       <g className="pip-band-ties" data-part="band-ties">
-        <path d="m196 86 33 9-9 9-22-8Z" fill="#8BD9F6" />
-        <path d="m198 89 22 24-12 3-15-20Z" fill="#BAEFFF" />
+        <path d="M185 61Q205 62 224 77L211 79L216 86Q204 78 187 73Z" fill="#8BD9F6" />
+        <path d="M188 60Q208 49 232 54L223 60L228 65Q210 62 193 69Z" fill="#BAEFFF" />
+        <path d="M190 64Q200 59 214 58Q205 60 196 67Z" fill="#8BD9F6" />
       </g>
-      <path d="M73 87C77 57 99 39 135 39S193 57 197 87Q199 99 209 109L201 111Q203 118 210 123L195 126C186 152 163 165 135 165S84 152 75 126L60 123Q67 118 69 111L61 109Q71 99 73 87Z" fill={`url(#${id}-coat)`} />
-      <path d="M104 55Q119 48 133 49" fill="none" stroke="#BCE5FF" strokeOpacity=".38" strokeWidth="4" strokeLinecap="round" />
-      <path d="M73 81Q135 56 197 81L199 94Q135 71 71 94Z" fill="#B8EFFF" />
-      <path d="M75 83Q135 59 195 83" fill="none" stroke="#E5FAFF" strokeWidth="2" />
-      <path d="m135 72 6 7-6 7-6-7Z" fill="#599ED2" />
-      <path d="M82 105C85 87 99 78 112 86Q131 99 117 126Q90 129 82 105ZM188 105C185 87 171 78 158 86Q139 99 153 126Q180 129 188 105Z" fill={`url(#${id}-cream)`} />
-      <path d="M90 119Q101 123 115 118L109 140ZM180 119Q169 123 155 118L161 140Z" fill="#326CAC" />
-      <path d="M87 135c6-16 29-20 48-8 19-12 42-8 48 8-8 17-26 24-48 24s-40-7-48-24Z" fill={`url(#${id}-cream)`} />
-      <g className="pip-blush" fill="#E89BBD" opacity=".65">
-        <ellipse cx="87" cy="127" rx="9" ry="4.5" /><ellipse cx="183" cy="127" rx="9" ry="4.5" />
-      </g>
-      <g className="pip-brows" fill="none" stroke="#275A94" strokeWidth="3.5" strokeLinecap="round">
-        <path d={focused ? 'M96 89Q102 92 110 93' : 'M96 91Q101 88 108 89'} />
-        <path className="pip-brow--right" d={focused ? 'M174 89Q168 92 160 93' : 'M162 89Q169 88 174 91'} />
+      {/* Broad cheeks and a low brow keep the face legible at card size. */}
+      <path d="M80 60Q88 41 110 35L105 32Q114 29 125 31Q136 24 151 24L146 30Q157 28 166 32L161 35Q182 41 190 59C195 75 194 80 204 92L196 91Q199 100 207 106L193 108L197 113L182 115Q167 138 135 139Q103 138 88 115L73 113L77 108L63 106Q71 99 74 91L66 92C76 79 75 73 80 60Z" fill={`url(#${id}-coat)`} />
+      <path d="M84 55Q95 40 120 37L116 34Q126 36 141 29L137 34L153 33Q123 40 118 46Z" fill="#85C7FF" opacity=".65" />
+      <path d="M135 139Q104 138 88 115L73 113L82 109L73 107L90 98Q135 114 180 98L197 107L188 109L197 113L182 115Q167 138 135 139" fill="#275A94" opacity=".6" />
+      <path d="M78 98C86 94 87 80 101 76C117 71 123 85 125 93L120 105Q135 97 150 105L145 93C147 85 153 71 169 76C183 80 184 94 192 98L181 99L184 103L164 112H106L86 103L89 99Z" fill={`url(#${id}-cream)`} />
+      <path d="M90 92Q102 102 117 96Q115 103 100 110L93 108L98 104ZM180 92Q168 102 153 96Q155 103 170 110L177 108L172 104Z" fill="#326CAC" />
+      <path d="M84 103Q97 110 105 107C115 104 122 98 135 98C149 98 155 105 165 107Q173 110 186 103L174 114L178 114Q162 135 135 135Q108 135 92 114L96 114Z" fill={`url(#${id}-cream)`} />
+      <Headband />
+      <g className="pip-brows" fill="#203A58">
+        <path d={focused ? 'M95 71Q105 70 118 76L119 79Q103 77 95 71' : 'M95 74Q101 67 116 71Q119 72 118 75Q104 71 95 74'} />
+        <path className="pip-brow--right" d={focused ? 'M175 71Q165 70 152 76L151 79Q167 77 175 71' : 'M175 74Q167 68 154 72Q151 73 152 76Q167 72 175 74'} />
       </g>
       <g className="pip-gaze" data-part="eyes">
-        {relaxed ? (
-          <path d="M96 113q9 8 18 0m42 0q9 8 18 0" fill="none" stroke="#172B46" strokeWidth="4" strokeLinecap="round" />
-        ) : happy ? (
-          <path d="M95 114q10-15 20 0m40 0q10-15 20 0" fill="none" stroke="#172B46" strokeWidth="4.5" strokeLinecap="round" />
+        {relaxed || happy ? (
+          <path d={relaxed ? 'M101 89Q110 96 119 89M151 89Q160 96 169 89' : 'M101 90Q110 78 119 90M151 90Q160 78 169 90'} fill="none" stroke="#172B46" strokeWidth="3.7" strokeLinecap="round" />
         ) : (
-          <g className="pip-eye-drift"><Eye x={105} side="left" /><Eye x={165} side="right" /></g>
+          <g className="pip-eye-drift"><Eye side="left" focused={focused} /><Eye side="right" focused={focused} /></g>
         )}
       </g>
       <g data-part="mouth">
-        <path d="M128 131q7-4 14 0c0 4-4 7-7 7s-7-3-7-7Z" fill="#102039" />
-        <path d="m131 131 4-1" stroke="#759ABF" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M126 105Q135 101 144 105C145 109 139 113 135 114C131 113 125 109 126 105Z" fill="#102039" />
+        <path d="M128 106Q134 103 140 105L131 107Z" fill="#5379A4" />
         {mood === 'yawn' ? (
           <g className="pip-yawn-mouth">
-            <ellipse cx="135" cy="146" rx="7" ry="10" fill="#16253E" />
-            <path d="M130 151q5-4 10 0-5 6-10 0" fill="#F1A8BD" />
+            <ellipse cx="135" cy="122" rx="6" ry="7.5" fill="#16253E" />
+            <path d="M131 126Q135 123 139 126Q135 131 131 126" fill="#F1A8BD" />
           </g>
         ) : grin ? (
           <g className="pip-smile">
-            <path d="M123 142q12 6 24 0c-1 18-22 18-24 0Z" fill="#16253E" />
-            <path d="M127 151q8-7 16 0-8 8-16 0" fill="#F1A8BD" />
+            <path d="M122 116Q135 120 148 115C143 130 128 130 122 116Z" fill="#16253E" />
+            <path d="M128 123Q136 119 143 122Q136 129 128 123" fill="#F1A8BD" />
           </g>
-        ) : asleep || mood === 'breathe' || mood === 'think' ? (
-          <ellipse className="pip-snore" cx="135" cy="146" rx="3.5" ry="4" fill="#284A70" />
+        ) : mood === 'sleep' || mood === 'breathe' ? (
+          <ellipse className="pip-snore" cx="135" cy="121" rx="3" ry="3.5" fill="#284A70" />
         ) : (
-          <path className="pip-smile" d="M124 143q6 6 11-1 5 7 11 1" fill="none" stroke="#203A58" strokeWidth="2.5" strokeLinecap="round" />
+          <path className="pip-smile" d={mood === 'think' ? 'M128 121Q133 118 139 120' : 'M125 118Q135 125 146 116'} fill="none" stroke="#203A58" strokeWidth="2.8" strokeLinecap="round" />
         )}
       </g>
     </>

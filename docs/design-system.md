@@ -138,13 +138,17 @@ personal wording only uses the slots it is given (see the comment above each lis
 Pip’s coat shades from pale sky blue (`#85C7FF`) through `#529EEE` to `#2E6CBD`. His navy paws,
 ice-blue muzzle and pale headband with a blue diamond keep his silhouette readable on small screens.
 Use the shared coat, dark and cream gradients for new poses. Reserve gold for props such as the medal.
+His relaxed stance, small smile, training singlet and wrist wraps carry through from login to Today.
+Keep the eyes small enough for the brows to show a shift in focus during a lift.
 
-`Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`; the head, ears,
-eyes, paws, feet, tail and headband ties have separate pivots. Keep anticipation, landing and
-follow-through coordinated when changing the jump timing. Idle movement includes breathing,
+`Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`. The head, ears,
+eyes, shoulders, elbows, feet, tail and headband ties have separate pivots. Each forearm rotates
+inside its upper arm, keeping the wrist wrap and equipment attached through a curl, jab or wave.
+Keep anticipation, landing and follow-through coordinated when changing the jump timing.
+Idle movement includes breathing,
 weight shifts, curious head tilts, glances, double blinks and occasional ear flicks. A quiet
-24-second fidget cycle adds toe taps and a cheek rub. Thinking
-adds chin taps and thought dots; sleeping lowers the head into a tail blanket with slow breathing.
+24-second fidget cycle adds toe taps and a glance down at one wrist. When thinking, Pip taps
+his chin as thought dots appear. When sleeping, he rests his head on his tail and breathes slowly.
 
 `usePipMotion` adds gentle pointer tracking and pauses animation when Pip leaves the viewport
 or the tab is hidden. Reduced motion removes animation and particles while preserving expressive

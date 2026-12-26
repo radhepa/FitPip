@@ -3,16 +3,27 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { ErrorBanner, Loading } from '../components/feedback'
 import { BackIcon, ChevronIcon } from '../components/icons'
-import { Pip } from '../components/Pip'
+import { Pip, type PipReaction } from '../components/Pip'
 import { AssessmentBasics } from '../components/onboarding/AssessmentBasics'
 import { AssessmentExercise } from '../components/onboarding/AssessmentExercise'
 import { AssessmentResult } from '../components/onboarding/AssessmentResult'
 import { ASSESSMENT_EXERCISES } from '../config/assessment'
 import { finishOnboarding, loadWelcomeData, saveAssessmentDraft } from '../data/onboarding'
+import { usePipGesture } from '../hooks/usePipGesture'
 import { useAsync } from '../hooks/useAsync'
 import { assessmentFromDraft, newAssessmentDraft } from '../lib/assessmentDraft'
 import { fromKg, toKg } from '../lib/strengthRank'
 import './welcome.css'
+
+const prompts: { gesture: PipReaction; line: string }[] = [
+  { gesture: 'wave', line: 'Hi, I’m Pip. Let’s get to know you!' },
+  { gesture: 'nod', line: 'Think back to one good set. I’ll count with you.' },
+  { gesture: 'idea', line: 'For this one, remember to include the bar.' },
+  { gesture: 'clap', line: 'Halfway there! Time for a little round of a-paws.' },
+  { gesture: 'flex', line: 'Two to go. My paws are ready.' },
+  { gesture: 'stretch', line: 'Last one! I need a boost to reach that bar.' },
+  { gesture: 'love', line: 'Your story is just getting started.' },
+]
 
 type WelcomeData = Awaited<ReturnType<typeof loadWelcomeData>>
 
@@ -30,6 +41,9 @@ function AssessmentFlow({ initial }: { initial: WelcomeData }) {
   const [draft, setDraft] = useState(() => initial.draft ?? newAssessmentDraft(initial.settings.weight_unit, initial.settings.compare_sex,
     initial.latestWeight ? Math.round(fromKg(toKg(initial.latestWeight.weight, initial.latestWeight.unit), initial.settings.weight_unit) * 100) / 100 : undefined))
   const [step, setStep] = useState(0)
+  const { gesture, line } = prompts[step]
+  const { play, reaction, nonce } = usePipGesture()
+  useEffect(() => { play(gesture) }, [gesture, play])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [draftError, setDraftError] = useState(false)
@@ -81,8 +95,8 @@ function AssessmentFlow({ initial }: { initial: WelcomeData }) {
     <div className="welcome-layout">
       <aside className="welcome-companion" aria-label="Your companion Pip">
         <div className="welcome-orbit" aria-hidden="true" />
-        <div className="welcome-pip"><Pip pose={isResult ? 'cheer' : step === 0 ? 'idle' : 'think'} size={240} /></div>
-        <p className="welcome-pip-line">{isResult ? 'Your story is just getting started.' : step === 0 ? 'Hi, I’m Pip. Let’s get to know you!' : `Just ${6 - step} ${6 - step === 1 ? 'exercise' : 'exercises'} to go. You’ve got this.`}</p>
+        <div className="welcome-pip"><Pip reaction={reaction} reactionId={nonce} pose={isResult ? 'cheer' : step === 0 ? 'idle' : 'think'} size={240} /></div>
+        <p className="welcome-pip-line">{line}</p>
         <p className="welcome-companion-note">YOUR PACE. YOUR PROGRESS.</p>
       </aside>
       <section className="welcome-panel" aria-labelledby="welcome-title">

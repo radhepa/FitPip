@@ -40,14 +40,14 @@ An App Store release is planned. For now, you can use the web app at the link ab
 ## Meet Pip
 
 <p align="center">
-  <img src="docs/images/pip-wave.png" alt="Pip, a blue panda in a pale blue headband, waving hello" width="150" />
+  <img src="docs/images/pip-wave.png" alt="Pip, a blue panda in a blue headband with a gold star, waving hello" width="150" />
   <img src="docs/images/pip-flex.png" alt="Pip showing off a tiny flex" width="150" />
   <img src="docs/images/pip-sleep.png" alt="Pip curled up for a well-earned rest" width="150" />
 </p>
 
 Pip is your blue panda training companion. He celebrates your records, remembers how your lifts have changed, offers a pep talk when you need one, and makes room for rest days too.
 
-Tap him for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. His expressions and poses match what he says. Finish a workout and he has a little celebration waiting for you.
+Tap Pip on Today for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. Select **Show a trick** to see him jog, box, clap, take a breath or have a bright idea. He has seven ways to celebrate a finished workout, including a gold medal and a pair of tiny dumbbells.
 
 *Big effort. Tiny cheerleader.*
 

@@ -2,7 +2,7 @@
  * Questions Pip sometimes asks on the Today card, with quick replies. Pip asks at most one a day,
  * and only on a day with something to do. The replies can mention {hint}, which becomes what you
  * did last time on the first lift in today's plan ("Last time on Bench Press: 155 × 5, a week ago.
- * Beat it by one rep."), or nothing when there is no history yet.
+ * See how that feels today."), or nothing when there is no history yet.
  */
 import type { PipMood } from '../../components/pip/types'
 
@@ -25,7 +25,7 @@ export const ENERGY_QUESTION: QuestionTemplate = {
     {
       label: 'Full tank',
       mood: 'flex',
-      replies: ["Then today is a day to chase a record. {hint}", 'Love it. Use it well. {hint}'],
+      replies: ["Enjoy that extra energy. {hint}", 'Love it. Use it well. {hint}'],
     },
     {
       label: 'Okay',
@@ -36,8 +36,8 @@ export const ENERGY_QUESTION: QuestionTemplate = {
       label: 'Running low',
       mood: 'love',
       replies: [
-        'Then keep it short: warm up, your first two lifts, done. Showing up counts.',
-        'Low battery? Lighter weights, same routine. The habit matters more than the numbers today.',
+        'Then let’s keep it short or make today a rest day.',
+        'Low battery? Pick an easier pace and check in with yourself after warming up.',
       ],
     },
   ],
@@ -50,12 +50,12 @@ export const SLEEP_QUESTION: QuestionTemplate = {
     {
       label: 'Great',
       mood: 'bounce',
-      replies: ['Sleep is free gains. Bank it again tonight. {hint}', 'Well rested lifts better. Go get it. {hint}'],
+      replies: ['That’s a good start to the day. {hint}', 'Glad to hear it! I’m ready when you are. {hint}'],
     },
     {
       label: 'Meh',
       mood: 'nod',
-      replies: ['Warm up a little longer today. Muscles wake up slowly. {hint}', 'Fine. Keep the plan, but leave one extra rep in the tank.'],
+      replies: ['Warm up a little longer today. Muscles wake up slowly. {hint}', 'Let’s see how you feel after an easy warm-up.'],
     },
     {
       label: 'Rough',
@@ -65,4 +65,48 @@ export const SLEEP_QUESTION: QuestionTemplate = {
   ],
 }
 
-export const QUESTIONS: readonly QuestionTemplate[] = [ENERGY_QUESTION, SLEEP_QUESTION]
+const COMPANY_QUESTION: QuestionTemplate = {
+  id: 'company',
+  prompts: ['What kind of teammate do you need today?', '{name}, what can I do for you today?'],
+  choices: [
+    {
+      label: 'Cheer me on',
+      mood: 'clap',
+      replies: ['Front row, both paws ready. You’ve got this!', 'I’ll cheer for every little win, including getting started.'],
+    },
+    {
+      label: 'Make me laugh',
+      mood: 'box',
+      replies: ['I took up boxing. Now I need help opening my snacks.', 'My coach said to work on my hooks. So I put three by the door for our gym bags.'],
+    },
+    {
+      label: 'Just be here',
+      mood: 'breathe',
+      replies: ['I’m right here. We can take a quiet minute.', 'Pull up a spot next to me. Take as long as you like.'],
+    },
+  ],
+}
+
+const TIME_QUESTION: QuestionTemplate = {
+  id: 'time',
+  prompts: ['How much time do you have for yourself today?', 'How’s your schedule looking, {name}?'],
+  choices: [
+    {
+      label: 'A few minutes',
+      mood: 'jog',
+      replies: ['A little walk might fit. I’ll come along.', 'Pick a move you enjoy and give it a few easy minutes.'],
+    },
+    {
+      label: 'Enough time',
+      mood: 'idea',
+      replies: ['Pick one thing to focus on during your warm-up. Mine is balance.', 'Leave a couple of minutes at the end to jot down how it went.'],
+    },
+    {
+      label: 'All day',
+      mood: 'stretch',
+      replies: ['Room for a nice long warm-up and an even longer lunch.', 'Enjoy taking your time between sets today. I brought a book.'],
+    },
+  ],
+}
+
+export const QUESTIONS: readonly QuestionTemplate[] = [ENERGY_QUESTION, SLEEP_QUESTION, COMPANY_QUESTION, TIME_QUESTION]

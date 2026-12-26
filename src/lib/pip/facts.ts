@@ -1,10 +1,11 @@
 // Everything Pip can bring up, worked out from your history. Pure: the hook loads the data.
 import type { BegunSession, BodyWeight, DistanceUnit, Exercise, SetRow, WeightUnit } from '../../types/db'
-import { toWeighIns, type WeighIn } from '../bodyWeight'
+import { localDateIso, toWeighIns, type WeighIn } from '../bodyWeight'
 import { weightFacts, type WeightFacts } from './bodyFacts'
 import { habitFacts, type HabitFacts } from './habitFacts'
 import { liftHistories, recentRecords, type LiftHistory, type LiftRecord } from './liftFacts'
 import { planFacts, type PlanFacts, type PlanInput } from './planFacts'
+import { dayPart } from './time'
 
 export interface PipFactsInput {
   now: Date
@@ -51,7 +52,8 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
   const lifts = liftHistories(input)
   const habit = habitFacts(input)
   const weight = weightFacts(input.weights, unit, input.goal, now)
-  const latestEdit = input.sessions.reduce((latest, s) => (s.updated_at > latest ? s.updated_at : latest), '')
+  const plan = input.plan ? planFacts({ ...input, plan: input.plan.plan, week: input.plan.week, histories: lifts }) : null
+  const latestEdit = (rows: readonly { updated_at: string }[]) => rows.reduce((latest, row) => row.updated_at > latest ? row.updated_at : latest, '')
   return {
     now,
     unit,
@@ -62,7 +64,11 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
     records: recentRecords(lifts, RECENT_RECORD_DAYS),
     weight,
     weighIns: toWeighIns(input.weights, unit),
-    plan: input.plan ? planFacts({ ...input, plan: input.plan.plan, week: input.plan.week, histories: lifts }) : null,
-    stamp: [habit.workouts, input.sets.length, latestEdit, input.weights.length, weight?.latestDate ?? '', input.goal?.weight ?? '', input.plan?.plan.kind ?? ''].join('|'),
+    plan,
+    stamp: JSON.stringify([
+      localDateIso(now), dayPart(now), unit, input.distanceUnit, input.displayName, input.goal, plan,
+      habit.workouts, latestEdit(input.sessions), input.sets.length, latestEdit(input.sets),
+      input.weights.length, latestEdit(input.weights), weight?.latestDate, weight?.latest,
+    ]),
   }
 }

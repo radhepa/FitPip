@@ -3,8 +3,8 @@ import type { PipMood } from '../../components/pip/types'
 /** What a moment is about (used to give the right kind of line to the right kind of day). */
 export type PipTopic = 'greeting' | 'plan' | 'habit' | 'lift' | 'cardio' | 'weight' | 'goal' | 'checkin'
 
-/** The three things you can ask Pip for on the Today card. */
-export type PipTalk = 'progress' | 'throwback' | 'pep'
+/** The things you can ask Pip for on the Today card. */
+export type PipTalk = 'progress' | 'throwback' | 'pep' | 'trick'
 
 /** One quick reply to a question Pip asks, with what he says back and what he does while saying it. */
 export interface PipChoice {

@@ -2,11 +2,12 @@ import { useId, type CSSProperties } from 'react'
 import { usePipMotion } from '../hooks/usePipMotion'
 import { PipArms, PipBody, PipDefs, PipEffects, PipFinishAccent, PipTail } from './pip/PipArt'
 import { PipFace } from './pip/PipFace'
-import type { PipPose, PipVisualMood } from './pip/types'
+import { PIP_FINISH_VARIATIONS, type PipPose, type PipVisualMood } from './pip/types'
 import './pip/pip.css'
 import './pip/celebrate.css'
 import './pip/everyday.css'
 import './pip/finishVariations.css'
+import './pip/tricks.css'
 
 export type { PipMood, PipPose, PipReaction } from './pip/types'
 
@@ -20,6 +21,13 @@ interface Props {
 }
 
 const descriptions: Record<PipVisualMood, string> = {
+  clap: 'Pip applauding you with two little claps',
+  jog: 'Pip jogging in place',
+  idea: 'Pip having a bright idea',
+  box: 'Pip throwing quick jabs in red boxing gloves',
+  breathe: 'Pip taking a deep breath',
+  medal: 'Pip bowing to receive a gold medal',
+  lift: 'Pip lifting a pair of tiny dumbbells',
   idle: 'Pip, your blue panda companion',
   cheer: 'Pip celebrating',
   sleep: 'Pip curled up asleep',
@@ -45,7 +53,7 @@ export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 
   const id = useId().replace(/:/g, '')
   const { ref, paused, onPointerMove, resetGaze } = usePipMotion()
   const mood = reaction ?? pose
-  const finishVariation = ['high-five', 'victory-dance', 'strong-finish', 'heart-hug'].includes(mood)
+  const finishVariation = PIP_FINISH_VARIATIONS.some((id) => id === mood)
   const phase = [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 29
   const style = { width: size, '--pip-phase': `${-phase / 7}s` } as CSSProperties
 
@@ -75,14 +83,12 @@ export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 
                     </g>
                   </g>
                 </g>
-                <PipFinishAccent mood={mood} />
-                <PipArms id={id} />
-                <path className="pip-sleep-tail" d="M72 209c22 25 71 29 109 7" fill="none" stroke={`url(#${id}-tail)`} strokeWidth="29" strokeLinecap="round" />
-                <path className="pip-sleep-tail" d="m97 225 4-24m26 30 1-24m26 23-4-22" fill="none" stroke="#D0E9FF" strokeWidth="12" />
+                <PipFinishAccent id={id} mood={mood} />
+                <PipArms id={id} mood={mood} />
               </g>
             </g>
           </g>
-          <PipEffects mood={mood} />
+          {!finishVariation && <PipEffects id={id} mood={mood} />}
         </g>
       </svg>
       {line && <figcaption>{line}</figcaption>}

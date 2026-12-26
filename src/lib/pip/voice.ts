@@ -1,8 +1,8 @@
 // Deciding what Pip says. At launch he opens with the most fitting thing he knows about you; a tap
-// mixes your own moments with everyday lines from the bank that suits the day; the three chips ask
-// for a status, a throwback or a pep talk. Nothing repeats too soon: personal moments have a
+// mixes your own moments with everyday lines from the bank that suits the day; the chips ask
+// for a status, a throwback, a pep talk or a trick. Nothing repeats too soon: personal moments have a
 // cooldown, and every bank of lines is dealt like a shuffled deck.
-import type { PipMood } from '../../components/pip/types'
+import { PIP_TRICKS, type PipMood } from '../../components/pip/types'
 import { localDateIso } from '../bodyWeight'
 import { drawKey, drawLine } from '../pipDeck'
 import type { PipFacts } from './facts'
@@ -98,18 +98,25 @@ export function drawTap(ctx: VoiceContext, memory: PipMemory, random: Random = M
   return drawGeneric(ctx, memory, random)
 }
 
-/** One of the three chips: a status, a throwback or a pep talk. */
+/** One of the chips: a status, a throwback, a pep talk or a trick. */
 export function drawTalk(kind: PipTalk, ctx: VoiceContext, memory: PipMemory, random: Random = Math.random): Draw {
+  if (kind === 'trick') {
+    const { index, deck } = drawLine(memory.decks.tricks ?? null, PIP_TRICKS.length, random)
+    const next = { ...memory, decks: { ...memory.decks, tricks: deck } }
+    return drawFromPool(`mood:${PIP_TRICKS[index]}`, next, random)
+  }
   if (kind === 'progress' && ctx.facts) {
     const m = progressMoment(ctx.facts, memory.rounds)
     return { said: said(m), memory: { ...memory, rounds: memory.rounds + 1 } }
   }
   const all = ctx.moments.filter((m) => m.talk === kind && !m.choices)
   const fresh = all.filter((m) => isFresh(memory, m, ctx.now))
+  if (kind === 'pep' && (fresh.length === 0 || random() < 0.3)) {
+    return drawFromPool(random() < 0.5 ? 'theme:pep' : 'theme:mindset', memory, random)
+  }
   // Everything has been said lately: bring back the one said longest ago rather than nothing.
   const pool = fresh.length > 0 ? fresh : [...all].sort((a, b) => (memory.seen[a.id] ?? 0) - (memory.seen[b.id] ?? 0)).slice(0, 1)
 
-  if (kind === 'pep' && (pool.length === 0 || random() < 0.3)) return drawFromPool(random() < 0.5 ? 'theme:pep' : 'theme:mindset', memory, random)
   if (pool.length === 0) {
     const text = kind === 'throwback' ? NOTHING_TO_LOOK_BACK_ON : 'Log a workout and a weigh-in, and I will have plenty to say.'
     return { said: { id: `talk:${kind}:empty`, text, mood: 'wave', personal: false }, memory }

@@ -17,15 +17,13 @@ export function PipNote({ notes, size = 76 }: Props) {
   const { reaction, nonce, play } = usePipGesture()
   const top = notes[0]?.id ?? ''
   // A new best remark (after a weigh-in, say) starts again from the top.
-  const index = pick.top === top ? pick.index : 0
+  const index = pick.top === top && pick.index < notes.length ? pick.index : 0
   const note = notes[index]
 
   // Pip acts out each remark, so good news gets a celebration.
   useEffect(() => {
-    if (note) play(note.mood)
-    // play is stable; the remark's id says when it changed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note?.id])
+    play(note?.mood ?? null)
+  }, [note?.id, note?.text, note?.mood, play])
 
   if (!note) return null
   const next = () => {

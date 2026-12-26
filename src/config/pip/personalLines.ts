@@ -20,7 +20,7 @@ export const RECORD_LINES: readonly string[] = [
 /** A new best in reps for a bodyweight move. {lift} {reps} {prevReps} {When} */
 export const RECORD_REPS_LINES: readonly string[] = [
   'New best on {lift}: {reps} reps. Your old best was {prevReps}. Strong.',
-  '{lift}: {prevReps} reps, then {reps}. Up and up.',
+  'Rep count on {lift} went from {prevReps} to {reps}. Up and up.',
   '{When} you did {reps} {lift}. That beats your old {prevReps}. Nicely pulled.',
 ]
 
@@ -44,7 +44,7 @@ export const SINCE_START_LINES: readonly string[] = [
 /** Bodyweight reps then and now. {Ago} {ago} {lift} {r1} {r2} {diff} */
 export const REPS_STORY_LINES: readonly string[] = [
   '{Ago}, you did {r1} {lift}. Now you do {r2}. That is +{diff}!',
-  '{lift}: {r1} reps {ago}, {r2} now. Gravity is losing.',
+  'Rep count on {lift} went from {r1} {ago} to {r2} now. Gravity is losing.',
   '{name}, {r2} {lift} today versus {r1} {ago}. Look at you go.',
 ]
 
@@ -123,7 +123,7 @@ export const WEEK_STREAK_LINES: readonly string[] = [
 /** {n} */
 export const WORKOUT_MILESTONE_LINES: readonly string[] = [
   "Workout number {n}! I'm not crying, my headband is just damp.",
-  '{n} workouts in the books. Small numbers become big ones by doing exactly this.',
+  'Workout {n} is in the books. I saved you a spot on the podium.',
   '{name}, that is workout {n}. Keep stacking them.',
 ]
 
@@ -161,7 +161,7 @@ export const WEEK_LINES: readonly string[] = [
 
 /** {planned} */
 export const WEEK_DONE_LINES: readonly string[] = [
-  'All {planned} planned days done this week! Rest up, you earned it.',
+  'You finished your plan for the week! I’ll do the happy dance while you put your feet up.',
   'Every planned day this week is done. That is how weeks are won.',
 ]
 
@@ -184,8 +184,8 @@ export const PLAN_PARTIAL_LINES: readonly string[] = [
 
 /** {sets} */
 export const DONE_LINES: readonly string[] = [
-  "One workout in the books today: {sets} sets. Eat, stretch, sleep. That's the second half of training.",
-  "Today's done! {sets} sets. Now the real work: food, water, sleep.",
+  'You logged {sets} today. I’m putting my paws up with you.',
+  'That’s {sets} today! Time for food, water and rest.',
   'Nice work today, {name}. Your muscles are rebuilding as we speak.',
 ]
 
@@ -250,13 +250,13 @@ export const GOAL_NEARLY_LINES: readonly string[] = [
 export const DOWN_WEEK_LINES: readonly string[] = [
   'Down {x} {unit} this week. That is a steady pace. Slow and sustainable is the good kind.',
   '{x} {unit} lighter than last week. Your 7-day average is {avg}: that is the number to trust.',
-  "Down {x} {unit} on the week. Keep lifting heavy so it's fat you're losing, not muscle.",
+  'Down {x} {unit} on the week. How’s your energy been during training?',
 ]
 
 /** Down quickly. {x} {unit} */
 export const DOWN_FAST_LINES: readonly string[] = [
-  'Down {x} {unit} in a week is quick. Eat enough to lift, and keep protein up: muscle is what we are keeping.',
-  '{x} {unit} in a week is fast. Fuel your workouts and sleep well, so the loss stays fat, not strength.',
+  'Down {x} {unit} in a week is quick. Eat enough to fuel your day. Check in with a clinician if the change was unexpected.',
+  '{x} {unit} in a week is fast. Make time for regular meals to stay fueled, and talk to a clinician if it continues.',
 ]
 
 /** Up over the week, while cutting. {x} {unit} {avg} */
@@ -267,7 +267,7 @@ export const UP_WEEK_LINES: readonly string[] = [
 
 /** No real change for about two weeks while cutting. */
 export const FLAT_LINES: readonly string[] = [
-  'Flat for about two weeks. Plateaus happen. Try one small change: 2,000 more steps or one fewer snack.',
+  'Your average has been steady for about two weeks. How are your workouts feeling?',
   'The scale has been still for two weeks. Give it a little more time, then nudge one habit.',
 ]
 
@@ -397,7 +397,7 @@ export const PEP_LIFT_LINES: readonly string[] = [
 export const PEP_GENERAL_LINES: readonly string[] = [
   "Every set you log is a vote for the person you're becoming.",
   'You did not come this far to only come this far.',
-  'Tired is allowed. Quitting is optional. A short workout still counts.',
-  'You have never regretted a workout. I have checked. Twice.',
+  'On a low-energy day, it’s okay to shorten the plan or take a break.',
+  'I’ve seen how much effort getting started takes. I’m right here with you.',
   'Show up now, feel great later. It is the best deal in town.',
 ]

@@ -1,3 +1,4 @@
+import { useAuth } from '../hooks/useAuth'
 import { usePipFacts } from '../hooks/usePipFacts'
 import { usePipVoice } from '../hooks/usePipVoice'
 import type { PlanInput } from '../lib/pip/planFacts'
@@ -15,14 +16,19 @@ interface Props {
 
 /**
  * Pip with a speech bubble. He opens with what fits your day, says something new and acts it out
- * on every tap, and has three chips (how am I doing, throwback, pep talk) for talking back.
+ * on every tap, with prompts for a progress update, throwback, pep talk or trick.
  */
-export function PipSpeech({ pose = 'idle', size = 96, plan = null, ready = true }: Props) {
+export function PipSpeech(props: Props) {
+  const userId = useAuth().session?.user.id ?? 'anonymous'
+  return <Conversation key={userId} {...props} userId={userId} />
+}
+
+function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = true }: Props & { userId: string }) {
   const facts = usePipFacts({ plan, ready })
-  const voice = usePipVoice({ facts, base: pose })
+  const voice = usePipVoice({ userId, facts, base: pose })
 
   return (
-    <div>
+    <div className="pip-talk-wrap">
       <div className="flex items-end gap-3">
         <button
           type="button"

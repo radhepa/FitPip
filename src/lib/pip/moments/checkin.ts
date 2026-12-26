@@ -21,7 +21,7 @@ export function checkinMoments(facts: PipFacts, { askedToday }: CheckinOptions):
 
   const question = QUESTIONS[hash(`question|${today}`) % QUESTIONS.length]
   const last = plan.firstLift
-  const hint = last ? `Last time on ${last.name}: ${num(last.weight)} ${facts.unit} × ${last.reps}, ${agoPhrase(last.ageDays)}. Beat it by one rep.` : ''
+  const hint = last ? `Last time on ${last.name}: ${num(last.weight)} ${facts.unit} × ${last.reps}, ${agoPhrase(last.ageDays)}. See how that feels today.` : ''
   const id = `ask:${question.id}:${today}`
   return [
     moment({

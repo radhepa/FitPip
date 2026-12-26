@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo } from 'react'
 import { loadProfileData, type ProfileData } from '../data/profile'
 import { localDateIso } from '../lib/bodyWeight'
 import { buildPipFacts, type PipFacts } from '../lib/pip/facts'
+import { dayPart } from '../lib/pip/time'
 import type { PlanInput } from '../lib/pip/planFacts'
 import type { BodyWeight, DistanceUnit, WeightUnit } from '../types/db'
 import { useAsync } from './useAsync'
@@ -57,7 +58,7 @@ const sameRequest = (a: FactsRequest, b: FactsRequest) =>
 /** Facts already worked out for exactly this request, if they are still current. */
 function recall(request: FactsRequest, now = new Date()): PipFacts | null {
   const day = localDateIso(now)
-  const hit = known.find((k) => sameRequest(k.request, request) && k.day === day && now.getTime() - k.at < KEEP_MS)
+  const hit = known.find((k) => sameRequest(k.request, request) && k.day === day && dayPart(k.facts.now) === dayPart(now) && now.getTime() - k.at < KEEP_MS)
   return hit?.facts ?? null
 }
 
@@ -103,5 +104,5 @@ export function usePipFacts({ plan = null, weights = null, skip = false, ready =
   // Not worked out yet: the screen is drawn first, then a background render works it out.
   const pending = useDeferredValue(remembered ? null : request, null)
   const worked = useMemo(() => (pending ? (recall(pending) ?? work(pending)) : null), [pending])
-  return remembered ?? (request ? worked : null)
+  return remembered ?? (pending === request ? worked : null)
 }

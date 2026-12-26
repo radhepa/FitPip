@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import { PIP_FINISH_VARIATIONS } from '../../components/pip/types'
 import { PIP_CELEBRATIONS } from '../../config/pipCelebrations'
 import { chooseCelebration, parseCelebrations, type CelebrationMemory } from './celebrations'
 
 describe('workout celebration rotation', () => {
-  it('shows all five finishes before repeating, including across app launches', () => {
+  it('offers every animated finish once, with both cues inside its timeline', () => {
+    expect(PIP_CELEBRATIONS.map(({ id }) => id).sort()).toEqual(['celebrate', ...PIP_FINISH_VARIATIONS].sort())
+    for (const { burstAt, praiseAt } of PIP_CELEBRATIONS) {
+      expect(burstAt).toBeGreaterThan(0)
+      expect(praiseAt).toBeGreaterThan(burstAt)
+      expect(praiseAt).toBeLessThan(3200)
+    }
+  })
+
+  it('shows every finish before repeating, including across app launches', () => {
     let memory: CelebrationMemory | null = null
     let previous: string | null = null
     for (let round = 0; round < 8; round++) {

@@ -1,6 +1,6 @@
 // What Pip remembers between launches: which lines are next in each deck, and which personal moments
 // he has said lately (so he doesn't repeat himself). Kept in localStorage by hooks/usePipVoice.
-import type { PipDeck, KeyDeck } from '../pipDeck'
+import { readDeck, type PipDeck, type KeyDeck } from '../pipDeck'
 import type { PipMoment } from './types'
 
 export interface PipMemory {
@@ -31,11 +31,16 @@ export function parseMemory(raw: string | null): PipMemory {
   try {
     const value = JSON.parse(raw) as Partial<PipMemory>
     if (value.v !== 1 || typeof value.decks !== 'object' || value.decks === null || typeof value.seen !== 'object' || value.seen === null) return EMPTY_MEMORY
+    const decks: Record<string, PipDeck> = {}
+    for (const [key, candidate] of Object.entries(value.decks)) {
+      const deck = readDeck(candidate)
+      if (deck && (key === 'tricks' || key.startsWith('theme:') || key.startsWith('mood:'))) decks[key] = deck
+    }
     const seen = Object.fromEntries(Object.entries(value.seen).filter(([, at]) => typeof at === 'number' && Number.isFinite(at)))
     const pools = value.pools && Array.isArray(value.pools.order) && typeof value.pools.sig === 'string' ? value.pools : null
     return {
       v: 1,
-      decks: value.decks as PipMemory['decks'],
+      decks,
       pools,
       lastPool: typeof value.lastPool === 'string' ? value.lastPool : null,
       seen,

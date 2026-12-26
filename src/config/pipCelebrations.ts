@@ -38,4 +38,14 @@ export const PIP_CELEBRATIONS: readonly PipCelebration[] = [
     message: ['You made time for yourself.', 'Sending a little panda love.'],
     praise: 'One big panda hug!', accent: '#ffacca', effect: 'hearts', burstAt: 1250, praiseAt: 1950,
   },
+  {
+    id: 'medal', name: 'Gold medal', title: 'A medal for you!',
+    message: ['You did the work today.', 'I’ll wear this until it fits you.'],
+    praise: 'Solid gold effort!', accent: '#FFDB6D', effect: 'stars', burstAt: 1140, praiseAt: 1800,
+  },
+  {
+    id: 'lift', name: 'Panda power', title: 'Team effort!',
+    message: ['You finished your workout.', 'I did two whole reps in your honor.'],
+    praise: 'We make a good team!', accent: '#75EDFA', effect: 'confetti', burstAt: 920, praiseAt: 2270,
+  },
 ]

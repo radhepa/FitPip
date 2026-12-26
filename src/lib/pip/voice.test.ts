@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PipMood } from '../../components/pip/types'
+import { PIP_TRICKS, type PipMood } from '../../components/pip/types'
 import { buildPipFacts } from './facts'
 import { NOW, input, monthOnACut, weighIn } from './fixtures.test-utils'
 import { EMPTY_MEMORY, MAX_SEEN, isFresh, parseMemory, remember, type PipMemory } from './memory'
@@ -201,7 +201,55 @@ describe('tapping Pip', () => {
   })
 })
 
-describe('the three chips', () => {
+describe('the conversation chips', () => {
+  it('shows each trick once per round and varies its dialogue across reloads', () => {
+    const random = seeded(5)
+    const lines = new Set<string>()
+    let last: PipMood | null = null
+    let memory = EMPTY_MEMORY
+    for (let round = 0; round < 5; round++) {
+      const moves = new Set<PipMood | null>()
+      for (let i = 0; i < PIP_TRICKS.length; i++) {
+        const draw = drawTalk('trick', ctx({ facts: null, moments: [] }), memory, random)
+        expect(draw.said.mood).not.toBe(last)
+        last = draw.said.mood
+        moves.add(last)
+        lines.add(draw.said.text)
+        memory = parseMemory(JSON.stringify(draw.memory))
+      }
+      expect(moves).toEqual(new Set(PIP_TRICKS))
+    }
+    expect(lines.size).toBe(PIP_TRICKS.length * 5)
+  })
+
+  it('gives fresh pep talks when a personal one is on cooldown', () => {
+    const day = ctx({ moments: [fake('pep', { talk: 'pep' })] })
+    const first = drawTalk('pep', day, EMPTY_MEMORY, () => .9)
+    const second = drawTalk('pep', day, first.memory, () => .9)
+    expect(first.said.id).toBe('pep')
+    expect(second.said.text).not.toBe(first.said.text)
+  })
+
+  it('recovers from malformed stored trick, line and topic decks', () => {
+    const sig = poolKeys(poolWeights(facts, 'idle')).join(',')
+    const corrupt = parseMemory(JSON.stringify({
+      ...EMPTY_MEMORY, pools: { sig, order: ['gone'] },
+      decks: { tricks: { order: 'bad', size: 5 }, 'mood:box': { order: [1.5, null], size: 14 } },
+    }))
+    expect(drawTalk('trick', ctx(), corrupt).said.text).toBeTruthy()
+    expect(drawFromPool('mood:box', corrupt, seeded(3)).said.text).toBeTruthy()
+    expect(drawGeneric(ctx(), corrupt, seeded(3)).said.text).toBeTruthy()
+  })
+
+  it('refreshes the greeting for edited weigh-ins, preferences and a new day', () => {
+    const today = input({ weights: [weighIn(0, 170)] })
+    const original = buildPipFacts(today).stamp
+    for (const change of [
+      { weights: [weighIn(0, 175)] }, { displayName: 'Lena' }, { unit: 'kg' as const },
+      { now: new Date(today.now.getTime() + 7 * HOUR) }, { now: new Date(today.now.getTime() + 24 * HOUR) },
+    ]) expect(buildPipFacts({ ...today, ...change }).stamp).not.toBe(original)
+  })
+
   it('"How am I doing?" rotates through training, body and strength', () => {
     let memory = EMPTY_MEMORY
     const texts: string[] = []

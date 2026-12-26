@@ -159,6 +159,18 @@ describe('weight moments', () => {
 })
 
 describe('habit moments', () => {
+  it('uses the singular for one workout and one logged set', () => {
+    const first = workout(0, { hour: 8 })
+    for (let offset = 0; offset < 14; offset++) {
+      const now = daysAgo(-offset)
+      const session = { ...first, started_at: daysAgo(-offset, 8).toISOString(), ended_at: daysAgo(-offset, 9).toISOString() }
+      const list = moments(input({ now, sessions: [session], sets: [logged(session, bench, { weight: 135, reps: 5 })] }))
+      expect(byId(list, 'habit:milestone:1')?.text).toMatch(/workout/i)
+      expect(byId(list, 'plan:done')).toBeTruthy()
+      expect(allText(list).join(' ')).not.toMatch(/\b1 (workouts|sets)\b/)
+    }
+  })
+
   it('cheers a streak of days and remembers the milestone counts', () => {
     const list = moments(input({ sessions: [workout(0), workout(1), workout(2), workout(3), workout(4)] }))
     const streak = byId(list, 'habit:streak')!

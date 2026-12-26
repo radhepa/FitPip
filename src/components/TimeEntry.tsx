@@ -64,7 +64,11 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
 
   // The countdown logs the set by itself when it reaches zero.
   useEffect(() => {
-    if (timer.state !== 'running' || left > 0 || logged.current) return
+    if (timer.state !== 'running') {
+      logged.current = false
+      return
+    }
+    if (left > 0 || logged.current) return
     logged.current = true
     buzz([90, 60, 90])
     void log(Math.round(timer.total / 1000))
@@ -84,7 +88,7 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
         </ProgressRing>
         <div className="grid w-full grid-cols-2 gap-2">
           {timer.state === 'running' ? (
-            <Button onClick={() => setTimer({ state: 'paused', left, total })}>
+            <Button onClick={() => setTimer({ state: 'paused', left: Math.max(0, timer.endsAt - Date.now()), total })}>
               <PauseIcon /> Pause
             </Button>
           ) : (

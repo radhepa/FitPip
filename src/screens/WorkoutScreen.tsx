@@ -18,6 +18,7 @@ import { useSettings } from '../hooks/useSettings'
 import { withExercise } from '../lib/exerciseList'
 import { planFromRows, planToRows } from '../lib/sessionPlan'
 import { forgottenSince, lastSetLogged } from '../lib/staleWorkout'
+import { clearWorkoutTimers } from '../lib/workoutTimers'
 import type { PlanItem } from '../lib/workoutBlocks'
 import { CATEGORIES, type Category, type Exercise } from '../types/db'
 
@@ -60,6 +61,9 @@ export function WorkoutScreen() {
       session.setData((prev) => (prev ? { ...prev, plan: planToRows(next) } : prev))
       try {
         await setSessionPlan(id, next)
+        for (const item of plan) {
+          if (!next.some((p) => p.exerciseId === item.exerciseId)) clearWorkoutTimers(id, item.exerciseId)
+        }
       } catch (e) {
         session.setData(before)
         throw e
@@ -179,6 +183,7 @@ export function WorkoutScreen() {
 
       {begun ? (
         <ActiveWorkout
+          key={editing ? `edit:${id}` : id}
           sessionId={id}
           startedAt={session.data.started_at}
           plan={plan}

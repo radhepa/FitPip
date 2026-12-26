@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { SetPatch } from '../data/sets'
 import { formatEntry, formatWeight } from '../lib/format'
-import { parseDistance, parseDuration, parseReps, parseRpe, parseWeight } from '../lib/parse'
+import { parseDistanceMetres, parseDuration, parseReps, parseRpe, parseWeight } from '../lib/parse'
 import { clockText } from '../lib/steps'
-import { distanceInput, toMetres, type LengthUnit } from '../lib/units'
+import { distanceInput, type LengthUnit } from '../lib/units'
 import type { SetRow, Tracking, WeightUnit } from '../types/db'
 import { Button } from './Button'
 import { selectAll } from './fx'
@@ -52,9 +52,8 @@ export function LoggedSet({ index, set, record = false, tracking, unit, lengthUn
     }
     const seconds = a.trim() === '' ? null : parseDuration(a, tracking === 'distance' ? 'minutes' : 'seconds')
     if (a.trim() !== '' && seconds === null) return null
-    const distance = tracking === 'distance' ? parseDistance(b) : null
-    if (distance === undefined) return null
-    const metres = distance ? toMetres(distance, lengthUnit) : null
+    const metres = tracking === 'distance' ? parseDistanceMetres(b, lengthUnit, set.distance_m) : null
+    if (metres === undefined) return null
     return seconds === null && metres === null ? null : { duration_seconds: seconds, distance_m: metres }
   })()
 

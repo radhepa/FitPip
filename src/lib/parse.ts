@@ -1,10 +1,12 @@
+import { distanceInput, toMetres, type LengthUnit } from './units'
+
 /** Weight from a text field. Blank means 0 (bodyweight). Returns null when invalid. */
 export function parseWeight(text: string): number | null {
   const trimmed = text.trim().replace(',', '.')
   if (trimmed === '') return 0
   if (!/^\d*\.?\d+$|^\d+\.$/.test(trimmed)) return null
   const value = Number(trimmed)
-  return Number.isFinite(value) && value >= 0 && value < 100000 ? Math.round(value * 100) / 100 : null
+  return Number.isFinite(value) && value >= 0 && value <= 99999 ? Math.round(value * 100) / 100 : null
 }
 
 export type RpeInput = { ok: true; value: number | null } | { ok: false }
@@ -55,4 +57,13 @@ export function parseDistance(text: string): number | null | undefined {
   if (!/^\d*\.?\d+$/.test(trimmed)) return undefined
   const value = Number(trimmed)
   return value > 0 && value < 100000 ? value : undefined
+}
+
+/** Preserve exact metres when only the time changes. The displayed distance may be rounded. */
+export function parseDistanceMetres(text: string, unit: LengthUnit, original?: number | null): number | null | undefined {
+  if (original != null && text.trim().replace(',', '.') === distanceInput(original, unit)) return original
+  const distance = parseDistance(text)
+  if (distance == null) return distance
+  const metres = toMetres(distance, unit)
+  return metres > 0 && metres <= 1_000_000 ? metres : undefined
 }

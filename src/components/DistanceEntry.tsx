@@ -3,9 +3,9 @@ import { useStoredState } from '../hooks/useStoredState'
 import { useTicker } from '../hooks/useTicker'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { formatClock } from '../lib/format'
-import { parseDistance, parseDuration } from '../lib/parse'
+import { parseDistanceMetres, parseDuration } from '../lib/parse'
 import { clockText, stepClock, stepNumber } from '../lib/steps'
-import { formatPace, toMetres, type LengthUnit } from '../lib/units'
+import { formatPace, type LengthUnit } from '../lib/units'
 import { Button } from './Button'
 import { buzz } from './fx'
 import { CheckIcon, PlayIcon, StopIcon } from './icons'
@@ -37,10 +37,9 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
 
   // A bare number of minutes ("30") is what people type for a run; "26:10" works too.
   const seconds = parseDuration(time, 'minutes')
-  const parsedDistance = parseDistance(distance)
-  const metres = parsedDistance ? toMetres(parsedDistance, lengthUnit) : null
-  const valid = (seconds !== null || metres !== null) && (time === '' || seconds !== null) && parsedDistance !== undefined
-  const pace = formatPace(seconds, metres, lengthUnit)
+  const metres = parseDistanceMetres(distance, lengthUnit)
+  const valid = (seconds !== null || metres != null) && (time === '' || seconds !== null) && metres !== undefined
+  const pace = formatPace(seconds, metres ?? null, lengthUnit)
 
   async function log() {
     if (!valid || busy) return
@@ -84,7 +83,7 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
           value={distance}
           onChange={setDistance}
           onStep={(d) => setDistance(stepNumber(distance, d * DISTANCE_STEP[lengthUnit]))}
-          invalid={parsedDistance === undefined}
+          invalid={metres === undefined}
           placeholder="–"
           stackOnPhone
         />

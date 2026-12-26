@@ -59,9 +59,9 @@
 @keyframes pip-stretch-body {
   0%, 100% { transform: none; }
   16% { transform: scale(1.03, .96); }
-  38% { transform: scale(.97, 1.055) translateY(-2px); }
-  54% { transform: scale(.97, 1.055) rotate(-5deg); }
-  70% { transform: scale(.97, 1.055) rotate(5deg); }
+  38% { transform: scale(.97, 1.035) translateY(-2px); }
+  54% { transform: scale(.97, 1.035) rotate(-5deg); }
+  70% { transform: scale(.97, 1.035) rotate(5deg); }
   88% { transform: scale(1.02, .98); }
 }
 @keyframes pip-stretch-paws {
@@ -71,7 +71,7 @@
   88% { transform: rotate(30deg); }
 }
 @keyframes pip-stretch-head { 0%, 100% { transform: none; } 38% { transform: translateY(-3px); } 54% { transform: rotate(8deg); } 70% { transform: rotate(-8deg); } }
-@keyframes pip-stretch-tail { 0%, 100% { transform: rotate(-5deg); } 38%, 70% { transform: rotate(-20deg) scaleY(1.08); } }
+@keyframes pip-stretch-tail { 0%, 100% { transform: rotate(-5deg); } 38%, 70% { transform: rotate(-5deg) scaleY(1.04); } }
 
 /* Side steps and alternating paws; the tail and head lag behind the beat. */
 .pip--dance .pip-action { animation: pip-dance-body var(--pip-gesture) ease-in-out both; }
@@ -96,7 +96,7 @@
 @keyframes pip-dance-right { 0%, 100% { transform: none; } 24%, 57% { transform: rotate(-28deg); } 40%, 73% { transform: rotate(105deg); } 88% { transform: rotate(50deg); } }
 @keyframes pip-dance-step { 0%, 40%, 73%, 100% { transform: none; } 24%, 57% { transform: rotate(20deg) translateY(-4px); } }
 @keyframes pip-dance-step-right { 0%, 24%, 57%, 100% { transform: none; } 40%, 73% { transform: rotate(-20deg) translateY(-4px); } }
-@keyframes pip-dance-tail { 0%, 100% { transform: none; } 26%, 59% { transform: rotate(15deg); } 42%, 75% { transform: rotate(-18deg); } }
+@keyframes pip-dance-tail { 0%, 100% { transform: none; } 26%, 59% { transform: rotate(15deg); } 42%, 75% { transform: rotate(-13deg); } }
 @keyframes pip-dance-shadow { 0%, 100% { transform: none; } 24%, 57% { transform: translateX(-6px) scaleX(.95); } 40%, 73% { transform: translateX(6px) scaleX(.95); } }
 @keyframes pip-music-note { 0% { opacity: 0; transform: translateY(10px) rotate(-12deg) scale(.7); } 20%, 65% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--drift), -22px) rotate(12deg); } }
 
@@ -105,11 +105,17 @@
 .pip--peekaboo .pip-head { animation: pip-peek-head var(--pip-gesture) ease-in-out both; }
 .pip--peekaboo .pip-arm--left { animation: pip-peek-paw var(--pip-gesture) ease-in-out both; }
 .pip--peekaboo .pip-arm--right { animation: pip-peek-right var(--pip-gesture) ease-in-out both; }
+/* Keep the peeking eye open during the reveal, independent of the ambient blink. */
+.pip--peekaboo :is(.pip-eye, .pip-eye-drift, .pip-lid) { animation: none; }
+.pip--peekaboo .pip-eye--left { animation: pip-peek-eye 2.8s var(--pip-ease) both; }
+.pip--peekaboo .pip-lid--left { animation: pip-peek-lid 2.8s var(--pip-ease) both; }
+@keyframes pip-peek-eye { 0%, 14%, 56%, 100% { opacity: 1; } 20%, 50% { opacity: 0; } }
+@keyframes pip-peek-lid { 0%, 14%, 56%, 100% { opacity: 0; } 20%, 50% { opacity: 1; } }
 .pip--peekaboo .pip-particle { animation: pip-sparkle 1.4s ease-out 1 1.2s both; }
-@keyframes pip-peek-body { 0%, 100% { transform: none; } 20%, 48% { transform: translateY(4px) scale(.98, .95); } 64% { transform: translateY(-5px) scale(1.035); } 80% { transform: scale(1.02, .98); } }
+@keyframes pip-peek-body { 0%, 100% { transform: none; } 20%, 48% { transform: translateY(4px) scale(.98, .95); } 64% { transform: translateY(-3px) scale(1.012); } 80% { transform: scale(1.02, .98); } }
 @keyframes pip-peek-head { 0%, 100% { transform: none; } 20% { transform: translateY(3px); } 38%, 48% { transform: translateY(3px) rotate(-6deg); } 64%, 78% { transform: rotate(7deg); } }
-@keyframes pip-peek-paw { 0%, 100% { transform: none; } 20%, 50% { transform: rotate(176deg) scaleY(1.37); } 64%, 78% { transform: rotate(82deg); } }
-@keyframes pip-peek-right { 0%, 100% { transform: none; } 20%, 30%, 50% { transform: rotate(176deg) scaleY(1.37); } 38%, 44% { transform: rotate(148deg) scaleY(1.28); } 64%, 78% { transform: rotate(82deg); } }
+@keyframes pip-peek-paw { 0%, 100% { transform: none; } 20%, 50% { transform: rotate(180deg) scaleY(1.36); } 64%, 78% { transform: rotate(82deg); } }
+@keyframes pip-peek-right { 0%, 100% { transform: none; } 20%, 30%, 50% { transform: rotate(180deg) scaleY(1.36); } 38%, 44% { transform: rotate(148deg) scaleY(1.28); } 64%, 78% { transform: rotate(82deg); } }
 
 /* Puff up, hold a tiny strongman pose, then let the shoulders relax. */
 .pip--flex .pip-action { animation: pip-flex-body var(--pip-gesture) ease-in-out both; }
@@ -118,14 +124,14 @@
 .pip--flex .pip-head { animation: pip-flex-head var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
 .pip-strength-marks { opacity: 0; animation: pip-flex-marks var(--pip-gesture) ease-in-out both; }
-@keyframes pip-flex-body { 0%, 100% { transform: none; } 12% { transform: scale(1.02, .96); } 30%, 67% { transform: translateY(-3px) scale(1.065, 1.025); } 45% { transform: translateY(-4px) scale(1.08, 1.035); } 84% { transform: scale(1.02, .98); } }
+@keyframes pip-flex-body { 0%, 100% { transform: none; } 12% { transform: scale(1.02, .96); } 30%, 67% { transform: translateY(-2px) scale(1.04, 1.01); } 45% { transform: translateY(-2px) scale(1.045, 1.015); } 84% { transform: scale(1.02, .98); } }
 @keyframes pip-flex-paws { 0%, 100% { transform: none; } 12% { transform: rotate(-18deg); } 30%, 67% { transform: rotate(56deg) scale(1.13); } 43%, 55% { transform: rotate(71deg) scale(1.16); } 84% { transform: rotate(30deg); } }
 @keyframes pip-flex-elbows {
   0%, 12%, 100% { transform: none; }
   30%, 67% { transform: rotate(86deg); }
   43%, 55% { transform: rotate(92deg); }
 }
-@keyframes pip-flex-head { 0%, 100% { transform: none; } 30%, 67% { transform: translateY(-4px) rotate(-5deg); } 45% { transform: rotate(4deg); } }
+@keyframes pip-flex-head { 0%, 100% { transform: none; } 30%, 67% { transform: translateY(-2px) rotate(-4deg); } 45% { transform: rotate(4deg); } }
 @keyframes pip-flex-marks { 0%, 22%, 85%, 100% { opacity: 0; } 34%, 68% { opacity: .95; } 48% { opacity: .4; } }
 
 /* Two deliberate nods, with a little paw held to the chest. */
@@ -143,10 +149,10 @@
 .pip--yawn .pip-arm--right { animation: pip-yawn-paw var(--pip-gesture) ease-in-out both; }
 .pip--yawn .pip-tail { animation: pip-yawn-tail var(--pip-gesture) ease-in-out both; }
 .pip-yawn-mouth { transform-origin: 135px 122px; animation: pip-yawn-mouth var(--pip-gesture) ease-in-out both; }
-@keyframes pip-yawn-body { 0%, 100% { transform: none; } 25%, 56% { transform: scale(1.02, 1.035); } 76% { transform: translateY(3px) scale(1.02, .96); } }
+@keyframes pip-yawn-body { 0%, 100% { transform: none; } 25%, 56% { transform: scale(1.015, 1.012); } 76% { transform: translateY(3px) scale(1.02, .96); } }
 @keyframes pip-yawn-head { 0%, 100% { transform: none; } 25%, 56% { transform: translateY(-4px) rotate(-7deg); } 76% { transform: translateY(5px) rotate(8deg); } }
 @keyframes pip-yawn-paw { 0%, 100% { transform: none; } 23%, 60% { transform: rotate(-137deg) scaleY(1.06); } 77% { transform: rotate(-30deg); } }
-@keyframes pip-yawn-tail { 0%, 100% { transform: rotate(-5deg); } 40%, 72% { transform: rotate(-18deg); } }
+@keyframes pip-yawn-tail { 0%, 100% { transform: rotate(-5deg); } 40%, 72% { transform: rotate(-8deg); } }
 @keyframes pip-yawn-mouth { 0%, 100% { transform: scale(.7, .16); } 28%, 56% { transform: scale(1, 1); } 76% { transform: scale(.8, .3); } }
 
 /* Each reaction still has a distinct, readable pose when motion is disabled. */
@@ -156,7 +162,7 @@
   .pip--dance .pip-action { transform: rotate(-5deg); }
   .pip--dance .pip-arm--left { transform: rotate(105deg); }
   .pip--dance .pip-arm--right { transform: rotate(-28deg); }
-  .pip--peekaboo .pip-arm--left { transform: rotate(176deg) scaleY(1.37); }
+  .pip--peekaboo .pip-arm--left { transform: rotate(180deg) scaleY(1.36); }
   .pip--peekaboo .pip-arm--right { transform: rotate(100deg); }
   .pip--flex .pip-arm { transform: rotate(66deg) scale(1.13); }
   .pip--flex .pip-forearm { transform: rotate(90deg); }

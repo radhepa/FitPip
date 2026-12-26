@@ -156,7 +156,7 @@ export function PipBody({ id, build }: BodyProps) {
 
 export function PipArms({ id, mood, build }: BodyProps & { mood: PipVisualMood }) {
   // Leave the arm pivots fixed where paws must meet a prop, the frame edge or each other.
-  const fixedReach = ['box', 'high-five', 'lift', 'rope', 'squat', 'dribble', 'sip', 'trophy', 'chalk'].includes(mood)
+  const fixedReach = ['box', 'high-five', 'lift', 'rope', 'squat', 'dribble', 'sip', 'trophy', 'chalk', 'heart-hug', 'peekaboo'].includes(mood)
   const spread = fixedReach ? 0 : 5 * Math.abs(build * 2 - 1)
   if (mood === 'sleep') return <Nap id={id} />
   return (

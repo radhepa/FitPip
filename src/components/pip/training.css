@@ -114,7 +114,7 @@
 }
 @keyframes pip-single-leg { 0%, 12%, 95%, 100% { transform: none; } 30%, 77% { transform: translate(7px,-15px) rotate(-34deg); } }
 @keyframes pip-level-head { 0%, 100% { transform: none; } 29%, 68% { transform: rotate(9deg); } 43% { transform: rotate(-3deg); } 55% { transform: rotate(14deg); } }
-@keyframes pip-steady-tail { 0%, 100% { transform: none; } 31%, 79% { transform: rotate(5deg); } 50% { transform: rotate(-8deg); } }
+@keyframes pip-steady-tail { 0%, 100% { transform: none; } 31%, 79% { transform: rotate(14deg); } 50% { transform: rotate(6deg); } }
 
 /* Pivot the bottle about the paw and meet the spout with a slight lift of the chin. */
 .pip--sip .pip-arm--right { animation: pip-drink-arm 2.8s var(--pip-ease) both; }
@@ -248,6 +248,7 @@
   .pip--jacks .pip-arm { transform: rotate(140deg) scaleY(1.23); }
   .pip--jacks .pip-foot { transform: translateX(var(--stride)); }
   .pip--balance .pip-action { transform: rotate(-9deg); }
+  .pip--balance .pip-tail { transform: rotate(12deg); }
   .pip--balance .pip-foot--right { transform: translate(7px,-15px) rotate(-34deg); }
   .pip--balance .pip-arm { transform: rotate(78deg); }
   .pip--sip .pip-head { transform: translateY(var(--sip-align)); }

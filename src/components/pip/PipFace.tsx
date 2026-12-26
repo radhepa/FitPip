@@ -51,8 +51,8 @@ function Headband({ build }: { build: number }) {
 }
 
 export function PipFace({ id, mood, build }: { id: string; mood: PipVisualMood; build: number }) {
-  const happy = ['love', 'bounce', 'peekaboo', 'heart-hug', 'dance'].includes(mood)
-  const grin = happy || ['cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea', 'jacks', 'trophy', 'finish-line'].includes(mood)
+  const happy = ['love', 'bounce', 'heart-hug', 'dance'].includes(mood)
+  const grin = happy || ['peekaboo', 'cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea', 'jacks', 'trophy', 'finish-line'].includes(mood)
   const focused = ['box', 'flex', 'lift', 'strong-finish', 'squat', 'dribble', 'chalk'].includes(mood)
   const relaxed = ['sleep', 'stretch', 'yawn', 'breathe', 'sip'].includes(mood)
 

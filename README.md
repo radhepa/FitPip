@@ -40,7 +40,7 @@ An App Store release is planned. For now, you can use the web app at the link ab
 ## Meet Pip
 
 <p align="center">
-  <img src="docs/images/pip-wave.png" alt="Pip, a blue panda in a blue headband with a gold star, waving hello" width="150" />
+  <img src="docs/images/pip-wave.png" alt="Pip, a blue panda in a pale blue headband, waving hello" width="150" />
   <img src="docs/images/pip-flex.png" alt="Pip showing off a tiny flex" width="150" />
   <img src="docs/images/pip-sleep.png" alt="Pip curled up for a well-earned rest" width="150" />
 </p>

@@ -174,12 +174,6 @@
   .pip-particles, .pip-dreams { display: none; }
 }
 
-.pip-band-glint { transform-origin: 135px 66px; opacity: 0; animation: pip-glint 8s ease-in-out infinite; }
-.pip--sleep .pip-band-glint { display: none; }
-@keyframes pip-glint {
-  0%, 72%, 84%, 100% { transform: scale(.2) rotate(-40deg); opacity: 0; }
-  78% { transform: scale(1.55) rotate(10deg); opacity: .95; }
-}
 :is(.pip--wave, .pip--high-five) .pip-arm--right .pip-paw-pad,
 :is(.pip--cheer, .pip--bounce, .pip--celebrate, .pip--stretch) .pip-paw-pad { display: block; }
 :is(.pip--wave, .pip--high-five) .pip-arm--right .pip-claws,

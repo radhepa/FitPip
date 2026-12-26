@@ -135,6 +135,10 @@ one line about that workout (a record set today, a milestone, a streak) when he 
 To add a line, append it to a bank; the tests check every line is unique, short, and that each
 personal wording only uses the slots it is given (see the comment above each list).
 
+Pip’s coat shades from pale sky blue (`#85C7FF`) through `#529EEE` to `#2E6CBD`. His navy paws,
+ice-blue muzzle and pale headband with a blue diamond keep his silhouette readable on small screens.
+Use the shared coat, dark and cream gradients for new poses. Reserve gold for props such as the medal.
+
 `Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`; the head, ears,
 eyes, paws, feet, tail and headband ties have separate pivots. Keep anticipation, landing and
 follow-through coordinated when changing the jump timing. Idle movement includes breathing,

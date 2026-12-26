@@ -9,14 +9,17 @@
 .pip--jog .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
 .pip--jog .pip-band-ties { animation-duration: .35s; }
 .pip-dust { animation: pip-dust .35s ease-out 8 both; }
+/* The right foot reverses the beat. Mirror the toe lift as well. */
+:is(.pip--jog, .pip--finish-line) .pip-foot--left { --step-side: -1; }
+:is(.pip--jog, .pip--finish-line) .pip-foot--right { --step-side: 1; }
 @keyframes pip-stride {
   0%, 100% { transform: scale(1.02,.98); }
   46% { transform: translateY(-11px) scale(.99,1.01); }
 }
 @keyframes pip-step {
   0%, 50%, 100% { transform: none; }
-  25% { transform: translate(-4px,-16px) rotate(-15deg) scale(1.15); }
-  75% { transform: translate(5px,4px) rotate(14deg) scale(.88); }
+  25% { transform: translate(calc(4px * var(--step-side)),-16px) rotate(calc(-15deg * var(--step-side))) scale(1.15); }
+  75% { transform: translate(calc(-5px * var(--step-side)),4px) rotate(calc(14deg * var(--step-side))) scale(.88); }
 }
 @keyframes pip-pump {
   0%, 50%, 100% { transform: rotate(-5deg); }
@@ -30,13 +33,19 @@
 }
 
 .pip--clap .pip-arm { animation: pip-applause 2.8s var(--pip-ease) both; }
+.pip--clap .pip-forearm { animation: pip-clap-elbows 2.8s var(--pip-ease) both; }
 .pip--clap .pip-action { animation: pip-clap-bob 2.8s ease-in-out both; }
 .pip-clap-flash { transform-origin: 135px 162px; animation: pip-clap-spark 2.8s ease-out both; }
 @keyframes pip-applause {
   0%, 100% { transform: none; }
   15%, 44% { transform: rotate(39deg); }
-  26%, 29%, 55%, 60% { transform: rotate(-68deg); }
-  77% { transform: rotate(-45deg); }
+  26%, 29%, 55%, 60% { transform: rotate(-38deg); }
+  77% { transform: rotate(-24deg); }
+}
+@keyframes pip-clap-elbows {
+  0%, 15%, 44%, 100% { transform: none; }
+  26%, 29%, 55%, 60% { transform: rotate(-50deg); }
+  77% { transform: rotate(-26deg); }
 }
 @keyframes pip-clap-bob {
   0%, 100% { transform: none; }
@@ -59,7 +68,7 @@
 }
 @keyframes pip-eureka {
   0%, 100% { transform: none; }
-  17% { transform: rotate(-78deg); }
+  17% { transform: translateX(0) rotate(-64deg); }
   35%, 69% { transform: translateX(-9px) rotate(127deg) scale(1.24); }
 }
 @keyframes pip-light-up {
@@ -155,7 +164,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pip--jog .pip-foot--right { transform: translateY(-12px) rotate(12deg); }
   .pip--jog .pip-arm--left { transform: rotate(-62deg); }
-  .pip--clap .pip-arm { transform: rotate(-68deg); }
+  .pip--clap .pip-arm { transform: rotate(-38deg); }
+  .pip--clap .pip-forearm { transform: rotate(-50deg); }
   .pip--idea .pip-head { transform: rotate(-10deg); }
   .pip--idea .pip-arm--right { transform: rotate(117deg); }
   .pip--box .pip-arm--left { transform: rotate(59deg) scale(1.21); }

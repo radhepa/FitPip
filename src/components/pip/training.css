@@ -17,6 +17,13 @@
   0%, 100% { transform: scaleY(1); }
   50% { transform: scaleY(-.46); }
 }
+/* Bend the actual path where supported so that its stroke stays visible edge-on. */
+@supports (d: path("M0 0")) {
+  .pip-cord { animation-name: pip-swing-cord; }
+  @keyframes pip-swing-cord {
+    50% { d: path("M43 173C3 173 18 248 135 248S267 173 227 173"); }
+  }
+}
 @keyframes pip-rope-depth { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes pip-skip {
   0%, 100% { transform: none; }
@@ -49,8 +56,8 @@
 .pip-ball-seams { transform-origin: 215px 165px; animation: pip-ball-spin 1.4s linear 2; }
 .pip-ball-shadow { transform-origin: 215px 238px; animation: pip-ball-shadow .7s ease-in-out 4; }
 @keyframes pip-push-ball {
-  0%, 100% { transform: rotate(96deg); }
-  46%, 53% { transform: rotate(62deg); }
+  0%, 100% { transform: rotate(96deg); animation-timing-function: ease-in; }
+  46%, 53% { transform: rotate(62deg); animation-timing-function: ease-out; }
 }
 @keyframes pip-offhand { 0%, 100% { transform: rotate(19deg); } 50% { transform: rotate(5deg); } }
 @keyframes pip-follow-ball { 0%, 100% { transform: rotate(5deg); } 43% { transform: translateY(4px) rotate(9deg); } }
@@ -163,30 +170,30 @@
   39%, 83% { transform: scale(1.2) rotate(90deg); }
 }
 
-/* The tape is fixed in the lane. Pip grows in perspective until it snaps. */
+/* Six strides carry Pip through the tape. Each step takes 9% of the finish. */
+.pip--finish-line { --sprint-step: calc(var(--pip-finish-time) * .09); }
 .pip--finish-line .pip-action { animation: pip-sprint var(--pip-finish-time) ease-in-out both; }
-.pip--finish-line .pip-foot { animation: pip-step .56s ease-in-out 3; }
+.pip--finish-line .pip-breathe { animation: pip-sprint-rise var(--sprint-step) ease-in-out 6; }
+.pip--finish-line .pip-foot { animation: pip-step calc(var(--sprint-step) * 2) ease-in-out 3; }
 .pip--finish-line .pip-arm { animation: pip-sprint-arms var(--pip-finish-time) ease-in-out both; }
 .pip--finish-line .pip-forearm { animation: pip-sprint-elbows var(--pip-finish-time) ease-in-out both; }
-.pip--finish-line .pip-arm--left { --swing: -50deg; --backswing: 42deg; }
-.pip--finish-line .pip-arm--right { --swing: 42deg; --backswing: -50deg; }
+.pip--finish-line .pip-arm--left { --swing: 42deg; --backswing: -50deg; }
+.pip--finish-line .pip-arm--right { --swing: -50deg; --backswing: 42deg; }
 .pip--finish-line .pip-foot--right { animation-direction: reverse; }
 .pip--finish-line .pip-band-ties { animation: pip-ribbon .35s ease-in-out 7; }
 .pip-tape { transform-origin: 12px 156px; animation: pip-snap var(--pip-finish-time) both; }
+@keyframes pip-sprint-rise { 50% { transform: translateY(-7px); } }
 @keyframes pip-sprint {
-  0% { transform: scale(.71); }
-  9% { transform: translateY(-9px) scale(.76); }
-  18% { transform: scale(.82); }
-  27% { transform: translateY(-10px) scale(.92); }
-  36% { transform: scale(.96); }
-  45% { transform: translateY(-6px) scale(1.035); }
+  0% { transform: scale(.71); animation-timing-function: linear; }
+  45% { transform: scale(1.035); }
   54% { transform: scale(1.04,.94); }
   67% { transform: translateY(-6px) rotate(-4deg); }
   80%, 100% { transform: none; }
 }
 @keyframes pip-sprint-arms {
-  0%, 18%, 36% { transform: rotate(var(--swing)); }
-  9%, 27% { transform: rotate(var(--backswing)); }
+  0% { transform: rotate(-5deg); }
+  4.5%, 22.5% { transform: rotate(var(--swing)); }
+  13.5%, 31.5% { transform: rotate(var(--backswing)); }
   46%, 54% { transform: rotate(71deg); }
   67% { transform: rotate(136deg); }
   82%, 100% { transform: rotate(111deg); }
@@ -209,13 +216,13 @@
 @keyframes pip-chalk-clap {
   0% { transform: rotate(-8deg); }
   22% { transform: rotate(50deg); }
-  33%, 37% { transform: rotate(-58deg); }
+  33%, 37% { transform: rotate(-38deg); }
   58% { transform: rotate(85deg); }
   74%, 100% { transform: rotate(58deg); }
 }
 @keyframes pip-chalk-elbow {
   0%, 18% { transform: rotate(-24deg); }
-  33%, 37% { transform: rotate(-6deg); }
+  33%, 37% { transform: rotate(-50deg); }
   57% { transform: rotate(18deg); }
   77%, 100% { transform: rotate(71deg); }
 }
@@ -260,7 +267,7 @@
   .pip--trophy .pip-arm--left { transform: rotate(52deg); }
   .pip--finish-line .pip-arm { transform: rotate(111deg); }
   .pip--finish-line .pip-tape { transform: rotate(-12deg) scaleX(.67); }
-  .pip--chalk .pip-arm { transform: rotate(-58deg); }
-  .pip--chalk .pip-forearm { transform: rotate(-6deg); }
+  .pip--chalk .pip-arm { transform: rotate(-38deg); }
+  .pip--chalk .pip-forearm { transform: rotate(-50deg); }
 }
 }

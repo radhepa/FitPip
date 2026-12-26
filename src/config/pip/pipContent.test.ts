@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { PIP_TRICKS } from '../../components/pip/types'
 import { fill } from '../../lib/pip/text'
 import { MOOD_LINES } from './moodLines'
 import * as P from './personalLines'
 import { QUESTIONS } from './questions'
 import { THEMES } from './themeLines'
 
-const MOODS = ['idle', 'cheer', 'sleep', 'think', 'wave', 'bounce', 'love', 'celebrate', 'stretch', 'dance', 'peekaboo', 'flex', 'nod', 'yawn', 'jog', 'box', 'clap', 'breathe', 'idea']
+const MOODS = ['idle', 'cheer', 'sleep', 'think', 'wave', 'bounce', 'love', 'celebrate', 'stretch', 'dance', 'peekaboo', 'flex', 'nod', 'yawn', ...PIP_TRICKS]
 const everyday = [...Object.values(MOOD_LINES).flat(), ...Object.values(THEMES).flatMap((t) => t.lines)]
 
 describe('Pip\'s everyday lines', () => {

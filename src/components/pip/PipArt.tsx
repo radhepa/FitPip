@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { GoldMedal, HandProp, IdeaBulb, Nap } from './PipProps'
+import { Bottle, Trophy } from './TrainingProps'
 import type { PipVisualMood } from './types'
 
 const tail = 'M108 192C74 205 51 179 58 148C64 119 50 96 32 96C20 96 32 105 23 128C4 176 26 230 108 224Z'
@@ -74,6 +75,12 @@ function Paw({ id, side, mood, build }: BodyProps & { mood: PipVisualMood; side:
           <path d="M84 191Q89 181 94 191Q97 195 89 194Q81 195 84 191" />
           <circle cx="83" cy="196" r="1.9" /><circle cx="89" cy="198" r="2" /><circle cx="95" cy="196" r="1.9" />
         </g>
+        {mood === 'chalk' && (
+          <path d="M78 191Q83 194 87 191L92 195L100 190Q102 202 88 202Q77 202 78 191Z" fill="#E8F7FF" opacity=".72" />
+        )}
+        {side === 'right' && mood === 'sip' && <Bottle />}
+        {side === 'right' && mood === 'trophy' && <Trophy id={id} />}
+        {mood === 'rope' && <path d="M89 199V208" stroke="#18385E" strokeWidth="7" strokeLinecap="round" />}
         {(mood === 'lift' || mood === 'box') && (
           <g transform="translate(0 -9) rotate(-14 89 200)"><HandProp mood={mood} id={id} /></g>
         )}
@@ -87,15 +94,26 @@ function Leg({ id, side, build }: BodyProps & { side: Side }) {
   return (
     <g className={`pip-foot pip-foot--${side}`} data-part={`foot-${side}`}>
       <g transform={side === 'right' ? 'translate(270 0) scale(-1 1)' : undefined}>
-        <g transform={`translate(109 0) scale(${calf} 1) translate(-109 0)`}>
-          <path d="M103 189L128 196Q127 207 118 226L95 226Q92 207 103 189" fill={`url(#${id}-coat)`} />
-          <path d="M101 199L126 204L119 218L115 212L95 210Z" fill="#244E82" opacity=".45" />
+        <g className="pip-calf">
+          <g transform={`translate(109 0) scale(${calf} 1) translate(-109 0)`}>
+            <path d="M103 189L128 196Q127 207 118 226L95 226Q92 207 103 189" fill={`url(#${id}-coat)`} />
+            <path d="M101 199L126 204L119 218L115 212L95 210Z" fill="#244E82" opacity=".45" />
+          </g>
         </g>
         <path d="M93 220L106 221L111 217L119 219L121 235Q102 240 76 236Q72 229 83 226Z" fill={`url(#${id}-dark)`} />
         <path d="M75 232Q88 235 105 233L120 231L121 236Q103 241 77 237Q74 236 75 232" fill="#B9DBF4" />
         <path d="M87 225L91 228M94 223L98 226" fill="none" stroke="#91B7DB" strokeWidth="2.2" strokeLinecap="round" />
       </g>
     </g>
+  )
+}
+
+export function PipLegs({ id, build }: BodyProps) {
+  return (
+    <>
+      <Leg id={id} build={build} side="left" />
+      <Leg id={id} build={build} side="right" />
+    </>
   )
 }
 
@@ -111,38 +129,35 @@ export function PipBody({ id, build }: BodyProps) {
   const shoulder = 41 + 6 * strong
 
   return (
-    <>
-      <Leg id={id} build={build} side="left" />
-      <Leg id={id} build={build} side="right" />
-      <g className="pip-body" data-part="body">
-        {/* Shorts, singlet and the same diamond as the headband. */}
-        <path d="M104 176L166 176Q173 190 176 204L145 210Q135 194 125 210L94 204Q97 190 104 176" fill={`url(#${id}-dark)`} />
-        <path d="M104 186L98 201L103 202L110 187ZM166 186L172 201L167 202L160 187Z" fill="#529EEE" />
-        <path d={`M116 122Q101 129 ${135 - shoulder} 137
-          Q${128 - curve} 169 ${131 - waist} ${hem + 5} Q135 ${hem + dip + 5} ${139 + waist} ${hem + 5}
-          Q${142 + curve} 169 ${135 + shoulder} 137 Q169 129 154 122Z`} fill={`url(#${id}-dark)`} />
-        <path d={`M111 130L119 127Q135 154 151 127L159 130 Q155 149 ${135 + chest} 155
-          Q${135 + curve} 171 ${135 + waist} ${hem} Q135 ${hem + dip} ${135 - waist} ${hem}
-          Q${135 - curve} 171 ${135 - chest} 155 Q115 149 111 130Z`} fill={`url(#${id}-coat)`} />
-        <path d="M114 130Q135 165 156 130L151 127Q135 158 119 127Z" fill="#B8EFFF" />
-        <path d={`M${135 - chest} 155 Q${135 - curve} 171 ${135 - waist} ${hem} L134 ${hem + 2} L114 174Z
-          M${135 + chest} 155 Q${135 + curve} 171 ${135 + waist} ${hem} L136 ${hem + 2} L156 174Z`}
-          fill="#244E82" opacity={0.53 * (1 - soft)} />
-        <path d="M106 156Q117 170 133 166Q119 177 110 168ZM164 156Q153 170 137 166Q151 177 160 168Z" fill="#244E82" opacity={0.48 * strong} />
-        <path d={`M111 133Q115 149 ${135 - chest} 155M159 133Q155 149 ${135 + chest} 155`} stroke="#B8EFFF" strokeWidth="2.5" fill="none" />
-        <g transform={`translate(0 ${6 * soft - 2 * strong})`}>
-          <path d="M135 167L121 154L135 160L149 154Z" fill="#D9EFFF" />
-          <path d="M135 151L139 155L135 158L131 155Z" fill="#F1F9FF" />
-        </g>
-        <path d="M108 134L119 127H152L162 134Q135 145 108 134" fill="#142640" opacity=".32" />
+    <g className="pip-body" data-part="body">
+      {/* Shorts, singlet and the same diamond as the headband. */}
+      <path d="M104 176L166 176Q173 190 176 204L145 210Q135 194 125 210L94 204Q97 190 104 176" fill={`url(#${id}-dark)`} />
+      <path d="M104 186L98 201L103 202L110 187ZM166 186L172 201L167 202L160 187Z" fill="#529EEE" />
+      <path d={`M116 122Q101 129 ${135 - shoulder} 137
+        Q${128 - curve} 169 ${131 - waist} ${hem + 5} Q135 ${hem + dip + 5} ${139 + waist} ${hem + 5}
+        Q${142 + curve} 169 ${135 + shoulder} 137 Q169 129 154 122Z`} fill={`url(#${id}-dark)`} />
+      <path d={`M111 130L119 127Q135 154 151 127L159 130 Q155 149 ${135 + chest} 155
+        Q${135 + curve} 171 ${135 + waist} ${hem} Q135 ${hem + dip} ${135 - waist} ${hem}
+        Q${135 - curve} 171 ${135 - chest} 155 Q115 149 111 130Z`} fill={`url(#${id}-coat)`} />
+      <path d="M114 130Q135 165 156 130L151 127Q135 158 119 127Z" fill="#B8EFFF" />
+      <path d={`M${135 - chest} 155 Q${135 - curve} 171 ${135 - waist} ${hem} L134 ${hem + 2} L114 174Z
+        M${135 + chest} 155 Q${135 + curve} 171 ${135 + waist} ${hem} L136 ${hem + 2} L156 174Z`}
+        fill="#244E82" opacity={0.53 * (1 - soft)} />
+      <path d="M106 156Q117 170 133 166Q119 177 110 168ZM164 156Q153 170 137 166Q151 177 160 168Z" fill="#244E82" opacity={0.48 * strong} />
+      <path d={`M111 133Q115 149 ${135 - chest} 155M159 133Q155 149 ${135 + chest} 155`} stroke="#B8EFFF" strokeWidth="2.5" fill="none" />
+      <g transform={`translate(0 ${6 * soft - 2 * strong})`}>
+        <path d="M135 167L121 154L135 160L149 154Z" fill="#D9EFFF" />
+        <path d="M135 151L139 155L135 158L131 155Z" fill="#F1F9FF" />
       </g>
-    </>
+      <path d="M108 134L119 127H152L162 134Q135 145 108 134" fill="#142640" opacity=".32" />
+    </g>
   )
 }
 
 export function PipArms({ id, mood, build }: BodyProps & { mood: PipVisualMood }) {
-  // Keep the reach of the gloves, high five and weights inside the frame at either extreme.
-  const spread = mood === 'box' || mood === 'high-five' || mood === 'lift' ? 0 : 5 * Math.abs(build * 2 - 1)
+  // Leave the arm pivots fixed where paws must meet a prop, the frame edge or each other.
+  const fixedReach = ['box', 'high-five', 'lift', 'rope', 'squat', 'dribble', 'sip', 'trophy', 'chalk'].includes(mood)
+  const spread = fixedReach ? 0 : 5 * Math.abs(build * 2 - 1)
   if (mood === 'sleep') return <Nap id={id} />
   return (
     <>
@@ -153,7 +168,6 @@ export function PipArms({ id, mood, build }: BodyProps & { mood: PipVisualMood }
 }
 
 export function PipEffects({ id, mood }: { id: string; mood: PipVisualMood }) {
-  if (mood === 'box') return null
   if (mood === 'idea') return <IdeaBulb id={id} />
   if (mood === 'clap') return (
     <path className="pip-clap-flash" d="M135 151V145M118 154L112 149M152 154L158 149" fill="none" stroke="#FFE5A0" strokeWidth="5" strokeLinecap="round" />
@@ -176,7 +190,6 @@ export function PipEffects({ id, mood }: { id: string; mood: PipVisualMood }) {
       {[0, 1, 2].map((i) => <circle key={i} className="pip-thought" cx={216 + i * 9} cy={43 - i * 13} r={3 + i} style={{ '--i': i } as CSSProperties} />)}
     </g>
   )
-  if (mood === 'idle' || mood === 'wave' || mood === 'stretch' || mood === 'yawn' || mood === 'nod') return null
   if (mood === 'dance') return (
     <g className="pip-music" fill="#BCE5FF" aria-hidden="true">
       {[0, 1].map((i) => (
@@ -194,6 +207,7 @@ export function PipEffects({ id, mood }: { id: string; mood: PipVisualMood }) {
       <path d="M33 99L25 94M42 90L38 83M237 99L245 94M228 90L232 83" />
     </g>
   )
+  if (!['love', 'bounce', 'cheer', 'celebrate', 'peekaboo'].includes(mood)) return null
   const love = mood === 'love'
   return (
     <g className={`pip-particles${love ? ' pip-particles--hearts' : ''}`} aria-hidden="true">

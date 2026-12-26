@@ -54,10 +54,12 @@ export function Nap({ id }: { id: string }) {
     <g>
       <path d="M63 216C69 193 87 208 115 209C169 213 181 189 199 208C215 231 165 244 120 242C93 242 56 236 63 216Z" fill={`url(#${id}-tail)`} stroke="#244E82" strokeOpacity=".58" strokeWidth="1.8" />
       <path d="M91 207Q82 217 84 235L104 239Q103 220 111 211ZM138 212Q135 220 139 240L159 238Q152 228 157 209Z" fill="#C8E6FF" />
-      {[94, 169].map(x => (
+      {[94, 169].map((x, i) => (
         <g key={x} transform={`translate(${x} 205)`}>
-          <path d="M-16 3C-15-16 14-16 16 3Q16 12 0 11Q-16 12-16 3Z" fill={`url(#${id}-dark)`} />
-          <path d="M-5 8V4M4 8V4" stroke="#91B7DB" strokeWidth="2.5" strokeLinecap="round" />
+          <g className={i === 1 ? 'pip-nap-paw' : undefined}>
+            <path d="M-16 3C-15-16 14-16 16 3Q16 12 0 11Q-16 12-16 3Z" fill={`url(#${id}-dark)`} />
+            <path d="M-5 8V4M4 8V4" stroke="#91B7DB" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
         </g>
       ))}
     </g>

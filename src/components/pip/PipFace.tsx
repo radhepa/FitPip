@@ -52,9 +52,9 @@ function Headband({ build }: { build: number }) {
 
 export function PipFace({ id, mood, build }: { id: string; mood: PipVisualMood; build: number }) {
   const happy = ['love', 'bounce', 'peekaboo', 'heart-hug', 'dance'].includes(mood)
-  const grin = happy || ['cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea'].includes(mood)
-  const focused = ['box', 'flex', 'lift', 'strong-finish'].includes(mood)
-  const relaxed = ['sleep', 'stretch', 'yawn', 'breathe'].includes(mood)
+  const grin = happy || ['cheer', 'celebrate', 'victory-dance', 'high-five', 'clap', 'idea', 'jacks', 'trophy', 'finish-line'].includes(mood)
+  const focused = ['box', 'flex', 'lift', 'strong-finish', 'squat', 'dribble', 'chalk'].includes(mood)
+  const relaxed = ['sleep', 'stretch', 'yawn', 'breathe', 'sip'].includes(mood)
 
   return (
     <>
@@ -97,7 +97,7 @@ export function PipFace({ id, mood, build }: { id: string; mood: PipVisualMood; 
             <path d="M122 116Q135 120 148 115C143 130 128 130 122 116Z" fill="#16253E" />
             <path d="M128 123Q136 119 143 122Q136 129 128 123" fill="#F1A8BD" />
           </g>
-        ) : mood === 'sleep' || mood === 'breathe' ? (
+        ) : mood === 'sleep' || mood === 'breathe' || mood === 'sip' ? (
           <ellipse className="pip-snore" cx="135" cy="121" rx="3" ry="3.5" fill="#284A70" />
         ) : (
           <path className="pip-smile" d={mood === 'think' ? 'M128 121Q133 118 139 120' : 'M125 118Q135 125 146 116'} fill="none" stroke="#203A58" strokeWidth="2.8" strokeLinecap="round" />

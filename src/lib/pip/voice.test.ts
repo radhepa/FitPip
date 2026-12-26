@@ -222,6 +222,18 @@ describe('the conversation chips', () => {
     expect(lines.size).toBe(PIP_TRICKS.length * 5)
   })
 
+  it('deals all the new moves when upgrading a partly used five-trick deck', () => {
+    const saved = { order: [3, 4], size: 5, last: 0 }
+    let memory = parseMemory(JSON.stringify({ ...EMPTY_MEMORY, decks: { tricks: saved } }))
+    const moves = PIP_TRICKS.map(() => {
+      const draw = drawTalk('trick', ctx(), memory, () => 0.99)
+      memory = draw.memory
+      return draw.said.mood
+    })
+    expect(moves[0]).not.toBe('clap')
+    expect(new Set(moves)).toEqual(new Set(PIP_TRICKS))
+  })
+
   it('gives fresh pep talks when a personal one is on cooldown', () => {
     const day = ctx({ moments: [fake('pep', { talk: 'pep' })] })
     const first = drawTalk('pep', day, EMPTY_MEMORY, () => .9)

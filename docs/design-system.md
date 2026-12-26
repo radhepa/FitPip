@@ -95,14 +95,14 @@ Archivo Variable (display: titles, numbers, the clock) and Atkinson Hyperlegible
 
 `PipSpeech` shows Pip with a speech bubble and four chips (How am I doing?, Throwback, Pep talk, Show a trick).
 Everything he says acts out a gesture, and the words match it: a flex is about strength, a yawn about
-rest, a stretch about mobility. Gestures live in `pip/everyday.css` and `pip/tricks.css`, with coordinated paws, head, feet
-and tail; the dance adds floating music notes. Each lasts 2.8 seconds (`hooks/usePipGesture.ts`), then
+rest, a stretch about mobility. Gestures in `pip/everyday.css`, `pip/tricks.css` and `pip/training.css` coordinate the
+paws, head, feet and tail. The dance adds floating music notes. Each lasts 2.8 seconds (`hooks/usePipGesture.ts`), then
 Pip returns to the page's pose; tapping a sleeping Pip briefly wakes him. The speech live region stays
 mounted so assistive technology can announce each new line.
 
 **What he says.** Two kinds of line, chosen by `lib/pip/voice.ts` (pure, tested):
 
-- *Everyday lines* (`src/config/pip/moodLines.ts`, `themeLines.ts`; 500 lines). Nineteen mood banks
+- *Everyday lines* in `src/config/pip/moodLines.ts` and `themeLines.ts` include 572 lines in 25 mood banks
   (one per pose or gesture) and nineteen topic banks (lifting, form, single-arm cable, cardio, cardio
   machines, swim, mobility, boxing, recovery, scale, cutting, food, Purdue and the CoRec, gym floor,
   mindset, goals, panda, pep). Keep each under 110 characters. Every bank is dealt like a shuffled deck
@@ -123,9 +123,9 @@ stays while you move between screens and is replaced when your data changes. A t
 own moments about 60% of the time, else an everyday line. On roughly one day in three, when there is a
 workout still to do and it is before 9 pm, the first tap can bring up a question about energy, sleep, time or support with three quick
 replies; the reply can recall what you did last time on the first lift in the plan. The chips ask for a
-status (rotating between training, body and strength), a throwback, a pep talk or a trick. Show a trick
-cycles through applause, jogging, a bright idea, boxing and breathing in shuffled order. Each has its
-own dialogue bank. Pip keeps recent choices in localStorage per account (`fitpip.pip-voice:<userId>`).
+status (rotating between training, body and strength), a throwback, a pep talk or a trick. The trick
+deck shows every move before reshuffling, and each move has its own dialogue bank. Pip keeps recent
+choices in localStorage per account (`fitpip.pip-voice:<userId>`).
 The starting assessment pairs each step with a line and a brief gesture.
 
 **Elsewhere.** The Weigh-in screen has a small Pip (`PipNote`) with the best thing to say about your
@@ -168,8 +168,14 @@ inside its upper arm, keeping the wrist wrap and equipment attached through a cu
 Keep anticipation, landing and follow-through coordinated when changing the jump timing.
 Idle movement includes breathing,
 weight shifts, curious head tilts, glances, double blinks and occasional ear flicks. A quiet
-24-second fidget cycle adds toe taps and a glance down at one wrist. When thinking, Pip taps
-his chin as thought dots appear. When sleeping, he rests his head on his tail and breathes slowly.
+24-second fidget cycle adds a shoulder roll, a shake of the paws, toe taps and a glance down
+at one wrist. When thinking, Pip taps his chin as thought dots appear. When sleeping, he rests
+his head on his tail, breathes slowly and occasionally twitches a paw.
+
+**Show a trick** rotates through 11 gestures. Each lasts 2.8 seconds and draws a matching line.
+The jump rope changes depth above the ears and under the shoes. For goblet squats the upper
+body and kettlebell move together over planted shoes. Check both extremes of Pip’s build for
+contact between his paw and the basketball and between the water bottle and his mouth.
 
 `usePipMotion` adds gentle pointer tracking and pauses animation when Pip leaves the viewport
 or the tab is hidden. Reduced motion removes animation and particles while preserving expressive
@@ -179,14 +185,16 @@ idle, sleep or cheer as appropriate. The home companion renders at up to 120px; 
 shrink on narrow cards to keep the tip readable.
 
 Finishing a saved workout opens `WorkoutCompletion`: a focus-trapped native `PipCelebration`
-dialog with seven 3.2-second finishes. Pip can jump, high-five, shuffle and bow, flex, hug a heart,
-receive a medal or lift dumbbells. Each has its own message, accent colour, held pose,
-and synchronized confetti, music, stars or hearts. `config/pipCelebrations.ts` owns the choices
-and effect timing. `pip/celebrate.css`, `pip/finishVariations.css` and `pip/tricks.css` own character motion.
-`pip/PipProps.tsx` holds the gesture-specific artwork.
+dialog with ten 3.2-second finishes. Pip can jump, high-five, shuffle and bow, flex, hug a heart,
+receive a medal, lift dumbbells, clap his chalked paws, cross the finish tape or raise a trophy.
+Each has its own message, accent colour and held pose. The burst can feature confetti,
+music notes, stars or hearts. `config/pipCelebrations.ts` owns the choices
+and effect timing. `pip/celebrate.css`, `pip/finishVariations.css`, `pip/tricks.css` and
+`pip/training.css` own character motion.
+`pip/PipProps.tsx` and `pip/TrainingProps.tsx` hold the gesture-specific artwork.
 `PipCelebrationScene` and `workoutCompletion.css` own the scene.
 
-`lib/pip/celebrations.ts` deals all seven before reshuffling and avoids a repeat at the boundary.
+`lib/pip/celebrations.ts` deals all ten before reshuffling and avoids a repeat at the boundary.
 `useWorkoutCelebration` remembers the deck in `fitpip.pip-celebrations.v1` localStorage, with an
 in-memory fallback when storage is unavailable. Reopening the same workout preserves its choice;
 Replay restarts it, while Another celebration advances the deck. View workout or Escape dismisses

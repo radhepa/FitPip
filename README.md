@@ -53,7 +53,9 @@ Extra training days make smaller changes. After two weeks off, Pip gradually sof
 
 ![Pip’s 20 stages from Rookie to Peak over 104 weeks](docs/images/pip-growth.png)
 
-Tap Pip on Today for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. Select **Show a trick** to see him jog, box, clap, take a breath or have a bright idea. He has seven ways to celebrate a finished workout, including a gold medal and a pair of tiny dumbbells.
+Tap Pip on Today for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. Select **Show a trick** to cycle through 11 moves. Watch him skip rope, dribble a basketball, squat with a kettlebell or catch his balance on one foot.
+
+Pip has 10 ways to celebrate a finished workout, including a chalk clap, a dash through the finish tape and a trophy lift. Tap **Replay** to see the same one again or **Another celebration** to see a different finish.
 
 *Big effort. Tiny cheerleader.*
 

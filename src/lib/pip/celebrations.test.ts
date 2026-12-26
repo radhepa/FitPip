@@ -38,6 +38,15 @@ describe('workout celebration rotation', () => {
     expect(another.memory.deck!.order).toHaveLength(PIP_CELEBRATIONS.length - 2)
   })
 
+  it('preserves a saved workout’s finale when the list expands', () => {
+    const deck = { sig: 'celebrate,high-five,victory-dance,strong-finish,heart-hug,medal,lift', order: ['lift'] }
+    const memory = parseCelebrations(JSON.stringify({ deck, last: 'medal', sessionId: 'previous' }))
+    expect(chooseCelebration(memory, 'previous').celebration.id).toBe('medal')
+    const next = chooseCelebration(memory, 'new')
+    expect(next.celebration.id).not.toBe('medal')
+    expect(new Set([next.celebration.id, ...next.memory.deck!.order])).toEqual(new Set(PIP_CELEBRATIONS.map(c => c.id)))
+  })
+
   it('does not count rerenders or replaying a saved choice as extra workouts', () => {
     const first = chooseCelebration(null, 'workout-a')
     for (let i = 0; i < 10; i++) {

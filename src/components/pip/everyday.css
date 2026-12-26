@@ -1,20 +1,45 @@
 @layer components {
 /* Ambient fidgets are brief moments within a quiet 24-second idle cycle. */
+.pip--idle .pip-arm--left { animation: pip-shoulder-roll 24s ease-in-out infinite; }
+.pip--idle .pip-forearm { animation: pip-shake-out 24s ease-in-out infinite; }
 .pip--idle .pip-arm--right { animation: pip-wrist-check 24s ease-in-out infinite; }
 .pip--idle .pip-head-position { animation: pip-check-glance 24s ease-in-out infinite; transform-origin: 135px 135px; }
 .pip--idle .pip-foot--left { animation: pip-toe-tap 24s ease-in-out infinite; }
+@keyframes pip-shoulder-roll {
+  0%, 17%, 34%, 100% { transform: none; }
+  21% { transform: translate(-1px,-6px) rotate(6deg); }
+  24% { transform: translate(-4px,-3px) rotate(18deg); }
+  28% { transform: rotate(11deg); }
+}
+@keyframes pip-shake-out {
+  0%, 24%, 32%, 100% { transform: none; }
+  26%, 29% { transform: rotate(-18deg); }
+  27.5%, 30.5% { transform: rotate(8deg); }
+}
 @keyframes pip-wrist-check {
-  0%, 68%, 88%, 100% { transform: rotate(0); }
+  0%, 18%, 34%, 68%, 88%, 100% { transform: rotate(0); }
+  22% { transform: translate(-1px,-6px) rotate(6deg); }
+  25% { transform: translate(-4px,-3px) rotate(18deg); }
+  29% { transform: rotate(11deg); }
   74%, 82% { transform: rotate(-49deg); }
   76%, 80% { transform: rotate(-55deg); }
 }
 @keyframes pip-check-glance {
-  0%, 70%, 86%, 100% { transform: none; }
+  0%, 18%, 30%, 70%, 86%, 100% { transform: none; }
+  22% { transform: translateY(-3px); }
+  26% { transform: translateY(2px); }
   75%, 81% { transform: translateY(2px) rotate(4deg) scaleY(.98); }
 }
 @keyframes pip-toe-tap {
   0%, 43%, 49%, 55%, 100% { transform: none; }
   46%, 52% { transform: rotate(13deg) translateY(-2px); }
+}
+
+.pip-nap-paw { animation: pip-dream-twitch 13s ease-in-out infinite; }
+@keyframes pip-dream-twitch {
+  0%, 38%, 44%, 51%, 100% { transform: none; }
+  41% { transform: translate(2px,-6px) rotate(14deg); }
+  47% { transform: translate(1px,-3px) rotate(8deg); }
 }
 
 /* Each tap is a complete 2.8-second gesture that settles back into the page's pose. */

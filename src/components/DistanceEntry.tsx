@@ -55,7 +55,7 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
     return (
       <div className="mt-3 flex flex-col items-center gap-3 rounded-2xl bg-bg p-5">
         <span className="live-dot" aria-hidden="true" />
-        <p className="font-display text-6xl font-extrabold" role="timer">
+        <p className="font-display text-6xl font-extrabold max-[360px]:text-5xl" role="timer">
           {formatClock(now - startedAt)}
         </p>
         <Button
@@ -89,7 +89,7 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
         />
       </div>
       <p className="mt-2 min-h-5 text-center text-sm font-semibold text-muted">{pace ? `Pace ${pace}` : 'Type minutes (30) or a time (26:10). Distance is optional.'}</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="workout-actions mt-2">
         <Button className="min-h-14" onClick={() => { buzz(10); setStartedAt(Date.now()) }}>
           <PlayIcon /> Stopwatch
         </Button>

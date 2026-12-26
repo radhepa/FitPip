@@ -64,7 +64,7 @@ export function ExerciseChooser({ exercises, selected, onToggle, initialCategory
         ))}
       </ul>
       {matches.length > MAX_SHOWN && <p className="mt-2 text-center text-sm text-muted">Showing {MAX_SHOWN} of {matches.length}. Search to narrow it down.</p>}
-      {matches.length === 0 && <p className="py-6 text-center text-sm text-muted">Nothing matches{deferredQuery ? ` “${deferredQuery}”` : ''}.</p>}
+      {matches.length === 0 && <p className="py-6 text-center text-sm wrap-anywhere text-muted">Nothing matches{deferredQuery ? ` “${deferredQuery}”` : ''}.</p>}
     </div>
   )
 }

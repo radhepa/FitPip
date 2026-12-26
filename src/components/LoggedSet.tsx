@@ -21,7 +21,7 @@ interface Props {
   onDelete: () => Promise<void>
 }
 
-const inputClass = 'field !min-h-11 text-center font-bold'
+const inputClass = 'field !min-h-11 px-1 text-center font-bold'
 
 /** One logged set, hold or effort. Tap to edit or delete it. */
 export function LoggedSet({ index, set, record = false, tracking, unit, lengthUnit, onSave, onDelete }: Props) {
@@ -72,13 +72,13 @@ export function LoggedSet({ index, set, record = false, tracking, unit, lengthUn
       <button
         type="button"
         onClick={startEditing}
-        className="logged-set-row flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-2 text-left hover:bg-surface-2"
+        className="logged-set-row flex min-h-12 w-full cursor-pointer items-center gap-1.5 rounded-xl px-1 py-1 text-left hover:bg-surface-2 min-[380px]:gap-3 min-[380px]:px-2"
       >
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-target/15 text-target" aria-hidden="true">
           <CheckIcon size="size-4" />
         </span>
         <span className="w-5 text-sm font-bold text-muted">{index}</span>
-        <span className="min-w-0 flex-1 truncate font-bold">{formatEntry(set, unit, lengthUnit)}</span>
+        <span className="min-w-0 flex-1 text-pretty leading-tight font-bold wrap-anywhere">{formatEntry(set, unit, lengthUnit)}</span>
         {record && (
           <span className="check-pop inline-flex shrink-0 items-center gap-1 rounded-full bg-target/15 px-2 py-0.5 text-xs font-extrabold text-target" title="Personal record">
             <TrophyIcon size="size-3.5" /> PR

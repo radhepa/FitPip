@@ -44,7 +44,7 @@ export function RestTimer({ endsAt, total, onChange, onDone }: Props) {
     <div
       role="timer"
       aria-label="Rest timer"
-      className="sheet-panel fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] z-45 mx-auto flex max-w-md items-center gap-1.5 rounded-[1.5rem] border border-line p-2 min-[360px]:gap-3 min-[360px]:p-2.5 md:bottom-6"
+      className="sheet-panel rest-timer z-45 flex items-center gap-1.5 rounded-[1.5rem] border border-line p-2 min-[360px]:gap-3 min-[360px]:p-2.5"
       style={{ background: 'var(--glass)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }}
     >
       <ProgressRing value={left / total} size={44} stroke={5}>

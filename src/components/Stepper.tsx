@@ -24,11 +24,11 @@ export function Stepper({ label, value, onChange, onStep, inputMode = 'decimal',
     buzz(6)
     onStep(direction)
   }
-  // Phone-width tweaks only when asked for; the 440 px breakpoint is where two steppers stop fitting.
-  const rowClass = stackOnPhone ? 'flex items-center gap-1 max-[440px]:grid max-[440px]:grid-cols-2 max-[440px]:gap-1.5' : 'flex items-center gap-1'
-  const buttonClass = stackOnPhone ? 'icon-button !size-10 max-[440px]:!h-11 max-[440px]:!w-full max-[440px]:!rounded-xl' : 'icon-button !size-10'
+  // Allow room for an eight-character clock between the controls.
+  const rowClass = stackOnPhone ? 'flex items-center gap-1 max-[496px]:grid max-[496px]:grid-cols-2 max-[496px]:gap-1.5' : 'flex items-center gap-1'
+  const buttonClass = stackOnPhone ? 'icon-button !size-10 max-[496px]:!h-11 max-[496px]:!w-full max-[496px]:!rounded-xl' : 'icon-button !size-10'
   const inputClass = stackOnPhone
-    ? 'min-h-11 w-full min-w-0 border-0 bg-transparent text-center font-display text-[1.6rem] font-extrabold outline-none max-[440px]:order-first max-[440px]:col-span-2'
+    ? 'min-h-11 w-full min-w-0 border-0 bg-transparent text-center font-display text-[1.6rem] font-extrabold outline-none max-[496px]:order-first max-[496px]:col-span-2'
     : 'min-h-11 w-full min-w-0 border-0 bg-transparent text-center font-display text-[1.6rem] font-extrabold outline-none'
 
   return (

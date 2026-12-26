@@ -387,6 +387,13 @@ button:focus-visible,
 .tally--met { color: var(--color-target); opacity: 1; }
 @keyframes tally-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 
+.workout-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.workout-actions svg { flex: none; }
+@media (max-width: 419px) {
+  .workout-actions .app-button { gap: .25rem; padding-inline: .25rem; font-size: .875rem; }
+  .workout-actions svg { width: 1.125rem; height: 1.125rem; }
+}
+
 .logged-set-row { animation: set-row-in 360ms var(--ease-spring) backwards; }
 @keyframes set-row-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 .check-pop { animation: check-pop 420ms var(--ease-spring) backwards; }
@@ -593,16 +600,18 @@ button:focus-visible,
   .sync-banner svg { flex: none; color: var(--tone); }
 }
 
-/* "Set deleted · Undo": floats just above the tab bar (higher while the rest timer is showing). */
+/* Float status messages and the rest timer above the tabs, or center them beside the rail. */
 @layer components {
-  .undo-toast {
+  .rest-timer, .undo-toast {
     position: fixed;
     inset-inline: .75rem;
     bottom: calc(env(safe-area-inset-bottom) + 5.6rem);
-    z-index: 46;
-    display: flex;
     max-width: 28rem;
     margin-inline: auto;
+  }
+  .undo-toast {
+    z-index: 46;
+    display: flex;
     align-items: center;
     gap: .75rem;
     border: 1px solid var(--color-line-strong);
@@ -626,7 +635,10 @@ button:focus-visible,
     font-weight: 800;
     cursor: pointer;
   }
-  @media (min-width: 768px) { .undo-toast { bottom: 1.5rem; } .undo-toast[data-raised="true"] { bottom: 7.5rem; } }
+  @media (min-width: 720px) {
+    .rest-timer, .undo-toast { bottom: 1.5rem; left: 7.25rem; }
+    .undo-toast[data-raised="true"] { bottom: 7.5rem; }
+  }
 }
 
 /* Notes on a workout or an exercise. */

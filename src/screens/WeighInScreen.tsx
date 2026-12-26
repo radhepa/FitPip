@@ -79,7 +79,7 @@ export function WeighInScreen() {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           <div className="grid grid-cols-1 gap-4">
-            <WeighInPanel key={rows.data ? 'ready' : 'loading'} unit={unit} startWeight={start} takenDates={new Set(weighIns.map((w) => w.date))} onSave={save} />
+            <WeighInPanel key={unit} unit={unit} startWeight={start} weighIns={weighIns} onSave={save} />
             <GoalCard weighIns={weighIns} unit={unit} goal={goal} onSetGoal={setGoal} />
           </div>
           <div className="grid grid-cols-1 gap-4">

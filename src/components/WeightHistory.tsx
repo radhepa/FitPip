@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { dateMs, type WeighIn } from '../lib/bodyWeight'
 import { formatDate } from '../lib/format'
 import type { WeightUnit } from '../types/db'
+import { Button } from './Button'
 import { TrashIcon } from './icons'
 
 interface Props {
@@ -9,12 +11,15 @@ interface Props {
   onDelete: (id: string) => void
 }
 
+const PAGE_SIZE = 60
+
 /** Weigh-ins newest first, each with its change from the one before. */
 export function WeightHistory({ weighIns, unit, onDelete }: Props) {
+  const [limit, setLimit] = useState(PAGE_SIZE)
   const rows = weighIns.map((w, i) => ({ ...w, delta: i > 0 ? Math.round((w.weight - weighIns[i - 1].weight) * 10) / 10 : null })).reverse()
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0">
-      {rows.slice(0, 60).map((row) => (
+      {rows.slice(0, limit).map((row) => (
         <li key={row.id} className="card flex min-h-14 items-center gap-3 px-3.5 py-2">
           <span className="min-w-0 flex-1 text-sm font-semibold text-muted">
             {formatDate(dateMs(row.date))}
@@ -30,7 +35,7 @@ export function WeightHistory({ weighIns, unit, onDelete }: Props) {
           </span>
           <button
             type="button"
-            className="icon-button !size-9 text-muted"
+            className="icon-button text-muted"
             aria-label={`Delete the weigh-in on ${row.date}`}
             onClick={() => window.confirm('Delete this weigh-in?') && onDelete(row.id)}
           >
@@ -38,6 +43,11 @@ export function WeightHistory({ weighIns, unit, onDelete }: Props) {
           </button>
         </li>
       ))}
+      {rows.length > limit && (
+        <li>
+          <Button block onClick={() => setLimit((count) => count + PAGE_SIZE)}>Show older weigh-ins</Button>
+        </li>
+      )}
     </ul>
   )
 }

@@ -1,7 +1,8 @@
 import type { MappedExercise } from '../config/exerciseDbMap'
 import { compareText } from '../lib/compareText'
 import type { Exercise } from '../types/db'
-import { isGuestUser } from './local/context'
+import { addMissingGuestExercises } from './guest'
+import { getDb, isGuestUser } from './local/context'
 import { invalidError, duplicateError, inUseError, newId, nowIso, ownerId, putRow, removeCascaded, removeRow, rowsOf, writeTx } from './local/store'
 import { loadStarterExercisesOnline } from './sync/actions'
 
@@ -70,9 +71,12 @@ export async function deleteExercise(id: string): Promise<void> {
   })
 }
 
-/** Adds any missing starter exercises for the signed-in user. Needs a connection. Returns how many were added. */
+/** Restore missing starters locally for guests and via Supabase for accounts. */
 export async function loadStarterExercises(): Promise<number> {
-  if (isGuestUser()) return 0
+  if (isGuestUser()) {
+    const db = getDb()
+    return writeTx(() => addMissingGuestExercises(db))
+  }
   return loadStarterExercisesOnline()
 }
 

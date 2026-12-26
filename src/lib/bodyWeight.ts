@@ -39,6 +39,18 @@ export function toWeighIns(rows: BodyWeight[], unit: WeightUnit): WeighIn[] {
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 
+export const MIN_SCALE_WEIGHT = 20
+export const MAX_SCALE_WEIGHT = 1999.9
+
+/** Only accept decimal readings that still fit the scale after rounding to tenths. */
+export function parseScaleWeight(text: string): number | null {
+  const decimal = text.trim().replace(',', '.')
+  if (!/^\d+(?:\.\d*)?$/.test(decimal)) return null
+  const value = Number(decimal)
+  const rounded = round1(value)
+  return value >= MIN_SCALE_WEIGHT && rounded <= MAX_SCALE_WEIGHT ? rounded : null
+}
+
 /**
  * Change from the weigh-in closest to `days` before the latest one (only earlier weigh-ins count).
  * Only a weigh-in from half to one and a half times that long ago counts: "last 7 days" against one

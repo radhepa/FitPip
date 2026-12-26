@@ -5,20 +5,52 @@ import { Pip } from '../components/Pip'
 import { ErrorBanner } from '../components/feedback'
 import { requestPasswordReset, signIn, signInAsGuest, signUp } from '../data/auth'
 import { useAuth } from '../hooks/useAuth'
+import { isConfigured } from '../lib/supabase'
 import { brand } from '../config/brand'
 
 const inputClass = 'field !min-h-14'
 
 export function LoginScreen() {
   const { session } = useAuth()
+  if (session) return <Navigate to="/" replace />
+
+  return (
+    <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(3rem,12vh)] pb-8 md:px-8">
+      <div className="mx-auto max-w-md">
+        <div className="card card-hero mb-5 flex items-end gap-3 p-4">
+          <Pip pose="cheer" size={110} />
+          <div className="mb-2 min-w-0">
+            <p className="gradient-text font-display text-3xl font-extrabold">{brand.name}</p>
+            <p className="text-sm font-semibold text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
+          </div>
+        </div>
+        <section className="card min-w-0 p-5">
+          {isConfigured ? <AccountForm /> : (
+            <>
+              <h1 className="font-display text-3xl font-extrabold">Train as a guest</h1>
+              <p className="my-4 text-sm text-muted">
+                Log workouts, plan your week and track your progress. Your data stays in this browser.
+                Export a backup from Settings before clearing browser data or switching devices.
+              </p>
+              <Button variant="primary" block onClick={signInAsGuest}>Continue as guest</Button>
+            </>
+          )}
+          <Link to="/privacy" className="mt-1 block min-h-11 py-3 text-center text-xs text-muted underline underline-offset-4">
+            Privacy policy
+          </Link>
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function AccountForm() {
   const [mode, setMode] = useState<'in' | 'up'>('in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [notice, setNotice] = useState<string | null>(null)
-
-  if (session) return <Navigate to="/" replace />
 
   async function forgot() {
     setError(null)
@@ -59,19 +91,10 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(3rem,12vh)] pb-8 md:px-8">
-      <div className="mx-auto max-w-md">
-      <div className="card card-hero mb-5 flex items-end gap-3 p-4">
-        <Pip pose="cheer" size={110} />
-        <div className="mb-2 min-w-0">
-          <p className="gradient-text font-display text-3xl font-extrabold">{brand.name}</p>
-          <p className="text-sm font-semibold text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
-        </div>
-      </div>
-      <section className="card min-w-0 p-5">
-        <h1 className="mb-5 font-display text-4xl leading-none font-extrabold">
-          {mode === 'in' ? 'Welcome back' : 'Create account'}
-        </h1>
+    <>
+      <h1 className="mb-5 font-display text-4xl leading-none font-extrabold">
+        {mode === 'in' ? 'Welcome back' : 'Create account'}
+      </h1>
 
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
@@ -107,7 +130,7 @@ export function LoginScreen() {
             <button type="button" onClick={forgot} disabled={busy} className="block min-h-11 w-full text-center text-sm font-semibold text-accent">
               Forgot password?
             </button>
-            <Button type="button" variant="ghost" block onClick={signInAsGuest}>Continue as guest</Button>
+            <Button type="button" variant="ghost" block disabled={busy} onClick={signInAsGuest}>Continue as guest</Button>
             <p className="m-0 text-center text-xs text-muted">Guest workouts stay on this device.</p>
           </>
         )}
@@ -115,19 +138,16 @@ export function LoginScreen() {
 
       <button
         type="button"
+        disabled={busy}
         onClick={() => {
           setMode(mode === 'in' ? 'up' : 'in')
           setError(null)
+          setNotice(null)
         }}
         className="mt-4 min-h-11 text-sm font-semibold text-muted underline decoration-line-strong underline-offset-4"
       >
         {mode === 'in' ? 'No account yet? Create one' : 'Already have an account? Sign in'}
       </button>
-      <Link to="/privacy" className="mt-1 block min-h-11 py-3 text-center text-xs text-muted underline underline-offset-4">
-        Privacy policy
-      </Link>
-      </section>
-      </div>
-    </main>
+    </>
   )
 }

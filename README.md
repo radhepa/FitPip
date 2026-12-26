@@ -31,7 +31,7 @@ It combines practical workout tools with a little game-like motivation. Log a se
   <a href="https://fit-pip.vercel.app"><img src="docs/images/fitpip-mobile-icon.png" alt="FitPip app icon: Pip's focused, close-up face on a dark navy background" width="112" /></a>
 </p>
 
-Open **[fit-pip.vercel.app](https://fit-pip.vercel.app)** in your browser and check it out. Select **Continue as guest** to explore sample workouts, the weekly plan, weigh-ins, and Pip, or sign in to sync your training across devices.
+Open **[fit-pip.vercel.app](https://fit-pip.vercel.app)** in your browser and check it out. Select **Continue as guest** to log a workout, plan your week, record weigh-ins, and meet Pip, or sign in to sync your training across devices.
 
 Guest data stays in this browser on this device. Export anything you want to keep from **Settings → Your data**.
 
@@ -53,7 +53,7 @@ Tap him for another thought, ask **How am I doing?**, revisit a **Throwback**, o
 
 ## A look around
 
-Real app screens, captured with FitPip's built-in guest data. The first row shows the dark theme; the second shows the light theme. Select an image to see it at full size.
+Real app screens with example training data. The first row shows the dark theme; the second shows the light theme. Select an image to see it at full size.
 
 <table>
   <tr>

@@ -18,9 +18,6 @@ export function playSheetExit(root: HTMLElement): void {
     ghost.setAttribute('aria-hidden', 'true')
     ghost.inert = true
     const panel = ghost.querySelector<HTMLElement>('.sheet-panel')
-    // Only the live sheet is a dialog, for anything that looks one up while the copy is leaving.
-    panel?.removeAttribute('role')
-    panel?.removeAttribute('aria-modal')
     // A drag leaves inline animation/transition behind; the exit keyframes take over from its position.
     panel?.style.removeProperty('animation')
     panel?.style.removeProperty('transition')

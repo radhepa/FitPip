@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { goalProgress, type WeighIn } from '../lib/bodyWeight'
+import { goalProgress, parseScaleWeight, type WeighIn } from '../lib/bodyWeight'
 import { convertWeight } from '../lib/units'
 import type { WeightUnit } from '../types/db'
 import { Button } from './Button'
@@ -31,8 +31,7 @@ export function GoalCard({ weighIns, unit, goal, onSetGoal }: Props) {
     }
   }
 
-  const parsed = Number(text.replace(',', '.'))
-  const valid = Number.isFinite(parsed) && parsed >= 20 && parsed < 2000
+  const parsed = parseScaleWeight(text)
 
   return (
     <section className="card p-4">
@@ -62,14 +61,15 @@ export function GoalCard({ weighIns, unit, goal, onSetGoal }: Props) {
       <Sheet open={editing} title="Goal weight" onClose={() => setEditing(false)}>
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-muted">Goal in {unit}</span>
-          <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} className="field font-display text-2xl font-extrabold" autoFocus />
+          <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} className="field font-display text-2xl font-extrabold" data-sheet-focus />
         </label>
+        {text && parsed === null && <p className="mt-2 text-sm text-danger" role="alert">Enter a goal from 20 to 1,999.9 {unit}.</p>}
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="ghost" disabled={!goal} onClick={() => save(null)}>
             Clear goal
           </Button>
-          <Button variant="primary" disabled={!valid} onClick={() => save({ weight: Math.round(parsed * 10) / 10, unit })}>
+          <Button variant="primary" disabled={parsed === null} onClick={() => parsed !== null && save({ weight: parsed, unit })}>
             Save
           </Button>
         </div>

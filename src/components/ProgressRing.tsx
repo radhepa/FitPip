@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 interface Props {
   /** 0..1 */
@@ -17,7 +17,7 @@ export function ProgressRing({ value, size = 64, stroke = 7, color, children, la
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   const clamped = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0))
-  const gradientId = `ring-${size}-${stroke}`
+  const gradientId = `ring-${useId()}`
   return (
     <div className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }} role={label ? 'img' : undefined} aria-label={label}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">

@@ -87,7 +87,7 @@
   100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) rotate(var(--burst-turn)) scale(.65); }
 }
 @keyframes completion-praise { from { opacity: 0; transform: translateY(9px) rotate(-8deg) scale(.85); } to { opacity: 1; transform: rotate(-4deg); } }
-@media (max-height: 700px) {
+@media (max-height: 780px), (max-width: 359px) {
   .completion-content { padding: 18px 22px; }
   .completion-scene { height: 205px; }
   .completion-scene .pip-figure { max-width: 180px; }
@@ -95,16 +95,28 @@
   .completion-title { margin-top: 12px; font-size: 2.4rem; }
   .completion-saved { margin-top: 16px; }
 }
-@media (max-height: 620px) {
+@media (max-height: 670px), (max-width: 359px) {
   .completion-content { padding: 14px 16px; }
   .completion-scene { height: 158px; }
   .completion-scene .pip-figure { max-width: 140px; }
   .completion-halo { width: 140px; height: 140px; }
   .completion-praise { padding: 4px 10px; font-size: .75rem; }
-  .completion-title { margin: 12px 0 8px; font-size: 2rem; }
+  .completion-title { margin: 12px 0 8px; font-size: 1.875rem; text-wrap: balance; }
+  .completion-controls .app-button { padding-inline: .5rem; }
   .completion-message { font-size: .875rem; line-height: 1.4; }
   .completion-note { margin-top: 8px; padding: 6px 10px; font-size: .8rem; }
   .completion-saved { margin: 12px 0; font-size: .75rem; }
+}
+/* Give the action and replay controls room beside the artwork on short screens. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .workout-celebration { width: min(680px, calc(100% - 48px)); }
+  .completion-content { display: grid; grid-template-columns: 36% minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .completion-content > * { grid-column: 2; }
+  .completion-content > .completion-scene { grid-column: 1; grid-row: 1 / span 6; margin: 0; height: 200px; }
+  .completion-scene .pip-figure { max-width: 176px; }
+  .completion-title { margin-top: 6px; font-size: 1.75rem; }
+  .completion-saved { margin: 6px 0; }
+  .completion-controls { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .workout-celebration, .workout-celebration * { animation: none !important; transition: none !important; }

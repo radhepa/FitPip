@@ -56,7 +56,7 @@ export function HomeScreen() {
         <header className="mb-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-bold text-muted">{greeting(now)}</p>
-            <h1 className="font-display text-[2.1rem] leading-[1.05] font-extrabold">{dateLine}</h1>
+            <h1 className="font-display text-[clamp(1.8rem,8vw,2.1rem)] leading-[1.05] text-balance font-extrabold">{dateLine}</h1>
           </div>
           <div className="flex items-center gap-2">
             <SyncBadge />

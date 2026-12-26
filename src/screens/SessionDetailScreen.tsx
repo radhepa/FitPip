@@ -86,7 +86,7 @@ export function SessionDetailScreen() {
       <PageHeader
         back
         backTo="/history"
-        eyebrow={justFinished ? 'Workout saved' : formatDate(s.started_at)}
+        eyebrow="Workout summary"
         title={sessionTitle(s)}
         subtitle={`${formatDate(s.started_at)} · ${formatTime(s.started_at)}`}
         action={<FavoriteButton sessionId={id} initial={isFavorite(s)} onError={setActionError} />}

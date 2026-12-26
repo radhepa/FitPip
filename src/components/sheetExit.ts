@@ -11,6 +11,19 @@ export function playSheetExit(root: HTMLElement): void {
   // Scroll positions are gone once the node leaves the page, so note them now.
   const from = [...root.querySelectorAll<HTMLElement>('*')]
   const scrolls = from.map((el) => el.scrollTop)
+  // Cloning restarts CSS animations. Capture the live pose before React removes it,
+  // including a sheet still opening or returning from a drag.
+  const to = ghost.querySelectorAll<HTMLElement>('*')
+  const moving = new Set(root.getAnimations({ subtree: true }).map(({ effect }) =>
+    effect instanceof KeyframeEffect ? effect.target : null,
+  ))
+  if (moving.has(root)) ghost.style.opacity = getComputedStyle(root).opacity
+  from.forEach((el, i) => {
+    if (!moving.has(el)) return
+    const frame = getComputedStyle(el)
+    to[i].style.transform = frame.transform
+    to[i].style.opacity = frame.opacity
+  })
 
   queueMicrotask(() => {
     if (root.isConnected) return // not really leaving (e.g. React's strict-mode practice run)
@@ -23,7 +36,6 @@ export function playSheetExit(root: HTMLElement): void {
     panel?.style.removeProperty('transition')
     document.body.appendChild(ghost)
 
-    const to = ghost.querySelectorAll<HTMLElement>('*')
     from.forEach((el, i) => {
       const copy = to[i]
       if (!copy) return

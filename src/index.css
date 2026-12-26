@@ -156,7 +156,7 @@ p { margin: 0; }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Children animate in one after another: give each a --i. */
-.stagger > * { animation: rise-in 420ms var(--ease-standard) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.stagger > * { animation: rise-in 420ms var(--ease-standard) backwards; animation-delay: min(270ms, calc(var(--i, 0) * 45ms)); }
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
 
 .page-header {
@@ -434,6 +434,7 @@ button:focus-visible,
 /* The copy left behind when a sheet closes (see sheetExit.ts): it slides off and the dimming lifts. */
 .sheet-backdrop.sheet-leaving { pointer-events: none; animation: backdrop-out 240ms var(--ease-standard) both; }
 .sheet-leaving .sheet-panel { animation: sheet-down 240ms cubic-bezier(.4, 0, 1, 1) both; }
+.sheet-leaving .sheet-panel * { animation: none !important; transition: none !important; }
 @keyframes backdrop-out { to { background-color: transparent; } }
 @keyframes sheet-down { to { transform: translateY(105%); } }
 
@@ -531,6 +532,7 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
+    animation-delay: 0s !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;

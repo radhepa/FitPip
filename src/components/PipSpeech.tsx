@@ -1,7 +1,9 @@
+import { useRef } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { usePipFacts } from '../hooks/usePipFacts'
 import { usePipVoice } from '../hooks/usePipVoice'
 import type { PlanInput } from '../lib/pip/planFacts'
+import { reduceMotion } from './fx'
 import { Pip, type PipPose } from './Pip'
 import { PipGrowthPanel } from './pip/PipGrowthPanel'
 import { PipTalk } from './PipTalk'
@@ -27,9 +29,18 @@ export function PipSpeech(props: Props) {
 function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = true }: Props & { userId: string }) {
   const facts = usePipFacts({ plan, ready })
   const voice = usePipVoice({ userId, facts, base: pose })
+  const conversation = useRef<HTMLDivElement>(null)
+
+  // The reply buttons can still be visible when Pip is above the viewport and paused.
+  function revealReply() {
+    const card = conversation.current
+    if (card && card.getBoundingClientRect().top < 0) {
+      card.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth' })
+    }
+  }
 
   return (
-    <div className="pip-talk-wrap">
+    <div ref={conversation} className="pip-talk-wrap">
       <div className="flex items-end gap-3">
         <button
           type="button"
@@ -54,7 +65,11 @@ function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = t
           )}
         </p>
       </div>
-      <PipTalk said={voice.said} onTalk={voice.talk} onChoose={voice.choose} />
+      <PipTalk
+        said={voice.said}
+        onTalk={(kind) => { revealReply(); voice.talk(kind) }}
+        onChoose={(index) => { revealReply(); voice.choose(index) }}
+      />
       <PipGrowthPanel growth={facts?.growth} loading={!voice.said} />
     </div>
   )

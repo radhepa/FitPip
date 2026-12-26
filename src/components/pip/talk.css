@@ -28,7 +28,7 @@
   color: color-mix(in srgb, var(--color-accent) 55%, var(--color-text));
 }
 /* Let the card, including in a wide two-column layout, determine when the chips wrap. */
-.pip-talk-wrap { container-type: inline-size; }
+.pip-talk-wrap { container-type: inline-size; scroll-margin-top: calc(env(safe-area-inset-top) + 1rem); }
 @container (max-width: 29rem) {
   .pip-talk:has(.pip-chip--trick) { display: grid; grid-template-columns: 1fr 1fr; }
   .pip-chip { padding-inline: .35rem; }

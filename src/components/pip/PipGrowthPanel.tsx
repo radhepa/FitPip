@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { usePipGesture } from '../../hooks/usePipGesture'
 import { countOf } from '../../lib/format'
-import { DAYS_PER_STEP_BACK, PIP_STAGES, REST_DAYS, type PipGrowth } from '../../lib/pip/growth'
+import { PIP_STAGES, REST_DAYS, TRAINING_DAYS_PER_WEEK, weeksToStage, type PipGrowth } from '../../lib/pip/growth'
 import { ChevronIcon, TrophyIcon } from '../icons'
 import { Pip } from '../Pip'
 import { Sheet } from '../Sheet'
@@ -13,6 +13,10 @@ const LINES = {
   Powerhouse: 'These sleeves used to be loose.',
   Peak: 'Look how far we’ve come together.',
 }
+
+const estimate = (remaining: number) => remaining < TRAINING_DAYS_PER_WEEK
+  ? 'Under a week'
+  : `About ${countOf(weeksToStage(remaining), 'week')}`
 
 /** Previewing another milestone only changes the portrait inside this sheet. */
 function StagePreview({ growth }: { growth: PipGrowth }) {
@@ -35,7 +39,7 @@ function StagePreview({ growth }: { growth: PipGrowth }) {
           <p className="mt-1 text-sm leading-snug">{LINES[selected.name]}</p>
           {!current && (
             <p className="mt-1.5 text-xs font-bold text-muted">
-              {selected.start > growth.steps ? countOf(selected.start - growth.steps, 'more training day') : 'Stage reached'}
+              {selected.start > growth.steps ? estimate(selected.start - growth.steps) : 'Stage reached'}
             </p>
           )}
         </div>
@@ -63,7 +67,7 @@ function StagePreview({ growth }: { growth: PipGrowth }) {
 
       <div className="rounded-2xl bg-surface-2 p-3.5">
         <p className="font-extrabold">
-          {next ? `${countOf(remaining, 'more training day')} to ${next.name}` : 'You’ve reached Peak together!'}
+          {next ? `${estimate(remaining)} to ${next.name}` : 'You’ve reached Peak together!'}
         </p>
         <div className="my-2.5 h-2 overflow-hidden rounded-full bg-line-strong/35" aria-hidden="true">
           <div className="h-full rounded-full" style={{ background: 'var(--grad-accent)', width: `${growth.progress * 100}%` }} />
@@ -75,8 +79,8 @@ function StagePreview({ growth }: { growth: PipGrowth }) {
       </div>
 
       <div className="space-y-1.5 text-sm text-muted">
-        <p>Finish a workout to help Pip grow. Every activity counts, once per day. Tap the big Pip to see him flex.</p>
-        <p>Pip keeps his form for {REST_DAYS} days off. After that he softens by one step every {DAYS_PER_STEP_BACK} days. Your best stage stays on record.</p>
+        <p>Estimates assume {TRAINING_DAYS_PER_WEEK} training days a week. Each day you finish a workout counts once. Extra days make smaller changes, so there’s room for rest.</p>
+        <p>After {REST_DAYS} days off, Pip gradually softens. Your best stage stays on record. Tap the big Pip to see him flex.</p>
       </div>
     </div>
   )

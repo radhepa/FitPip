@@ -35,8 +35,8 @@ export function habitMoments(facts: PipFacts): PipMoment[] {
     out.push(moment({ id, text, topic: 'habit', priority: 92, mood: 'flex', cooldownHours: 24 }))
   } else if (latest?.age === 0 && latest.comeback) {
     out.push(moment({ id: 'habit:reunion', text: 'First session back together. I missed this part.', topic: 'habit', priority: 82, mood: 'wave' }))
-  } else if (next && remaining === 1 && latest && latest.age <= 3) {
-    out.push(moment({ id: `habit:next:${next.number}`, text: `One more training day and I reach ${next.name}. See you at our next session!`, topic: 'habit', priority: 60, mood: 'nod', cooldownHours: 96 }))
+  } else if (next && remaining <= 1 && latest && latest.age <= 3) {
+    out.push(moment({ id: `habit:next:${next.number}`, text: `I’m almost at ${next.name}. Look how far we’ve come together!`, topic: 'habit', priority: 60, mood: 'nod', cooldownHours: 96 }))
   }
 
   if (h.streak >= 3) {

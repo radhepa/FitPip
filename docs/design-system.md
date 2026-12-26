@@ -141,10 +141,16 @@ Use the shared coat, dark and cream gradients for new poses. Reserve gold for pr
 His relaxed stance, small smile, training singlet and wrist wraps carry through from login to Today.
 Keep the eyes small enough for the brows to show a shift in focus during a lift.
 
-**Growth.** Each local training date with a finished workout and at least one logged set earns
-one step. Pip starts at Rookie and reaches Regular, Athlete, Powerhouse and Peak at 5, 15, 30
-and 50 steps. His stance, singlet, arms and calves change slightly with every step. His face
-and colours stay consistent. After 14 days off, every three more days take him back one step.
+**Growth.** Pip’s design uses a 52-week reference year at three training days a week. A 1.25×
+pace turns milestones at 5, 15, 30 and 52 reference weeks into 12, 36, 72 and 125 steps.
+That puts Regular around week 4, Athlete at 12, Powerhouse at 24 and Peak at 42. Use these
+estimates for Pip only. People’s progress varies.
+
+A local date with a finished workout and at least one logged set earns up to one step. Three
+consecutive training days can count in full. As sessions get closer together, growth tapers
+toward three steps a week. Rest replenishes capacity without adding steps. After 14 days off,
+every three more days take Pip back one step. His stance, singlet, arms and calves change
+gradually while his face and colours stay consistent.
 `src/lib/pip/growth.ts` replays the workout history to calculate his current build and best stage.
 Weigh-ins and goals have no effect. Keep the dialogue encouraging at every stage.
 

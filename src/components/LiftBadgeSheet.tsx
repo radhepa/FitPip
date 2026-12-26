@@ -90,7 +90,7 @@ export function LiftBadgeSheet({ lift, unit, onClose }: Props) {
           && ' Your bodyweight is outside the published range, so this comparison is less certain.'}
         {' '}<a href={`https://strengthlevel.com/strength-standards/${standard.reference.slug}/kg`} target="_blank" rel="noreferrer" className="underline">Source tables</a>.
       </p>
-      <Link to={`/exercises/${lift.exercise.id}`} className="app-button button-secondary mt-3 w-full">
+      <Link to={`/exercises/${lift.exercise.id}`} className="app-button button-secondary mt-3 w-full text-center wrap-anywhere">
         Open {lift.exercise.name}
       </Link>
     </Sheet>

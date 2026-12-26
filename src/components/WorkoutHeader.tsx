@@ -50,7 +50,7 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
         placeholder="Name this workout"
         maxLength={80}
         aria-label="Workout name"
-        className="w-full bg-transparent font-display text-[1.6rem] leading-tight font-extrabold outline-none placeholder:text-muted"
+        className="w-full bg-transparent font-display text-[1.6rem] leading-tight font-extrabold text-ellipsis outline-none placeholder:text-muted focus:text-clip"
       />
       <div className="mt-3 flex items-center gap-4">
         <div className="min-w-0 flex-1 [container-type:inline-size]">

@@ -132,7 +132,7 @@ export function SessionDetailScreen() {
       {s.notes && (
         <section className="card card-pad mt-3">
           <h2 className="mb-1 font-display text-lg font-extrabold">Notes</h2>
-          <p className="text-sm whitespace-pre-wrap">{s.notes}</p>
+          <p className="text-sm whitespace-pre-wrap wrap-anywhere">{s.notes}</p>
         </section>
       )}
       {hasLifts && <MuscleVolumePanel

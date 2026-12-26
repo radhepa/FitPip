@@ -48,7 +48,7 @@ export function SessionExerciseList({ blocks, exerciseById, unit, distanceUnit, 
                 </li>
               ))}
             </ol>
-            {notes?.get(block.exerciseId) && <p className="mt-2 text-sm whitespace-pre-wrap text-muted italic">“{notes.get(block.exerciseId)}”</p>}
+            {notes?.get(block.exerciseId) && <p className="mt-2 text-sm whitespace-pre-wrap wrap-anywhere text-muted italic">“{notes.get(block.exerciseId)}”</p>}
           </section>
         )
       })}

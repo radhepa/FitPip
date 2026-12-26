@@ -439,6 +439,7 @@ button:focus-visible,
 @keyframes sheet-down { to { transform: translateY(105%); } }
 
 .speech {
+  overflow-wrap: anywhere;
   position: relative;
   border-radius: 1.1rem;
   padding: .8rem 1rem;

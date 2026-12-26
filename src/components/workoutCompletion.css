@@ -61,6 +61,7 @@
 .completion-title { margin: 18px 0 10px; font: 850 clamp(2.4rem, 10vw, 3.1rem)/1 var(--font-display); letter-spacing: -.045em; }
 .completion-message { margin: 0; color: var(--color-muted); line-height: 1.5; }
 .completion-note {
+  overflow-wrap: anywhere;
   margin: 14px 0 0;
   padding: 10px 14px;
   border: 1px solid var(--color-line-strong);

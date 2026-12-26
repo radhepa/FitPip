@@ -40,7 +40,7 @@ export function LiftBadges({ lifts, unranked, unit, blockedReason }: Props) {
                 aria-label={`${lift.exercise.name}: ${rankInfo(lift.rank).name}, ${topText(lift.percentile)}`}
               >
                 <RankEmblem rank={lift.rank} size={56} artKey={`lift:${lift.standard.key}`} className="badge-pop" />
-                <span className="line-clamp-2 text-sm leading-tight font-extrabold">{lift.exercise.name}</span>
+                <span className="line-clamp-2 wrap-anywhere text-sm leading-tight font-extrabold">{lift.exercise.name}</span>
                 <span className="text-xs font-bold text-muted">
                   {rankInfo(lift.rank).name} · {topText(lift.percentile)}
                 </span>

@@ -89,7 +89,8 @@ export function Pip({ pose = 'idle', size = 140, build = 0, line, reaction, reac
         <ellipse className="pip-aura" cx="133" cy="232" rx="79" ry="17" fill={`url(#${id}-aura)`} />
         <g key={`${mood}-${reactionId}`}>
           <ellipse className="pip-shadow" cx="135" cy="234" rx="48" ry="8" fill="#07162E" opacity=".2" />
-          <g className="pip-arrival">
+          {/* The keyed rig restarts on every tap and on return to rest. Enter only once. */}
+          <g className={reactionId === 0 ? 'pip-arrival' : undefined}>
             <g className="pip-action">
               <g className="pip-breathe">
                 {mood === 'rope' && <JumpRope behind />}

@@ -122,7 +122,7 @@
 .pip--flex .pip-arm { animation: pip-flex-paws var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-forearm { animation: pip-flex-elbows var(--pip-gesture) ease-in-out both; }
 .pip--flex .pip-head { animation: pip-flex-head var(--pip-gesture) ease-in-out both; }
-.pip--flex .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
+.pip--flex .pip-tail { animation: pip-happy-tail .7s ease-in-out 4 both; }
 .pip-strength-marks { opacity: 0; animation: pip-flex-marks var(--pip-gesture) ease-in-out both; }
 @keyframes pip-flex-body { 0%, 100% { transform: none; } 12% { transform: scale(1.02, .96); } 30%, 67% { transform: translateY(-2px) scale(1.04, 1.01); } 45% { transform: translateY(-2px) scale(1.045, 1.015); } 84% { transform: scale(1.02, .98); } }
 @keyframes pip-flex-paws { 0%, 100% { transform: none; } 12% { transform: rotate(-18deg); } 30%, 67% { transform: rotate(56deg) scale(1.13); } 43%, 55% { transform: rotate(71deg) scale(1.16); } 84% { transform: rotate(30deg); } }

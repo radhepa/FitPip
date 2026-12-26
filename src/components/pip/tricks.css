@@ -1,12 +1,12 @@
 @layer components {
 /* Each trick gets one uninterrupted beat before the page pose resumes. */
 :is(.pip--jog, .pip--clap, .pip--idea, .pip--box, .pip--breathe) :is(.pip-arrival, .pip-breathe, .pip-action, .pip-head, .pip-arm) { animation: none; }
-.pip--jog .pip-action { animation: pip-stride .35s ease-in-out 8; }
-.pip--jog .pip-foot { animation: pip-step .7s ease-in-out 4; }
-.pip--jog .pip-arm { animation: pip-pump .7s ease-in-out 4; }
+.pip--jog .pip-action { animation: pip-stride .35s ease-in-out 8 both; }
+.pip--jog .pip-foot { animation: pip-step .7s ease-in-out 4 both; }
+.pip--jog .pip-arm { animation: pip-pump .7s ease-in-out 4 both; }
 .pip--jog .pip-forearm { transform: rotate(-55deg); }
 .pip--jog .pip-foot--right, .pip--jog .pip-arm--left { animation-direction: reverse; }
-.pip--jog .pip-tail { animation: pip-happy-tail .7s ease-in-out 4; }
+.pip--jog .pip-tail { animation: pip-happy-tail .7s ease-in-out 4 both; }
 .pip--jog .pip-band-ties { animation-duration: .35s; }
 .pip-dust { animation: pip-dust .35s ease-out 8 both; }
 /* The right foot reverses the beat. Mirror the toe lift as well. */
@@ -77,8 +77,8 @@
   42%, 77% { transform: scale(1); opacity: 1; }
 }
 
-.pip--box .pip-arm { animation: pip-jab 1.4s ease-in-out 2; }
-.pip--box .pip-forearm { animation: pip-guard 1.4s ease-in-out 2; }
+.pip--box .pip-arm { animation: pip-jab 1.4s ease-in-out 2 both; }
+.pip--box .pip-forearm { animation: pip-guard 1.4s ease-in-out 2 both; }
 @keyframes pip-guard {
   0%, 40%, 100% { transform: rotate(-110deg); }
   15% { transform: rotate(-70deg); }
@@ -86,7 +86,7 @@
   74% { transform: rotate(-120deg); }
 }
 .pip--box .pip-arm--right, .pip--box .pip-arm--right .pip-forearm { animation-delay: -.7s; animation-iteration-count: 2.5; }
-.pip--box .pip-action { animation: pip-duck 1.4s ease-in-out 2; }
+.pip--box .pip-action { animation: pip-duck 1.4s ease-in-out 2 both; }
 @keyframes pip-jab {
   0%, 35%, 100% { transform: rotate(-20deg); }
   15% { transform: translateX(-4px) rotate(12deg) scale(.93); }

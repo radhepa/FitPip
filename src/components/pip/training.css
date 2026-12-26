@@ -6,13 +6,13 @@
 
 /* Four revolutions. The cord crosses the floor at the apex of each hop. */
 .pip--rope .pip-arm { transform: rotate(58deg); }
-.pip--rope .pip-action { animation: pip-skip .7s 4; }
-.pip--rope .pip-shadow { animation: pip-skip-shadow .7s ease-in-out 4; }
-.pip--rope .pip-foot { animation: pip-tuck .7s ease-in-out 4; }
+.pip--rope .pip-action { animation: pip-skip .7s 4 both; }
+.pip--rope .pip-shadow { animation: pip-skip-shadow .7s ease-in-out 4 both; }
+.pip--rope .pip-foot { animation: pip-tuck .7s ease-in-out 4 both; }
 .pip--rope .pip-band-ties { animation-duration: .7s; }
-.pip-cord { transform-origin: 135px 173px; animation: pip-turn-rope .7s ease-in-out 4; }
-.pip-rope-back { animation: pip-rope-depth .7s steps(1) 4; }
-.pip-rope-front { animation: pip-rope-depth .7s steps(1) -.35s 4.5; }
+.pip-cord { transform-origin: 135px 173px; animation: pip-turn-rope .7s ease-in-out 4 both; }
+.pip-rope-back { animation: pip-rope-depth .7s steps(1) 4 both; }
+.pip-rope-front { animation: pip-rope-depth .7s steps(1) -.35s 4.5 both; }
 @keyframes pip-turn-rope {
   0%, 100% { transform: scaleY(1); }
   50% { transform: scaleY(-.46); }
@@ -36,25 +36,25 @@
 /* The bell travels with the chest. Fold the legs around the soles of the shoes. */
 .pip--squat .pip-arm { transform: rotate(-40deg); }
 .pip--squat .pip-forearm { transform: rotate(-96deg); }
-.pip--squat .pip-upper { animation: pip-sit 1.4s var(--pip-ease) 2; }
+.pip--squat .pip-upper { animation: pip-sit 1.4s var(--pip-ease) 2 both; }
 .pip--squat .pip-foot--left { transform: translateX(-8px); }
 .pip--squat .pip-foot--right { transform: translateX(8px); }
-.pip--squat .pip-calf { transform-origin: 109px 225px; animation: pip-knees 1.4s var(--pip-ease) 2; }
-.pip--squat .pip-head { animation: pip-squat-head 1.4s ease-in-out 2; }
-.pip--squat .pip-tail { animation: pip-counterbalance 1.4s ease-in-out 2; }
+.pip--squat .pip-calf { transform-origin: 109px 225px; animation: pip-knees 1.4s var(--pip-ease) 2 both; }
+.pip--squat .pip-head { animation: pip-squat-head 1.4s ease-in-out 2 both; }
+.pip--squat .pip-tail { animation: pip-counterbalance 1.4s ease-in-out 2 both; }
 @keyframes pip-sit { 0%, 100% { transform: none; } 44%, 58% { transform: translateY(16px); } }
 @keyframes pip-knees { 0%, 100% { transform: skewX(-11deg); } 44%, 58% { transform: skewX(-20deg) scale(1.13,.54); } }
 @keyframes pip-squat-head { 0%, 100% { transform: none; } 45%, 55% { transform: translateY(4px); } }
 @keyframes pip-counterbalance { 0%, 100% { transform: none; } 46%, 58% { transform: translateY(6px) rotate(-8deg); } }
 
 /* Accelerate down to the floor, compress at contact and slow into the palm. */
-.pip--dribble .pip-arm--right { animation: pip-push-ball .7s ease-in-out 4; }
-.pip--dribble .pip-arm--left { animation: pip-offhand .7s ease-in-out 4; }
-.pip--dribble .pip-head { animation: pip-follow-ball .7s ease-in-out 4; }
+.pip--dribble .pip-arm--right { animation: pip-push-ball .7s ease-in-out 4 both; }
+.pip--dribble .pip-arm--left { animation: pip-offhand .7s ease-in-out 4 both; }
+.pip--dribble .pip-head { animation: pip-follow-ball .7s ease-in-out 4 both; }
 .pip--dribble .pip-eye-drift { transform: translate(3px,3px); }
-.pip-ball { transform-origin: 215px 187px; animation: pip-bounce-ball .7s 4; }
-.pip-ball-seams { transform-origin: 215px 165px; animation: pip-ball-spin 1.4s linear 2; }
-.pip-ball-shadow { transform-origin: 215px 238px; animation: pip-ball-shadow .7s ease-in-out 4; }
+.pip-ball { transform-origin: 215px 187px; animation: pip-bounce-ball .7s 4 both; }
+.pip-ball-seams { transform-origin: 215px 165px; animation: pip-ball-spin 1.4s linear 2 both; }
+.pip-ball-shadow { transform-origin: 215px 238px; animation: pip-ball-shadow .7s ease-in-out 4 both; }
 @keyframes pip-push-ball {
   0%, 100% { transform: rotate(96deg); animation-timing-function: ease-in; }
   46%, 53% { transform: rotate(62deg); animation-timing-function: ease-out; }
@@ -73,12 +73,12 @@
 
 /* Open on the first flight and close on the next, before the shoes land. */
 .pip--jacks { --jack-time: calc(2.8s / 3); }
-.pip--jacks .pip-action { animation: pip-jack-hop calc(var(--jack-time) / 2) 6; }
-.pip--jacks .pip-arm { animation: pip-jack-arms var(--jack-time) ease-in-out 3; }
-.pip--jacks .pip-foot { animation: pip-jack-step var(--jack-time) var(--pip-ease) 3; }
+.pip--jacks .pip-action { animation: pip-jack-hop calc(var(--jack-time) / 2) 6 both; }
+.pip--jacks .pip-arm { animation: pip-jack-arms var(--jack-time) ease-in-out 3 both; }
+.pip--jacks .pip-foot { animation: pip-jack-step var(--jack-time) var(--pip-ease) 3 both; }
 .pip--jacks .pip-foot--left { --stride: -16px; }
 .pip--jacks .pip-foot--right { --stride: 16px; }
-.pip--jacks .pip-shadow { animation: pip-jack-shadow var(--jack-time) ease-in-out 3; }
+.pip--jacks .pip-shadow { animation: pip-jack-shadow var(--jack-time) ease-in-out 3 both; }
 .pip--jacks .pip-band-ties { animation-duration: var(--jack-time); }
 .pip--jacks .pip-paw-pad { display: block; }
 .pip--jacks .pip-claws { display: none; }
@@ -173,14 +173,14 @@
 /* Six strides carry Pip through the tape. Each step takes 9% of the finish. */
 .pip--finish-line { --sprint-step: calc(var(--pip-finish-time) * .09); }
 .pip--finish-line .pip-action { animation: pip-sprint var(--pip-finish-time) ease-in-out both; }
-.pip--finish-line .pip-breathe { animation: pip-sprint-rise var(--sprint-step) ease-in-out 6; }
-.pip--finish-line .pip-foot { animation: pip-step calc(var(--sprint-step) * 2) ease-in-out 3; }
+.pip--finish-line .pip-breathe { animation: pip-sprint-rise var(--sprint-step) ease-in-out 6 both; }
+.pip--finish-line .pip-foot { animation: pip-step calc(var(--sprint-step) * 2) ease-in-out 3 both; }
 .pip--finish-line .pip-arm { animation: pip-sprint-arms var(--pip-finish-time) ease-in-out both; }
 .pip--finish-line .pip-forearm { animation: pip-sprint-elbows var(--pip-finish-time) ease-in-out both; }
 .pip--finish-line .pip-arm--left { --swing: 42deg; --backswing: -50deg; }
 .pip--finish-line .pip-arm--right { --swing: -50deg; --backswing: 42deg; }
 .pip--finish-line .pip-foot--right { animation-direction: reverse; }
-.pip--finish-line .pip-band-ties { animation: pip-ribbon .35s ease-in-out 7; }
+.pip--finish-line .pip-band-ties { animation: pip-ribbon .35s ease-in-out 7 both; }
 .pip-tape { transform-origin: 12px 156px; animation: pip-snap var(--pip-finish-time) both; }
 @keyframes pip-sprint-rise { 50% { transform: translateY(-7px); } }
 @keyframes pip-sprint {

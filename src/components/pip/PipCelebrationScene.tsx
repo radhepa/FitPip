@@ -13,7 +13,7 @@ function BurstShape({ effect, index }: { effect: PipCelebration['effect']; index
 }
 
 /** Keep the character and its accent burst on the same replayable timeline. */
-export function PipCelebrationScene({ celebration }: { celebration: PipCelebration }) {
+export function PipCelebrationScene({ celebration, build }: { celebration: PipCelebration; build?: number }) {
   const { id, effect, accent, burstAt, praiseAt, praise } = celebration
   const highFive = effect === 'high-five'
   const hearts = effect === 'hearts'
@@ -41,7 +41,7 @@ export function PipCelebrationScene({ celebration }: { celebration: PipCelebrati
           )
         })}
       </svg>
-      <Pip reaction={id} size={240} />
+      <Pip build={build} reaction={id} size={240} />
       <span className="completion-praise">{praise}</span>
     </div>
   )

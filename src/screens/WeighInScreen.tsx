@@ -73,7 +73,7 @@ export function WeighInScreen() {
     <>
       <PageHeader eyebrow="Body" title="Weigh-in" subtitle="One weigh-in a day. Watch the trend, not the wiggle." />
       <ErrorBanner error={rows.error} onRetry={rows.reload} />
-      {pipNotes.length > 0 && <PipNote notes={pipNotes} />}
+      {pipNotes.length > 0 && <PipNote build={pipFacts?.growth.build} notes={pipNotes} />}
       {rows.loading && !rows.data ? (
         <Loading rows={3} />
       ) : (

@@ -9,10 +9,11 @@ interface Props {
   /** What Pip has to say here, best first. Tap him for the next one. */
   notes: PipMoment[]
   size?: number
+  build?: number
 }
 
 /** A small Pip with a remark about the page you are on (your weight, on the Weigh-in screen). */
-export function PipNote({ notes, size = 76 }: Props) {
+export function PipNote({ notes, size = 76, build }: Props) {
   const [pick, setPick] = useState({ top: '', index: 0 })
   const { reaction, nonce, play } = usePipGesture()
   const top = notes[0]?.id ?? ''
@@ -42,7 +43,7 @@ export function PipNote({ notes, size = 76 }: Props) {
           className="pip-button shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 disabled:cursor-default"
           style={{ width: size, maxWidth: '30%' }}
         >
-          <Pip pose="idle" reaction={reaction} reactionId={nonce} size={size} />
+          <Pip build={build} pose="idle" reaction={reaction} reactionId={nonce} size={size} />
         </button>
         <p className="speech mb-2 min-w-0 flex-1 text-[.92rem]" aria-live="polite" aria-atomic="true">
           <span key={`${note.id}-${nonce}`} className="speech-in block">

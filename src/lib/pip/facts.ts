@@ -2,6 +2,7 @@
 import type { BegunSession, BodyWeight, DistanceUnit, Exercise, SetRow, WeightUnit } from '../../types/db'
 import { localDateIso, toWeighIns, type WeighIn } from '../bodyWeight'
 import { weightFacts, type WeightFacts } from './bodyFacts'
+import { pipGrowth, type PipGrowth } from './growth'
 import { habitFacts, type HabitFacts } from './habitFacts'
 import { liftHistories, recentRecords, type LiftHistory, type LiftRecord } from './liftFacts'
 import { planFacts, type PlanFacts, type PlanInput } from './planFacts'
@@ -28,6 +29,7 @@ export interface PipFacts {
   /** First name to use in lines, or null. */
   name: string | null
   habit: HabitFacts
+  growth: PipGrowth
   lifts: LiftHistory[]
   /** Records set in the last three days, newest first. */
   records: LiftRecord[]
@@ -51,6 +53,7 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
   const { now, unit } = input
   const lifts = liftHistories(input)
   const habit = habitFacts(input)
+  const growth = pipGrowth(input)
   const weight = weightFacts(input.weights, unit, input.goal, now)
   const plan = input.plan ? planFacts({ ...input, plan: input.plan.plan, week: input.plan.week, histories: lifts }) : null
   const latestEdit = (rows: readonly { updated_at: string }[]) => rows.reduce((latest, row) => row.updated_at > latest ? row.updated_at : latest, '')
@@ -60,6 +63,7 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
     distanceUnit: input.distanceUnit,
     name: firstName(input.displayName),
     habit,
+    growth,
     lifts,
     records: recentRecords(lifts, RECENT_RECORD_DAYS),
     weight,
@@ -67,7 +71,7 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
     plan,
     stamp: JSON.stringify([
       localDateIso(now), dayPart(now), unit, input.distanceUnit, input.displayName, input.goal, plan,
-      habit.workouts, latestEdit(input.sessions), input.sets.length, latestEdit(input.sets),
+      habit.workouts, growth.build, latestEdit(input.sessions), input.sets.length, latestEdit(input.sets),
       input.weights.length, latestEdit(input.weights), weight?.latestDate, weight?.latest,
     ]),
   }

@@ -13,6 +13,8 @@ export type { PipMood, PipPose, PipReaction } from './pip/types'
 
 interface Props {
   pose?: PipPose
+  /** Continuous training progress from Rookie (0) to Peak (1). */
+  build?: number
   size?: number
   line?: string
   /** A gesture (or a brief pose) that plays over the page's pose. */
@@ -49,7 +51,7 @@ const descriptions: Record<PipVisualMood, string> = {
 }
 
 /** A layered SVG rig: movement, breathing, head, gaze and limbs have separate pivots. */
-export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 }: Props) {
+export function Pip({ pose = 'idle', size = 140, build = 0, line, reaction, reactionId = 0 }: Props) {
   const id = useId().replace(/:/g, '')
   const { ref, paused, onPointerMove, resetGaze } = usePipMotion()
   const mood = reaction ?? pose
@@ -75,16 +77,18 @@ export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 
             <g className="pip-action">
               <g className="pip-breathe">
                 <PipTail id={id} />
-                <PipBody id={id} />
+                <PipBody id={id} build={build} />
                 <g className="pip-head-position">
                   <g className="pip-head">
                     <g className="pip-head-follow">
-                      <PipFace id={id} mood={mood} />
+                      <g transform={mood === 'sleep' ? undefined : `translate(0 ${5 - 10 * build})`}>
+                        <PipFace id={id} mood={mood} />
+                      </g>
                     </g>
                   </g>
                 </g>
                 <PipFinishAccent id={id} mood={mood} />
-                <PipArms id={id} mood={mood} />
+                <PipArms id={id} mood={mood} build={build} />
               </g>
             </g>
           </g>

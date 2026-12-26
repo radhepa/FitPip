@@ -3,6 +3,7 @@ import { usePipFacts } from '../hooks/usePipFacts'
 import { usePipVoice } from '../hooks/usePipVoice'
 import type { PlanInput } from '../lib/pip/planFacts'
 import { Pip, type PipPose } from './Pip'
+import { PipGrowthPanel } from './pip/PipGrowthPanel'
 import { PipTalk } from './PipTalk'
 
 interface Props {
@@ -35,9 +36,9 @@ function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = t
           onClick={voice.tap}
           aria-label="Tap Pip to hear something new"
           className="pip-button shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0"
-          style={{ width: size, maxWidth: '38%' }}
+          style={{ width: size, maxWidth: '38%', visibility: !facts && !voice.said ? 'hidden' : undefined }}
         >
-          <Pip pose={pose} reaction={voice.reaction} reactionId={voice.nonce} size={size} />
+          <Pip build={facts?.growth.build} pose={pose} reaction={voice.reaction} reactionId={voice.nonce} size={size} />
         </button>
         <p className="speech mb-3 min-w-0 flex-1 text-[.95rem]" aria-live="polite" aria-atomic="true" aria-busy={voice.said === null}>
           {voice.said ? (
@@ -54,6 +55,7 @@ function Conversation({ userId, pose = 'idle', size = 96, plan = null, ready = t
         </p>
       </div>
       <PipTalk said={voice.said} onTalk={voice.talk} onChoose={voice.choose} />
+      {facts ? <PipGrowthPanel growth={facts.growth} /> : !voice.said && <div aria-hidden="true" className="h-12" />}
     </div>
   )
 }

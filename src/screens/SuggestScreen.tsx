@@ -11,6 +11,7 @@ import { createTemplate } from '../data/templates'
 import { DataError, errorMessage } from '../data/unwrap'
 import { useSettings } from '../hooks/useSettings'
 import { useNewWorkout } from '../hooks/useNewWorkout'
+import { usePipFacts } from '../hooks/usePipFacts'
 import { useSuggestion } from '../hooks/useSuggestion'
 import { SETUP_CODES } from '../lib/suggestionErrors'
 import { planFromSuggestion } from '../lib/workoutBlocks'
@@ -55,6 +56,7 @@ export function SuggestScreen() {
   }
 
   const loading = state.status === 'loading'
+  const pipFacts = usePipFacts({ skip: !loading && state.status !== 'error' })
 
   return (
     <>
@@ -76,11 +78,11 @@ export function SuggestScreen() {
         </Button>
       </form>
 
-      {loading && <div className="flex justify-center py-4"><Pip pose="think" size={120} line="Checking recent training." /></div>}
+      {loading && <div className="flex justify-center py-4"><Pip build={pipFacts?.growth.build} pose="think" size={120} line="Checking recent training." /></div>}
 
       {state.status === 'error' &&
         (SETUP_CODES.includes(state.error.code) ? (
-          <><div className="flex justify-center py-4"><Pip pose="think" size={104} /></div><SuggestionSetupNotice failure={state.error.code} message={state.error.message} /></>
+          <><div className="flex justify-center py-4"><Pip build={pipFacts?.growth.build} pose="think" size={104} /></div><SuggestionSetupNotice failure={state.error.code} message={state.error.message} /></>
         ) : (
           <ErrorBanner error={state.error} onRetry={() => void request(focus)} />
         ))}

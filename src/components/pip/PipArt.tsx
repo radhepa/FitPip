@@ -46,18 +46,28 @@ export function PipTail({ id }: { id: string }) {
 
 type Side = 'left' | 'right'
 
-function Paw({ id, side, mood }: { id: string; mood: PipVisualMood; side: Side }) {
+interface BodyProps { id: string; build: number }
+
+function Paw({ id, side, mood, build }: BodyProps & { mood: PipVisualMood; side: Side }) {
+  // Add width around the joint, leaving the wrist and the prop on their animation pivots.
+  const bicep = 0.81 + build * 0.44
+  const forearm = 0.9 + build * 0.2
   const coat = `url(#${id}-coat)`
   const dark = `url(#${id}-dark)`
   return (
     <g className={`pip-arm pip-arm--${side}`} data-part={`arm-${side}`}>
-      <path d="M111 144C107 130 89 130 83 144Q80 150 80 154Q72 161 75 172C78 181 92 182 98 173Q102 167 104 159Q114 152 111 144Z" fill={coat} />
-      <path d="M80 155Q84 146 94 144Q88 146 85 154Z" fill="#85C7FF" opacity=".8" />
-      <path d="M107 146Q104 154 98 156L99 159Q98 168 88 175L91 179Q102 175 104 159Q113 151 107 146" fill="#244E82" opacity=".38" />
+      <g transform={`translate(91 169) scale(${bicep} ${0.9 + 0.2 * build}) translate(-91 -169)`}>
+        <path d="M111 144C107 130 89 130 83 144Q80 150 80 154Q72 161 75 172C78 181 92 182 98 173Q102 167 104 159Q114 152 111 144Z" fill={coat} />
+        <path d="M80 155Q84 146 94 144Q88 146 85 154Z" fill="#85C7FF" opacity={0.3 + build * 0.65} />
+        <path d="M107 146Q104 154 98 156L99 159Q98 168 88 175L91 179Q102 175 104 159Q113 151 107 146" fill="#244E82" opacity={0.12 + build * 0.52} />
+        <path d="M81 154Q90 154 98 145Q95 155 81 154" fill="#244E82" opacity={build ** 3 * 0.52} />
+      </g>
       <g className="pip-forearm">
-        <path d="M75 165C78 156 93 156 96 166Q100 174 98 186L78 188Q71 176 75 165Z" fill={coat} />
-        <path d="M74 174Q84 170 98 173L99 184L77 188Z" fill={dark} />
-        <path d="M75 177Q85 173 98 176L98 181Q86 178 76 182Z" fill="#B8EFFF" />
+        <g transform={`translate(86 0) scale(${forearm} 1) translate(-86 0)`}>
+          <path d="M75 165C78 156 93 156 96 166Q100 174 98 186L78 188Q71 176 75 165Z" fill={coat} />
+          <path d="M74 174Q84 170 98 173L99 184L77 188Z" fill={dark} />
+          <path d="M75 177Q85 173 98 176L98 181Q86 178 76 182Z" fill="#B8EFFF" />
+        </g>
         <path d="M77 185C83 180 95 180 99 185Q105 192 99 199Q96 204 85 203Q74 202 77 185" fill={dark} />
         <path className="pip-claws" d="M82 195L83 198M88 195L89 199M95 193Q91 186 98 186" stroke="#759ABF" strokeWidth="1.8" strokeLinecap="round" fill="none" />
         <g className="pip-paw-pad" fill="#91B7DB">
@@ -72,12 +82,15 @@ function Paw({ id, side, mood }: { id: string; mood: PipVisualMood; side: Side }
   )
 }
 
-function Leg({ id, side }: { id: string; side: Side }) {
+function Leg({ id, side, build }: BodyProps & { side: Side }) {
+  const calf = 0.84 + 0.32 * build
   return (
     <g className={`pip-foot pip-foot--${side}`} data-part={`foot-${side}`}>
       <g transform={side === 'right' ? 'translate(270 0) scale(-1 1)' : undefined}>
-        <path d="M103 189L128 196Q127 207 118 226L95 226Q92 207 103 189" fill={`url(#${id}-coat)`} />
-        <path d="M101 199L126 204L119 218L115 212L95 210Z" fill="#244E82" opacity=".45" />
+        <g transform={`translate(109 0) scale(${calf} 1) translate(-109 0)`}>
+          <path d="M103 189L128 196Q127 207 118 226L95 226Q92 207 103 189" fill={`url(#${id}-coat)`} />
+          <path d="M101 199L126 204L119 218L115 212L95 210Z" fill="#244E82" opacity=".45" />
+        </g>
         <path d="M93 220L106 221L111 217L119 219L121 235Q102 240 76 236Q72 229 83 226Z" fill={`url(#${id}-dark)`} />
         <path d="M75 232Q88 235 105 233L120 231L121 236Q103 241 77 237Q74 236 75 232" fill="#B9DBF4" />
         <path d="M87 225L91 228M94 223L98 226" fill="none" stroke="#91B7DB" strokeWidth="2.2" strokeLinecap="round" />
@@ -86,34 +99,55 @@ function Leg({ id, side }: { id: string; side: Side }) {
   )
 }
 
-export function PipBody({ id }: { id: string }) {
+export function PipBody({ id, build }: BodyProps) {
+  // The original singlet is the midpoint. Round out the hem below it and widen the chest above it.
+  const soft = Math.max(0, 1 - 2 * build)
+  const strong = Math.max(0, 2 * build - 1)
+  const chest = 30 + 6 * soft + 7 * strong
+  const waist = 26 + 14 * soft - 3 * strong
+  const curve = 28 + 25 * soft + 2 * strong
+  const hem = 181 + 6 * soft - 2 * strong
+  const dip = 4 + 13 * soft
+  const shoulder = 41 + 6 * strong
+
   return (
     <>
-      <Leg id={id} side="left" />
-      <Leg id={id} side="right" />
+      <Leg id={id} build={build} side="left" />
+      <Leg id={id} build={build} side="right" />
       <g className="pip-body" data-part="body">
         {/* Shorts, singlet and the same diamond as the headband. */}
         <path d="M104 176L166 176Q173 190 176 204L145 210Q135 194 125 210L94 204Q97 190 104 176" fill={`url(#${id}-dark)`} />
         <path d="M104 186L98 201L103 202L110 187ZM166 186L172 201L167 202L160 187Z" fill="#529EEE" />
-        <path d="M116 122Q101 129 94 137L103 178L105 186Q135 189 165 186L167 178L176 137Q169 129 154 122Z" fill={`url(#${id}-dark)`} />
-        <path d="M111 130L119 127Q135 154 151 127L159 130Q155 149 165 155L161 181Q135 185 109 181L105 155Q115 149 111 130Z" fill={`url(#${id}-coat)`} />
+        <path d={`M116 122Q101 129 ${135 - shoulder} 137
+          Q${128 - curve} 169 ${131 - waist} ${hem + 5} Q135 ${hem + dip + 5} ${139 + waist} ${hem + 5}
+          Q${142 + curve} 169 ${135 + shoulder} 137 Q169 129 154 122Z`} fill={`url(#${id}-dark)`} />
+        <path d={`M111 130L119 127Q135 154 151 127L159 130 Q155 149 ${135 + chest} 155
+          Q${135 + curve} 171 ${135 + waist} ${hem} Q135 ${hem + dip} ${135 - waist} ${hem}
+          Q${135 - curve} 171 ${135 - chest} 155 Q115 149 111 130Z`} fill={`url(#${id}-coat)`} />
         <path d="M114 130Q135 165 156 130L151 127Q135 158 119 127Z" fill="#B8EFFF" />
-        <path d="M105 158L113 176L134 182L109 181ZM165 158L157 176L136 182L161 181Z" fill="#244E82" opacity=".53" />
-        <path d="M111 133Q115 149 105 155M159 133Q155 149 165 155" stroke="#B8EFFF" strokeWidth="2.5" fill="none" />
-        <path d="M135 167L121 154L135 160L149 154Z" fill="#D9EFFF" />
-        <path d="M135 151L139 155L135 158L131 155Z" fill="#F1F9FF" />
+        <path d={`M${135 - chest} 155 Q${135 - curve} 171 ${135 - waist} ${hem} L134 ${hem + 2} L114 174Z
+          M${135 + chest} 155 Q${135 + curve} 171 ${135 + waist} ${hem} L136 ${hem + 2} L156 174Z`}
+          fill="#244E82" opacity={0.53 * (1 - soft)} />
+        <path d="M106 156Q117 170 133 166Q119 177 110 168ZM164 156Q153 170 137 166Q151 177 160 168Z" fill="#244E82" opacity={0.48 * strong} />
+        <path d={`M111 133Q115 149 ${135 - chest} 155M159 133Q155 149 ${135 + chest} 155`} stroke="#B8EFFF" strokeWidth="2.5" fill="none" />
+        <g transform={`translate(0 ${6 * soft - 2 * strong})`}>
+          <path d="M135 167L121 154L135 160L149 154Z" fill="#D9EFFF" />
+          <path d="M135 151L139 155L135 158L131 155Z" fill="#F1F9FF" />
+        </g>
         <path d="M108 134L119 127H152L162 134Q135 145 108 134" fill="#142640" opacity=".32" />
       </g>
     </>
   )
 }
 
-export function PipArms({ id, mood }: { id: string; mood: PipVisualMood }) {
+export function PipArms({ id, mood, build }: BodyProps & { mood: PipVisualMood }) {
+  // Keep the reach of the gloves, high five and weights inside the frame at either extreme.
+  const spread = mood === 'box' || mood === 'high-five' || mood === 'lift' ? 0 : 5 * Math.abs(build * 2 - 1)
   if (mood === 'sleep') return <Nap id={id} />
   return (
     <>
-      <Paw mood={mood} id={id} side="left" />
-      <g transform="translate(270 0) scale(-1 1)"><Paw mood={mood} id={id} side="right" /></g>
+      <g transform={`translate(${-spread} 0)`}><Paw mood={mood} id={id} build={build} side="left" /></g>
+      <g transform={`translate(${270 + spread} 0) scale(-1 1)`}><Paw mood={mood} id={id} build={build} side="right" /></g>
     </>
   )
 }

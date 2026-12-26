@@ -48,3 +48,7 @@
   .pip-chip { transition: none; }
 }
 }
+
+/* Static, aligned resting poses make small changes in build easier to compare. */
+.pip-thumbnail .pip-figure { pointer-events: none; }
+.pip-thumbnail .pip-figure * { animation: none; transition: none; will-change: auto; }

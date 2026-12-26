@@ -141,6 +141,17 @@ Use the shared coat, dark and cream gradients for new poses. Reserve gold for pr
 His relaxed stance, small smile, training singlet and wrist wraps carry through from login to Today.
 Keep the eyes small enough for the brows to show a shift in focus during a lift.
 
+**Growth.** Each local training date with a finished workout and at least one logged set earns
+one step. Pip starts at Rookie and reaches Regular, Athlete, Powerhouse and Peak at 5, 15, 30
+and 50 steps. His stance, singlet, arms and calves change slightly with every step. His face
+and colours stay consistent. After 14 days off, every three more days take him back one step.
+`src/lib/pip/growth.ts` replays the workout history to calculate his current build and best stage.
+Weigh-ins and goals have no effect. Keep the dialogue encouraging at every stage.
+
+The growth row on Today opens a preview of all five stages. Only the large portrait in that
+sheet changes when previewing a stage. A workout celebration shows the day's progress once,
+alongside any personal record. Replaying a celebration leaves the history untouched.
+
 `Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`. The head, ears,
 eyes, shoulders, elbows, feet, tail and headband ties have separate pivots. Each forearm rotates
 inside its upper arm, keeping the wrist wrap and equipment attached through a curl, jab or wave.

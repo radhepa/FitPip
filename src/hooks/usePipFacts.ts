@@ -7,6 +7,7 @@ import type { PlanInput } from '../lib/pip/planFacts'
 import type { BodyWeight, DistanceUnit, WeightUnit } from '../types/db'
 import { useAsync } from './useAsync'
 import { useSettings } from './useSettings'
+import { useToday } from './useToday'
 
 interface Options {
   /** Today's plan and the week so far, on screens that have them. Memoise it. */
@@ -56,8 +57,8 @@ const sameRequest = (a: FactsRequest, b: FactsRequest) =>
   a.planKey === b.planKey
 
 /** Facts already worked out for exactly this request, if they are still current. */
-function recall(request: FactsRequest, now = new Date()): PipFacts | null {
-  const day = localDateIso(now)
+function recall(request: FactsRequest, day: string): PipFacts | null {
+  const now = new Date()
   const hit = known.find((k) => sameRequest(k.request, request) && k.day === day && dayPart(k.facts.now) === dayPart(now) && now.getTime() - k.at < KEEP_MS)
   return hit?.facts ?? null
 }
@@ -89,6 +90,7 @@ function work(request: FactsRequest): PipFacts {
  * back to a screen has it straight away.
  */
 export function usePipFacts({ plan = null, weights = null, skip = false, ready = true }: Options = {}): PipFacts | null {
+  const day = useToday()
   const { unit, distanceUnit, goal, displayName } = useSettings()
   const data = useAsync(() => (skip ? Promise.resolve(null) : loadProfileData()), [skip], { cacheKey: skip ? undefined : 'profile-data' })
   const loaded = data.data
@@ -100,9 +102,10 @@ export function usePipFacts({ plan = null, weights = null, skip = false, ready =
     () => (loaded && ready ? { loaded, weights, unit, distanceUnit, displayName, goalWeight, goalUnit, plan, planKey } : null),
     [loaded, ready, weights, unit, distanceUnit, displayName, goalWeight, goalUnit, plan, planKey],
   )
-  const remembered = request ? recall(request) : null
+  const remembered = request ? recall(request, day) : null
   // Not worked out yet: the screen is drawn first, then a background render works it out.
   const pending = useDeferredValue(remembered ? null : request, null)
-  const worked = useMemo(() => (pending ? (recall(pending) ?? work(pending)) : null), [pending])
+  // The same history can yield a different build after midnight, even on a screen left open.
+  const worked = useMemo(() => (pending ? (recall(pending, day) ?? work(pending)) : null), [pending, day])
   return remembered ?? (pending === request ? worked : null)
 }

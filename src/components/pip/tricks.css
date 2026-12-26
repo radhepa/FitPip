@@ -81,7 +81,7 @@
 @keyframes pip-jab {
   0%, 35%, 100% { transform: rotate(-20deg); }
   15% { transform: translateX(-4px) rotate(12deg) scale(.93); }
-  24% { transform: translate(-3px,-6px) rotate(73deg) scale(1.31); }
+  24% { transform: translate(3px,-6px) rotate(73deg) scale(1.12); }
   74% { transform: rotate(-16deg) translateY(-11px); }
 }
 @keyframes pip-duck {
@@ -158,7 +158,7 @@
   .pip--clap .pip-arm { transform: rotate(-68deg); }
   .pip--idea .pip-head { transform: rotate(-10deg); }
   .pip--idea .pip-arm--right { transform: rotate(117deg); }
-  .pip--box .pip-arm--left { transform: rotate(59deg) scale(1.35); }
+  .pip--box .pip-arm--left { transform: rotate(59deg) scale(1.21); }
   .pip--box .pip-arm--right { transform: rotate(-16deg); }
   .pip--box .pip-arm--right .pip-forearm { transform: rotate(-120deg); }
   :is(.pip--breathe, .pip--medal) .pip-arm { transform: rotate(51deg); }

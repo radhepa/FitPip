@@ -62,6 +62,7 @@ const NOUN: Record<string, string> = {
   template_exercises: 'routine exercise',
   week_plan_items: 'plan entry',
   body_weights: 'weigh-in',
+  food_entries: 'food entry',
   user_settings: 'setting',
 }
 

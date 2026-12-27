@@ -1,11 +1,14 @@
 import 'fake-indexeddb/auto'
+import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createExercise, deleteExercise, listExercises, updateExercise } from '../exercises'
 import { setActiveDbForTests } from '../local/context'
 import { FitPipDB } from '../local/db'
 import { beginSession, createWorkout, deleteSession, finishSession, getSession, listSessionSummaries } from '../sessions'
 import { deleteSet, listSetsForSession, logSet, restoreSet, updateSet } from '../sets'
-import { getSettings, saveWeightUnit } from '../settings'
+import { getSettings, saveCalorieGoal, saveCalorieTracking, saveWeightUnit } from '../settings'
+import { copyMeal, deleteFood, listFoodDay, saveFood, type FoodInput } from '../food'
+import { exportEverything, exportFood } from '../export'
 import { listBodyWeights, saveBodyWeight } from '../bodyWeights'
 import { errorMessage } from '../unwrap'
 import { countPending, discardFailed, retryFailed, runSync } from './engine'
@@ -52,6 +55,120 @@ beforeEach(() => {
 afterEach(async () => {
   vi.useRealTimers()
   await Promise.all(devices.splice(0).map((db) => db.delete()))
+})
+
+describe('food diary', () => {
+  const input: FoodInput = {
+    name: 'Test, food', brand: null, serving: 'portion', servings: 1.5, kcal: 100, protein: 2.5, carbs: null, fat: 0,
+    source: 'custom', external_id: null, meal: 'lunch', eaten_on: '2026-03-01',
+  }
+
+  it('upgrades a version 1 device in place and pulls older food without resetting workout cursors', async () => {
+    const db = newDevice()
+    const legacy = new Dexie(db.name)
+    legacy.version(1).stores({
+      exercises: 'id, name', sessions: 'id, started_at, template_id', sets: 'id, session_id, exercise_id',
+      templates: 'id', template_exercises: 'id, template_id, exercise_id', week_plan_items: 'id, weekday, template_id, exercise_id',
+      body_weights: 'id, measured_on', user_settings: 'user_id', pending: 'key, table, op', meta: 'key',
+    })
+    const cursor = '2026-03-01T00:00:00.000Z'
+    await legacy.table('meta').bulkPut([{ key: 'initialSyncDone', value: true }, { key: 'cursor:sessions', value: cursor }])
+    await legacy.table('sessions').put({ id: 'old' })
+    legacy.close()
+    server.seed('food_entries', { ...input, id: 'other-device' })
+    await sync(db)
+    expect(await db.sessions.get('old')).toBeDefined()
+    expect((await db.meta.get('cursor:sessions'))?.value).toBe(cursor)
+    expect(await listFoodDay(input.eaten_on)).toHaveLength(1)
+  })
+
+  it('leaves unchosen columns out and remembers the goal when switching off', async () => {
+    const db = newDevice()
+    as(db)
+    await saveWeightUnit('kg')
+    expect(await db.user_settings.get('user-1')).not.toHaveProperty('calorie_tracking')
+    await saveCalorieTracking('off')
+    expect(await db.user_settings.get('user-1')).not.toHaveProperty('calorie_goal')
+    await saveCalorieTracking('on')
+    await saveCalorieGoal(1100)
+    await saveCalorieTracking('off')
+    await sync(db)
+    await sync(newDevice())
+    expect(await getSettings()).toMatchObject({ calorie_tracking: 'off', calorie_goal: 1100 })
+  })
+
+  it('syncs workouts and units on an old server, then backfills an existing device and sends its diary', async () => {
+    const db = newDevice()
+    server.calories = false
+    await sync(db)
+    expect((await db.meta.get('initialSyncDone'))?.value).toBe(true)
+    await saveFood(input)
+    await saveCalorieTracking('on')
+    await saveCalorieGoal(1800)
+    await saveWeightUnit('kg')
+    await logWorkout()
+    await sync(db)
+    expect(server.count('sets')).toBe(2)
+    expect(server.tables.user_settings.get('user-1')?.weight_unit).toBe('kg')
+    expect(server.count('food_entries')).toBe(0)
+    expect(await countPending(db)).toEqual({ pending: 2, failed: 0 })
+    server.calls = []
+    await sync(db)
+    expect(upserts()).toEqual([])
+    expect(await db.meta.get('cursor:food_entries')).toBeUndefined()
+    server.seed('user_settings', { ...server.tables.user_settings.get('user-1'), updated_at: '2026-03-02T00:00:00Z', weight_unit: 'lb' })
+    await sync(db)
+    expect(await getSettings()).toMatchObject({ weight_unit: 'lb', calorie_tracking: 'on', calorie_goal: 1800 })
+    server.calories = true
+    for (let id = 0; id < 501; id++) server.seed('food_entries', { ...input, id: String(id), kcal: '123.5', servings: '2', protein: '0.3' })
+    await sync(db)
+    expect(await db.food_entries.get('0')).toMatchObject({ kcal: 123.5, servings: 2, protein: 0.3, carbs: null })
+    expect(await db.food_entries.count()).toBe(502)
+    expect(server.count('food_entries')).toBe(502)
+    expect(server.tables.user_settings.get('user-1')).toMatchObject({ calorie_tracking: 'on', calorie_goal: 1800 })
+    expect(await countPending(db)).toEqual({ pending: 0, failed: 0 })
+  })
+
+  it('retries calorie settings if the server schema cache lacks just the columns', async () => {
+    const db = newDevice()
+    as(db)
+    await saveCalorieTracking('off')
+    server.rejectRow = (_, row) => 'calorie_tracking' in row ? new SyncFailure('permanent', 'Missing calorie_tracking', 'PGRST204') : null
+    await sync(db)
+    expect(await countPending(db)).toEqual({ pending: 1, failed: 0 })
+    server.rejectRow = null
+    await sync(db)
+    expect(server.tables.user_settings.get('user-1')?.calorie_tracking).toBe('off')
+  })
+
+  it('syncs changes, copies, deletes, undo and includes the diary in both exports', async () => {
+    const a = newDevice()
+    const b = newDevice()
+    as(a)
+    await expect(saveFood({ ...input, eaten_on: '2026-02-29' })).rejects.toThrow('date')
+    await expect(saveFood({ ...input, servings: 0 })).rejects.toThrow('servings')
+    await saveFood(input)
+    await sync(a)
+    await sync(b)
+    const [food] = await listFoodDay(input.eaten_on)
+    vi.advanceTimersByTime(1000)
+    await saveFood({ ...food, servings: 2 }, food)
+    await copyMeal([food], '2026-03-02')
+    await sync(b)
+    await sync(a)
+    expect((await listFoodDay(input.eaten_on))[0].servings).toBe(2)
+    expect((await listFoodDay('2026-03-02'))[0].id).not.toBe(food.id)
+    await deleteFood(food.id)
+    await sync(a)
+    await sync(b)
+    expect(await listFoodDay(input.eaten_on)).toEqual([])
+    as(a)
+    await saveFood(food, food)
+    await sync(a)
+    await sync(b)
+    expect(JSON.parse((await exportEverything()).text).tables.food_entries).toHaveLength(2)
+    expect((await exportFood()).text).toContain('"Test, food",,portion,1.5,100,2.5,,0')
+  })
 })
 
 describe('pushing local changes', () => {

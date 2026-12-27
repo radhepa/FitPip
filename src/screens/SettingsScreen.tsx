@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { DeleteAccountSheet } from '../components/DeleteAccountSheet'
 import { PageHeader } from '../components/PageHeader'
@@ -9,7 +9,7 @@ import { Toast } from '../components/Toast'
 import { brand } from '../config/brand'
 import { signOut } from '../data/auth'
 import { loadStarterExercises } from '../data/exercises'
-import { exportEverything, exportWeighIns, exportWorkouts, type ExportFile } from '../data/export'
+import { exportEverything, exportFood, exportWeighIns, exportWorkouts, type ExportFile } from '../data/export'
 import { hasUnsyncedChanges } from '../data/sync/actions'
 import { getSyncStatus } from '../data/sync/status'
 import { errorMessage } from '../data/unwrap'
@@ -51,7 +51,8 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 export function SettingsScreen() {
   const { session } = useAuth()
   const { preference, setPreference } = useAppearance()
-  const { unit, setUnit, distanceUnit, setDistanceUnit, restSeconds, setRestSeconds } = useSettings()
+  const { unit, setUnit, distanceUnit, setDistanceUnit, restSeconds, setRestSeconds, calorieTracking, calorieGoal, setCalorieTracking } = useSettings()
+  const navigate = useNavigate()
   const [message, setMessage] = useState<{ text: string; key: number } | null>(null)
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -118,6 +119,21 @@ export function SettingsScreen() {
           />
         </Card>
 
+        <Card title="Calorie tracking" hint="Turning this off hides your diary and keeps your entries.">
+          <Group<'on' | 'off'>
+            label="Calorie tracking"
+            options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
+            value={calorieTracking ?? 'off'}
+            disabled={busy || calorieTracking === undefined}
+            onChange={(choice) => run(async () => {
+              await setCalorieTracking(choice)
+              if (choice === 'on' && !calorieGoal) navigate('/food')
+              return ''
+            })}
+          />
+          {calorieTracking === 'on' && <Link to="/food" className="text-link">Open food diary</Link>}
+        </Card>
+
         <Card title="Exercise bank" hint="Adds any starter lifts and activities (runs, swims, yoga poses, stretches, boxing) you're missing. Your own are untouched.">
           <Button
             block
@@ -141,7 +157,8 @@ export function SettingsScreen() {
             <Button disabled={busy} onClick={() => exportFile(exportWeighIns)}>
               Weigh-ins (CSV)
             </Button>
-            <Button className="min-[400px]:col-span-2" disabled={busy} onClick={() => exportFile(exportEverything)}>
+            {calorieTracking === 'on' && <Button disabled={busy} onClick={() => exportFile(exportFood)}>Food diary (CSV)</Button>}
+            <Button className={calorieTracking === 'on' ? '' : 'min-[400px]:col-span-2'} disabled={busy} onClick={() => exportFile(exportEverything)}>
               Full backup (JSON)
             </Button>
           </div>

@@ -11,6 +11,8 @@ import { TodayLineup } from '../components/TodayLineup'
 import { WeekStrip } from '../components/WeekStrip'
 import { ChevronIcon, SettingsIcon, SparkIcon } from '../components/icons'
 import { SUGGEST_ENABLED } from '../config/features'
+import { BuddiesCard } from '../components/buddies/BuddiesCard'
+import { CaloriesCard } from '../components/food/CaloriesCard'
 import { useNewWorkout } from '../hooks/useNewWorkout'
 import { useSettings } from '../hooks/useSettings'
 import { useToday } from '../hooks/useToday'
@@ -74,6 +76,8 @@ export function HomeScreen() {
           <StatTiles streak={streak} totals={totals} weight={weight} />
           <WeekStrip days={days} />
           {open.data && <OpenWorkoutBanner session={open.data} />}
+          <BuddiesCard />
+          <CaloriesCard />
         </div>
         <ErrorBanner error={open.error} onRetry={open.reload} />
 

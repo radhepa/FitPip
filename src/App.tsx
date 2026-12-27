@@ -8,8 +8,13 @@ import { AuthProvider } from './hooks/useAuth'
 import { SettingsProvider } from './hooks/useSettings'
 import { HomeScreen } from './screens/HomeScreen'
 import {
+  BuddiesScreen,
+  BuddyScreen,
   ExerciseDetailScreen,
+  FoodScreen,
+  GroupScreen,
   HistoryScreen,
+  JoinScreen,
   NotFoundScreen,
   PlanScreen,
   preloadScreens,
@@ -40,6 +45,7 @@ export default function App() {
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<ResetPasswordScreen />} />
               <Route path="/privacy" element={<PrivacyScreen />} />
+              <Route path="/join/:code" element={<JoinScreen />} />
               <Route element={<RequireAuth />}>
                 <Route path="welcome" element={<WelcomeScreen />} />
                 <Route element={<RequireOnboarding />}>
@@ -53,6 +59,10 @@ export default function App() {
                     <Route path="progress" element={<ProgressScreen />} />
                     <Route path="exercises/:id" element={<ExerciseDetailScreen />} />
                     <Route path="history" element={<HistoryScreen />} />
+                    <Route path="buddies" element={<BuddiesScreen />} />
+                    <Route path="buddies/:id" element={<GroupScreen />} />
+                    <Route path="buddies/:id/:userId" element={<BuddyScreen />} />
+                    <Route path="food" element={<FoodScreen />} />
                     <Route path="weigh-in" element={<WeighInScreen />} />
                     <Route path="profile" element={<ProfileScreen />} />
                     <Route path="settings" element={<SettingsScreen />} />

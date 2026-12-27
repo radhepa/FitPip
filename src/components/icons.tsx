@@ -32,6 +32,13 @@ export const ChartIcon = ({ size }: P) => (
   </Icon>
 )
 
+export const UsersIcon = ({ size }: P) => (
+  <Icon size={size}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.75 19.5a6.25 6.25 0 0 1 12.5 0M15.5 4.9a3.5 3.5 0 0 1 0 6.2M17.75 14.2a6.25 6.25 0 0 1 3.5 5.3" />
+  </Icon>
+)
+
 export const HistoryIcon = ({ size }: P) => (
   <Icon size={size}>
     <path d="M4.25 7.5A9 9 0 1 1 3 12M4.25 7.5V3.5m0 4h4" />

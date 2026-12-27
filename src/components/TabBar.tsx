@@ -2,14 +2,14 @@ import type { CSSProperties, ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { brand } from '../config/brand'
 import { reduceMotion } from './fx'
-import { CalendarIcon, ChartIcon, HistoryIcon, HomeIcon, MedalIcon, PipHeadIcon, ScaleIcon } from './icons'
+import { CalendarIcon, ChartIcon, HomeIcon, MedalIcon, PipHeadIcon, ScaleIcon, UsersIcon } from './icons'
 
 const TABS: { to: string; label: string; icon: ReactNode; end?: boolean; match: RegExp }[] = [
-  { to: '/', label: 'Today', icon: <HomeIcon />, end: true, match: /^\/($|workout|session|settings|suggest)/ },
+  { to: '/', label: 'Today', icon: <HomeIcon />, end: true, match: /^\/($|workout|session|settings|suggest|history|food)/ },
   { to: '/plan', label: 'Plan', icon: <CalendarIcon />, match: /^\/plan/ },
+  { to: '/buddies', label: 'Buddies', icon: <UsersIcon />, match: /^\/buddies/ },
   { to: '/weigh-in', label: 'Weigh-in', icon: <ScaleIcon />, match: /^\/weigh-in/ },
   { to: '/progress', label: 'Progress', icon: <ChartIcon />, match: /^\/(progress|exercises)/ },
-  { to: '/history', label: 'History', icon: <HistoryIcon />, match: /^\/history/ },
   { to: '/profile', label: 'Profile', icon: <MedalIcon />, match: /^\/profile/ },
 ]
 

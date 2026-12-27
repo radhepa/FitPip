@@ -4,7 +4,7 @@ import { AddExercise } from '../components/AddExercise'
 import { Button } from '../components/Button'
 import { CategoryTile, tint } from '../components/CategoryTile'
 import { EmptyState, ErrorBanner, Loading } from '../components/feedback'
-import { ChevronIcon, PlusIcon } from '../components/icons'
+import { ChevronIcon, HistoryIcon, PlusIcon } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { ProgressHeatmap } from '../components/ProgressHeatmap'
 import { Sheet } from '../components/Sheet'
@@ -53,6 +53,11 @@ export function ProgressScreen() {
         {/* Drawn straight away (blank until the data is in), so the list below never jumps down. */}
         <div>
           <ProgressHeatmap exercises={exercises.data} />
+          <Link to="/history" className="card pressable mt-3 flex items-center gap-3 p-4 font-bold">
+            <HistoryIcon size="size-5" />
+            <span className="flex-1">Workout history</span>
+            <ChevronIcon size="size-5" />
+          </Link>
         </div>
 
         <section>

@@ -31,8 +31,13 @@ function screen<K extends string, M extends Record<K, ComponentType>>(load: () =
   return Screen
 }
 
+export const BuddiesScreen = screen(() => import('./BuddiesScreen'), 'BuddiesScreen')
+export const BuddyScreen = screen(() => import('./BuddyScreen'), 'BuddyScreen')
 export const ExerciseDetailScreen = screen(() => import('./ExerciseDetailScreen'), 'ExerciseDetailScreen')
+export const FoodScreen = screen(() => import('./FoodScreen'), 'FoodScreen')
+export const GroupScreen = screen(() => import('./GroupScreen'), 'GroupScreen')
 export const HistoryScreen = screen(() => import('./HistoryScreen'), 'HistoryScreen')
+export const JoinScreen = screen(() => import('./JoinScreen'), 'JoinScreen')
 export const NotFoundScreen = screen(() => import('./NotFoundScreen'), 'NotFoundScreen')
 export const PlanScreen = screen(() => import('./PlanScreen'), 'PlanScreen')
 export const PrivacyScreen = screen(() => import('./PrivacyScreen'), 'PrivacyScreen')

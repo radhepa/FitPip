@@ -26,7 +26,7 @@ export function HistoryScreen() {
 
   return (
     <>
-      <PageHeader eyebrow="Every session" title="History" />
+      <PageHeader back eyebrow="Every session" title="History" />
       <div className="segmented mb-4" role="group" aria-label="Which workouts">
         <button type="button" aria-pressed={!favorites} onClick={() => setParams({}, { replace: true })}>
           All

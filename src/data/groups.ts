@@ -1,0 +1,46 @@
+import { supabase } from '../lib/supabase'
+import type { BuddyProfile, Group, InvitePreview, PunishmentKind, ScheduleDay } from '../types/groups'
+import { unwrap } from './unwrap'
+
+// Groups live only on the server and need a connection. Other people's rows must never reach the
+// synced tables: sync copies everything it may read into this person's own log (see docs/gym-buddies.md).
+
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const res = await supabase.rpc(fn, args)
+  if (res.error?.code === 'PGRST202') throw new Error("Gym buddies aren't set up on the server yet (migration 20261227000100_groups.sql).")
+  return unwrap<T>(res)
+}
+
+export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+
+export const listMyGroups = () => call<Group[]>('my_groups')
+export const getGroup = (id: string) => call<Group>('get_group', { p_group: id })
+export const getBuddy = (id: string, userId: string) => call<BuddyProfile>('get_buddy', { p_group: id, p_user: userId })
+
+/** Returns the new group's id. */
+export const createGroup = (name: string, displayName: string) =>
+  call<string>('create_group', { p_name: name, p_display_name: displayName, p_time_zone: deviceTimeZone() })
+export const previewInvite = (code: string) => call<InvitePreview>('preview_invite', { p_code: code })
+/** Returns the group's id. Joining a group you are already in changes nothing. */
+export const joinGroup = (code: string, displayName: string) =>
+  call<string>('join_group', { p_code: code, p_display_name: displayName, p_time_zone: deviceTimeZone() })
+
+/** The owner turns a forming group into an active one (two people or more). */
+export const startGroup = (id: string) => call<null>('start_group', { p_group: id })
+export const renameGroup = (id: string, name: string) => call<null>('rename_group', { p_group: id, p_name: name })
+/** Makes a new invite code; the old link stops working. Returns the new code. */
+export const resetInvite = (id: string) => call<string>('reset_invite', { p_group: id })
+export const removeMember = (id: string, userId: string) => call<null>('remove_member', { p_group: id, p_user: userId })
+export const leaveGroup = (id: string) => call<null>('leave_group', { p_group: id })
+
+/** Posts my schedule and punishment. A change counts from tomorrow, so today can't be dodged. */
+export const saveCommitment = (id: string, schedule: ScheduleDay[], kind: PunishmentKind, punishment: string) =>
+  call<null>('save_commitment', { p_group: id, p_schedule: schedule, p_punishment_kind: kind, p_punishment: punishment, p_time_zone: deviceTimeZone() })
+
+export const giveReason = (id: string, date: string, reason: string) => call<null>('give_reason', { p_group: id, p_date: date, p_reason: reason })
+export const reviewReason = (id: string, userId: string, date: string, valid: boolean) =>
+  call<null>('review_reason', { p_group: id, p_user: userId, p_date: date, p_valid: valid })
+/** I did my punishment for that day. */
+export const settlePunishment = (id: string, date: string) => call<null>('settle_punishment', { p_group: id, p_date: date })
+
+export const reportMember = (id: string, userId: string, reason: string) => call<null>('report_member', { p_group: id, p_user: userId, p_reason: reason })

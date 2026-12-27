@@ -17,20 +17,20 @@ const PATIENCE_MS = 900
 const FALLBACK_GESTURES: PipMood[] = ['nod', 'wave', 'bounce']
 
 /** The opening line for this app launch, kept while you move between screens (unless your data changes). */
-let launched: { stamp: string; said: Said } | null = null
+let launched: { key: string; stamp: string; said: Said } | null = null
 
-function loadMemory(): PipMemory {
+function loadMemory(key: string): PipMemory {
   try {
     localStorage.removeItem(OLD_DECK_KEY)
-    return parseMemory(localStorage.getItem(MEMORY_KEY))
+    return parseMemory(localStorage.getItem(key))
   } catch {
     return EMPTY_MEMORY
   }
 }
 
-function saveMemory(memory: PipMemory): void {
+function saveMemory(key: string, memory: PipMemory): void {
   try {
-    localStorage.setItem(MEMORY_KEY, JSON.stringify(memory))
+    localStorage.setItem(key, JSON.stringify(memory))
   } catch {
     // storage blocked or full: Pip just won't remember this time
   }
@@ -50,11 +50,12 @@ export interface PipVoice {
 }
 
 /**
- * Pip's voice on the Today card: an opening line that fits your day, another on each tap, three
+ * Pip's voice on the Today card: an opening line that fits your day, another on each tap, four
  * "ask Pip" chips, and the occasional question with quick replies. `facts` is null until your
  * history (and, on Today, your plan) has loaded.
  */
-export function usePipVoice({ facts, base }: { facts: PipFacts | null; base: PipMood }): PipVoice {
+export function usePipVoice({ userId, facts, base }: { userId: string; facts: PipFacts | null; base: PipMood }): PipVoice {
+  const key = `${MEMORY_KEY}:${userId}`
   const memory = useRef<PipMemory | null>(null)
   /** The moments for the current facts, kept between taps (they only change with your data or once Pip has asked). */
   const cache = useRef<{ facts: PipFacts; asked: boolean; moments: PipMoment[] } | null>(null)
@@ -62,7 +63,7 @@ export function usePipVoice({ facts, base }: { facts: PipFacts | null; base: Pip
   const interacted = useRef(false)
   /** Opened with an everyday line because your history was slow: keep it rather than swap it mid-read. */
   const fellBack = useRef(false)
-  const [said, setSaid] = useState<Said | null>(() => launched?.said ?? null)
+  const [said, setSaid] = useState<Said | null>(() => launched?.key === key && launched.stamp === facts?.stamp ? launched.said : null)
   const { reaction, nonce, play } = usePipGesture()
 
   const show = useCallback(
@@ -74,28 +75,28 @@ export function usePipVoice({ facts, base }: { facts: PipFacts | null; base: Pip
   )
 
   const context = useCallback((): { ctx: VoiceContext; memory: PipMemory } => {
-    memory.current ??= loadMemory()
+    memory.current ??= loadMemory(key)
     const now = new Date()
     const asked = memory.current.askedOn === localDateIso(now)
     if (facts && (cache.current?.facts !== facts || cache.current.asked !== asked)) cache.current = { facts, asked, moments: momentsFor(facts, { askedToday: asked }) }
     const moments = facts && cache.current ? cache.current.moments : []
     return { ctx: { facts, moments, base, now }, memory: memory.current }
-  }, [facts, base])
+  }, [facts, base, key])
 
   const apply = useCallback(
     (draw: Draw, userAction: boolean) => {
       memory.current = draw.memory
-      saveMemory(draw.memory)
+      saveMemory(key, draw.memory)
       show(draw.said, draw.said.mood ?? (userAction ? FALLBACK_GESTURES[taps.current++ % FALLBACK_GESTURES.length] : null))
     },
-    [show],
+    [show, key],
   )
 
   // The opening line: once your history has loaded (or after a moment, without it).
   const stamp = facts?.stamp ?? null
   useEffect(() => {
     if (interacted.current || fellBack.current) return
-    if (stamp !== null && launched?.stamp === stamp) {
+    if (stamp !== null && launched?.key === key && launched.stamp === stamp) {
       setSaid(launched.said)
       return
     }
@@ -104,7 +105,7 @@ export function usePipVoice({ facts, base }: { facts: PipFacts | null; base: Pip
       const { ctx, memory: current } = context()
       const draw = drawLaunch(ctx, current)
       if (stamp === null) fellBack.current = true
-      launched = { stamp: stamp ?? 'none', said: draw.said }
+      launched = { key, stamp: stamp ?? 'none', said: draw.said }
       apply(draw, false)
     }
     if (stamp !== null) {
@@ -115,7 +116,7 @@ export function usePipVoice({ facts, base }: { facts: PipFacts | null; base: Pip
     return () => clearTimeout(wait)
     // context and apply change with facts; the stamp says when the data really changed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stamp])
+  }, [stamp, key])
 
   const tap = useCallback(() => {
     buzz(8)

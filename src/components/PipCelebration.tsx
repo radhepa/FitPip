@@ -9,13 +9,15 @@ import './workoutCompletion.css'
 interface Props {
   celebration: Celebration
   sets: number
+  build?: number
+  reward: string | null
   pipLine: string | null
   onDismiss: () => void
   onAnother: () => void
 }
 
 /** Replay never changes the choice. Another celebration deals the next unseen finish. */
-export function PipCelebration({ celebration, sets, pipLine, onDismiss, onAnother }: Props) {
+export function PipCelebration({ celebration, sets, build, reward, pipLine, onDismiss, onAnother }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [replay, setReplay] = useState(0)
 
@@ -37,17 +39,22 @@ export function PipCelebration({ celebration, sets, pipLine, onDismiss, onAnothe
       className="workout-celebration"
       style={{ '--completion-tint': celebration.accent } as CSSProperties}
       aria-labelledby="pip-complete-title"
-      aria-describedby={pipLine ? 'pip-complete-message pip-complete-note' : 'pip-complete-message'}
+      aria-describedby={pipLine || reward ? 'pip-complete-message pip-complete-note' : 'pip-complete-message'}
       onCancel={(event) => { event.preventDefault(); onDismiss() }}
     >
       <div className="completion-content">
         <p className="completion-eyebrow"><CheckIcon size="size-4" /> Workout complete</p>
-        <PipCelebrationScene key={`${celebration.id}-${replay}`} celebration={celebration} />
+        <PipCelebrationScene key={`${celebration.id}-${replay}`} celebration={celebration} build={build} />
         <div aria-live="polite" aria-atomic="true">
           <h2 id="pip-complete-title" className="completion-title">{celebration.title}</h2>
           <p id="pip-complete-message" className="completion-message">{celebration.message[0]}<br />{celebration.message[1]}</p>
         </div>
-        {pipLine && <p id="pip-complete-note" className="completion-note">{pipLine}</p>}
+        {(reward || pipLine) && (
+          <div id="pip-complete-note" className="completion-note space-y-1" aria-live="polite">
+            {reward && <p className="font-extrabold">{reward}</p>}
+            {pipLine && <p className={reward ? 'text-sm text-muted' : undefined}>{pipLine}</p>}
+          </div>
+        )}
         <p className="completion-saved"><CheckIcon size="size-4" /> {sets} {sets === 1 ? 'set' : 'sets'} in the books. Workout saved.</p>
         <Button autoFocus variant="primary" block onClick={onDismiss}>View workout</Button>
         <div className="completion-controls">

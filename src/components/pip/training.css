@@ -1,0 +1,273 @@
+@layer components {
+/* All six tricks fit the 2.8 second gesture window. Keep the equipment in the same
+   coordinate space as the limb that drives it, even as the body moves. */
+:is(.pip--rope, .pip--squat, .pip--dribble, .pip--jacks, .pip--balance, .pip--sip)
+  :is(.pip-arrival, .pip-breathe, .pip-action, .pip-head, .pip-arm, .pip-eye-drift) { animation: none; }
+
+/* Four revolutions. The cord crosses the floor at the apex of each hop. */
+.pip--rope .pip-arm { transform: rotate(58deg); }
+.pip--rope .pip-action { animation: pip-skip .7s 4 both; }
+.pip--rope .pip-shadow { animation: pip-skip-shadow .7s ease-in-out 4 both; }
+.pip--rope .pip-foot { animation: pip-tuck .7s ease-in-out 4 both; }
+.pip--rope .pip-band-ties { animation-duration: .7s; }
+.pip-cord { transform-origin: 135px 173px; animation: pip-turn-rope .7s ease-in-out 4 both; }
+.pip-rope-back { animation: pip-rope-depth .7s steps(1) 4 both; }
+.pip-rope-front { animation: pip-rope-depth .7s steps(1) -.35s 4.5 both; }
+@keyframes pip-turn-rope {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(-.46); }
+}
+/* Bend the actual path where supported so that its stroke stays visible edge-on. */
+@supports (d: path("M0 0")) {
+  .pip-cord { animation-name: pip-swing-cord; }
+  @keyframes pip-swing-cord {
+    50% { d: path("M43 173C3 173 18 248 135 248S267 173 227 173"); }
+  }
+}
+@keyframes pip-rope-depth { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes pip-skip {
+  0%, 100% { transform: none; }
+  16%, 84% { transform: scale(1.01,.97); animation-timing-function: ease-out; }
+  50% { transform: translateY(-14px); animation-timing-function: ease-in; }
+}
+@keyframes pip-skip-shadow { 0%, 100% { transform: none; } 50% { transform: scaleX(.72); opacity: .12; } }
+@keyframes pip-tuck { 0%, 21%, 79%, 100% { transform: none; } 50% { transform: translateY(-5px); } }
+
+/* The bell travels with the chest. Fold the legs around the soles of the shoes. */
+.pip--squat .pip-arm { transform: rotate(-40deg); }
+.pip--squat .pip-forearm { transform: rotate(-96deg); }
+.pip--squat .pip-upper { animation: pip-sit 1.4s var(--pip-ease) 2 both; }
+.pip--squat .pip-foot--left { transform: translateX(-8px); }
+.pip--squat .pip-foot--right { transform: translateX(8px); }
+.pip--squat .pip-calf { transform-origin: 109px 225px; animation: pip-knees 1.4s var(--pip-ease) 2 both; }
+.pip--squat .pip-head { animation: pip-squat-head 1.4s ease-in-out 2 both; }
+.pip--squat .pip-tail { animation: pip-counterbalance 1.4s ease-in-out 2 both; }
+@keyframes pip-sit { 0%, 100% { transform: none; } 44%, 58% { transform: translateY(16px); } }
+@keyframes pip-knees { 0%, 100% { transform: skewX(-11deg); } 44%, 58% { transform: skewX(-20deg) scale(1.13,.54); } }
+@keyframes pip-squat-head { 0%, 100% { transform: none; } 45%, 55% { transform: translateY(4px); } }
+@keyframes pip-counterbalance { 0%, 100% { transform: none; } 46%, 58% { transform: translateY(6px) rotate(-8deg); } }
+
+/* Accelerate down to the floor, compress at contact and slow into the palm. */
+.pip--dribble .pip-arm--right { animation: pip-push-ball .7s ease-in-out 4 both; }
+.pip--dribble .pip-arm--left { animation: pip-offhand .7s ease-in-out 4 both; }
+.pip--dribble .pip-head { animation: pip-follow-ball .7s ease-in-out 4 both; }
+.pip--dribble .pip-eye-drift { transform: translate(3px,3px); }
+.pip-ball { transform-origin: 215px 187px; animation: pip-bounce-ball .7s 4 both; }
+.pip-ball-seams { transform-origin: 215px 165px; animation: pip-ball-spin 1.4s linear 2 both; }
+.pip-ball-shadow { transform-origin: 215px 238px; animation: pip-ball-shadow .7s ease-in-out 4 both; }
+@keyframes pip-push-ball {
+  0%, 100% { transform: rotate(96deg); animation-timing-function: ease-in; }
+  46%, 53% { transform: rotate(62deg); animation-timing-function: ease-out; }
+}
+@keyframes pip-offhand { 0%, 100% { transform: rotate(19deg); } 50% { transform: rotate(5deg); } }
+@keyframes pip-follow-ball { 0%, 100% { transform: rotate(5deg); } 43% { transform: translateY(4px) rotate(9deg); } }
+@keyframes pip-bounce-ball {
+  0% { transform: translateY(2px); animation-timing-function: cubic-bezier(.5,0,.8,.5); }
+  46% { transform: translateY(51px); }
+  50% { transform: translateY(51px) scale(1.1,.87); }
+  54% { transform: translateY(51px); animation-timing-function: ease-out; }
+  100% { transform: translateY(2px); }
+}
+@keyframes pip-ball-spin { to { transform: rotate(180deg); } }
+@keyframes pip-ball-shadow { 0%, 100% { transform: scaleX(.6); opacity: .1; } 50% { transform: none; opacity: .28; } }
+
+/* Open on the first flight and close on the next, before the shoes land. */
+.pip--jacks { --jack-time: calc(2.8s / 3); }
+.pip--jacks .pip-action { animation: pip-jack-hop calc(var(--jack-time) / 2) 6 both; }
+.pip--jacks .pip-arm { animation: pip-jack-arms var(--jack-time) ease-in-out 3 both; }
+.pip--jacks .pip-foot { animation: pip-jack-step var(--jack-time) var(--pip-ease) 3 both; }
+.pip--jacks .pip-foot--left { --stride: -16px; }
+.pip--jacks .pip-foot--right { --stride: 16px; }
+.pip--jacks .pip-shadow { animation: pip-jack-shadow var(--jack-time) ease-in-out 3 both; }
+.pip--jacks .pip-band-ties { animation-duration: var(--jack-time); }
+.pip--jacks .pip-paw-pad { display: block; }
+.pip--jacks .pip-claws { display: none; }
+@keyframes pip-jack-hop {
+  0%, 100% { transform: scale(1.015,.97); animation-timing-function: ease-out; }
+  49% { transform: translateY(-10px); animation-timing-function: ease-in; }
+}
+@keyframes pip-jack-arms { 0%, 100% { transform: none; } 42%, 55% { transform: rotate(140deg) scaleY(1.23); } }
+@keyframes pip-jack-step { 0%, 10%, 93%, 100% { transform: none; } 43%, 58% { transform: translateX(var(--stride)); } }
+@keyframes pip-jack-shadow {
+  0%, 100% { transform: none; }
+  25%, 75% { transform: scaleX(.84); opacity: .1; }
+  50% { transform: scaleX(1.31); }
+}
+
+/* The wobble starts at the supporting ankle. The arms and tail correct it. */
+.pip--balance .pip-action { transform-origin: 106px 237px; animation: pip-steady 2.8s ease-in-out both; }
+.pip--balance .pip-arm--left { animation: pip-balance-left 2.8s ease-in-out both; }
+.pip--balance .pip-arm--right { animation: pip-balance-right 2.8s ease-in-out both; }
+.pip--balance .pip-foot--right { animation: pip-single-leg 2.8s var(--pip-ease) both; }
+.pip--balance .pip-head { animation: pip-level-head 2.8s ease-in-out both; }
+.pip--balance .pip-tail { animation: pip-steady-tail 2.8s ease-in-out both; }
+@keyframes pip-steady {
+  0%, 100% { transform: none; }
+  27%, 64%, 82% { transform: rotate(-9deg); }
+  43% { transform: rotate(-3deg); }
+  55% { transform: rotate(-12deg); }
+}
+@keyframes pip-balance-left {
+  0%, 100% { transform: none; }
+  29%, 70% { transform: rotate(78deg); }
+  44% { transform: rotate(104deg); }
+  58% { transform: rotate(49deg); }
+}
+@keyframes pip-balance-right {
+  0%, 100% { transform: none; }
+  28%, 68% { transform: rotate(74deg); }
+  44% { transform: rotate(40deg); }
+  59% { transform: rotate(108deg); }
+}
+@keyframes pip-single-leg { 0%, 12%, 95%, 100% { transform: none; } 30%, 77% { transform: translate(7px,-15px) rotate(-34deg); } }
+@keyframes pip-level-head { 0%, 100% { transform: none; } 29%, 68% { transform: rotate(9deg); } 43% { transform: rotate(-3deg); } 55% { transform: rotate(14deg); } }
+@keyframes pip-steady-tail { 0%, 100% { transform: none; } 31%, 79% { transform: rotate(14deg); } 50% { transform: rotate(6deg); } }
+
+/* Pivot the bottle about the paw and meet the spout with a slight lift of the chin. */
+.pip--sip .pip-arm--right { animation: pip-drink-arm 2.8s var(--pip-ease) both; }
+.pip--sip .pip-arm--right .pip-forearm { animation: pip-drink-elbow 2.8s var(--pip-ease) both; }
+.pip--sip .pip-bottle { transform-origin: 89px 192px; animation: pip-tilt-bottle 2.8s var(--pip-ease) both; }
+.pip--sip .pip-head { animation: pip-drink-head 2.8s var(--pip-ease) both; }
+.pip--sip .pip-snore { animation: none; }
+@keyframes pip-drink-arm { 0%, 100% { transform: rotate(30deg); } 32%, 69% { transform: rotate(-33deg); } }
+@keyframes pip-drink-elbow { 0%, 100% { transform: rotate(-75deg); } 32%, 69% { transform: rotate(-107deg); } }
+@keyframes pip-tilt-bottle {
+  0%, 100% { transform: rotate(45deg); }
+  32%, 69% { transform: rotate(177deg); }
+  44%, 59% { transform: rotate(183deg); }
+}
+@keyframes pip-drink-head {
+  0%, 100% { transform: none; }
+  32%, 69% { transform: translateY(var(--sip-align)); }
+  44%, 59% { transform: translate(-2px,calc(var(--sip-align) + 2px)) rotate(-3deg); }
+}
+
+/* Lift, dip for the crowd, then hold the cup upright. */
+.pip--trophy .pip-arm--right { animation: pip-hoist var(--pip-finish-time) var(--pip-ease) both; }
+.pip--trophy .pip-arm--left { animation: pip-salute var(--pip-finish-time) ease-in-out both; }
+.pip--trophy .pip-cup { transform-origin: 89px 192px; animation: pip-keep-upright var(--pip-finish-time) var(--pip-ease) both; }
+.pip--trophy .pip-head { animation: pip-proud-look var(--pip-finish-time) ease-in-out both; }
+.pip--trophy .pip-tail { animation: pip-finish-wag var(--pip-finish-time) ease-in-out both; }
+.pip-glint { transform-origin: 73px 129px; animation: pip-polish var(--pip-finish-time) ease-in-out both; }
+@keyframes pip-hoist {
+  0% { transform: rotate(42deg); }
+  15% { transform: rotate(28deg); }
+  36%, 64% { transform: rotate(121deg) scale(1.22); }
+  47% { transform: rotate(89deg) scale(1.08); }
+  85%, 100% { transform: rotate(110deg) scale(1.15); }
+}
+@keyframes pip-keep-upright {
+  0% { transform: rotate(-42deg); }
+  15% { transform: rotate(-28deg); }
+  36%, 64% { transform: rotate(-116deg) scale(.82); }
+  47% { transform: rotate(-89deg) scale(.93); }
+  85%, 100% { transform: rotate(-110deg) scale(.87); }
+}
+@keyframes pip-salute { 0% { transform: none; } 15% { transform: rotate(-14deg); } 36%, 64% { transform: rotate(105deg); } 47%, 100% { transform: rotate(52deg); } }
+@keyframes pip-proud-look { 0% { transform: none; } 15% { transform: translateY(4px); } 36%, 64% { transform: rotate(-8deg); } 47%, 100% { transform: rotate(-3deg); } }
+@keyframes pip-polish {
+  0%, 31%, 48%, 69%, 100% { transform: scale(0); }
+  39%, 83% { transform: scale(1.2) rotate(90deg); }
+}
+
+/* Six strides carry Pip through the tape. Each step takes 9% of the finish. */
+.pip--finish-line { --sprint-step: calc(var(--pip-finish-time) * .09); }
+.pip--finish-line .pip-action { animation: pip-sprint var(--pip-finish-time) ease-in-out both; }
+.pip--finish-line .pip-breathe { animation: pip-sprint-rise var(--sprint-step) ease-in-out 6 both; }
+.pip--finish-line .pip-foot { animation: pip-step calc(var(--sprint-step) * 2) ease-in-out 3 both; }
+.pip--finish-line .pip-arm { animation: pip-sprint-arms var(--pip-finish-time) ease-in-out both; }
+.pip--finish-line .pip-forearm { animation: pip-sprint-elbows var(--pip-finish-time) ease-in-out both; }
+.pip--finish-line .pip-arm--left { --swing: 42deg; --backswing: -50deg; }
+.pip--finish-line .pip-arm--right { --swing: -50deg; --backswing: 42deg; }
+.pip--finish-line .pip-foot--right { animation-direction: reverse; }
+.pip--finish-line .pip-band-ties { animation: pip-ribbon .35s ease-in-out 7 both; }
+.pip-tape { transform-origin: 12px 156px; animation: pip-snap var(--pip-finish-time) both; }
+@keyframes pip-sprint-rise { 50% { transform: translateY(-7px); } }
+@keyframes pip-sprint {
+  0% { transform: scale(.71); animation-timing-function: linear; }
+  45% { transform: scale(1.035); }
+  54% { transform: scale(1.04,.94); }
+  67% { transform: translateY(-6px) rotate(-4deg); }
+  80%, 100% { transform: none; }
+}
+@keyframes pip-sprint-arms {
+  0% { transform: rotate(-5deg); }
+  4.5%, 22.5% { transform: rotate(var(--swing)); }
+  13.5%, 31.5% { transform: rotate(var(--backswing)); }
+  46%, 54% { transform: rotate(71deg); }
+  67% { transform: rotate(136deg); }
+  82%, 100% { transform: rotate(111deg); }
+}
+@keyframes pip-sprint-elbows { 0%, 36% { transform: rotate(-47deg); } 48%, 100% { transform: none; } }
+@keyframes pip-snap {
+  0%, 38% { transform: none; opacity: 1; }
+  41% { transform: rotate(3deg); animation-timing-function: ease-out; }
+  52% { transform: rotate(-19deg) scaleX(.55); opacity: 1; }
+  73%, 100% { transform: translateY(36px) rotate(42deg) scaleX(.33); opacity: 0; }
+}
+
+/* Chalk meets at the centre, then separates into a soft cloud and finer flecks. */
+.pip--chalk .pip-arm { animation: pip-chalk-clap var(--pip-finish-time) var(--pip-ease) both; }
+.pip--chalk .pip-forearm { animation: pip-chalk-elbow var(--pip-finish-time) var(--pip-ease) both; }
+.pip--chalk .pip-action { animation: pip-chalk-brace var(--pip-finish-time) ease-in-out both; }
+.pip-dust-cloud, .pip-chalk-specks { transform-origin: 135px 170px; }
+.pip-dust-cloud { animation: pip-cloud var(--pip-finish-time) ease-out both; }
+.pip-chalk-specks { animation: pip-flecks var(--pip-finish-time) ease-out both; }
+@keyframes pip-chalk-clap {
+  0% { transform: rotate(-8deg); }
+  22% { transform: rotate(50deg); }
+  33%, 37% { transform: rotate(-38deg); }
+  58% { transform: rotate(85deg); }
+  74%, 100% { transform: rotate(58deg); }
+}
+@keyframes pip-chalk-elbow {
+  0%, 18% { transform: rotate(-24deg); }
+  33%, 37% { transform: rotate(-50deg); }
+  57% { transform: rotate(18deg); }
+  77%, 100% { transform: rotate(71deg); }
+}
+@keyframes pip-chalk-brace {
+  0%, 80%, 100% { transform: none; }
+  20% { transform: scale(1.015, .97); }
+  33% { transform: translateY(-4px); }
+  42% { transform: scaleY(.96); }
+  59% { transform: scaleY(1.035); }
+}
+@keyframes pip-cloud {
+  0%, 32% { transform: scale(.13); opacity: 0; }
+  35% { transform: scale(.75); opacity: .86; }
+  50% { transform: translate(-19px,-9px) scale(1.32); opacity: .55; }
+  78%, 100% { transform: translate(-47px,-28px) scale(1.63); opacity: 0; }
+}
+@keyframes pip-flecks {
+  0%, 33% { transform: scale(.1); opacity: 0; }
+  39% { transform: scale(.87); opacity: .95; }
+  58% { transform: translateY(-11px) scale(1.65); opacity: .74; }
+  79%, 100% { transform: translateY(8px) scale(1.89); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-rope-back, .pip-glint, .pip-dust-cloud, .pip-chalk-specks { display: none; }
+  .pip--squat .pip-upper { transform: translateY(16px); }
+  .pip--squat .pip-calf { transform: skewX(-20deg) scale(1.13,.54); }
+  .pip-ball { transform: translateY(2px); }
+  .pip--dribble .pip-arm--right { transform: rotate(96deg); }
+  .pip--jacks .pip-arm { transform: rotate(140deg) scaleY(1.23); }
+  .pip--jacks .pip-foot { transform: translateX(var(--stride)); }
+  .pip--balance .pip-action { transform: rotate(-9deg); }
+  .pip--balance .pip-tail { transform: rotate(12deg); }
+  .pip--balance .pip-foot--right { transform: translate(7px,-15px) rotate(-34deg); }
+  .pip--balance .pip-arm { transform: rotate(78deg); }
+  .pip--sip .pip-head { transform: translateY(var(--sip-align)); }
+  .pip--sip .pip-arm--right { transform: rotate(-33deg); }
+  .pip--sip .pip-arm--right .pip-forearm { transform: rotate(-107deg); }
+  .pip--sip .pip-bottle { transform: rotate(177deg); }
+  .pip--trophy .pip-arm--right { transform: rotate(110deg) scale(1.15); }
+  .pip--trophy .pip-cup { transform: rotate(-110deg) scale(.87); }
+  .pip--trophy .pip-arm--left { transform: rotate(52deg); }
+  .pip--finish-line .pip-arm { transform: rotate(111deg); }
+  .pip--finish-line .pip-tape { transform: rotate(-12deg) scaleX(.67); }
+  .pip--chalk .pip-arm { transform: rotate(-38deg); }
+  .pip--chalk .pip-forearm { transform: rotate(-50deg); }
+}
+}

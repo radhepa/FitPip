@@ -148,7 +148,7 @@ export function SettingsScreen() {
         </Card>
 
         <Card title="Account">
-          <p className="mb-3 truncate text-sm text-muted">{session?.user.email ?? 'Guest'}</p>
+          <p className="mb-3 truncate text-sm text-muted">{session?.guest ? 'Guest · Saved on this device only' : session?.user.email}</p>
           {session && !session.guest && (
             <Link to="/reset-password" className="app-button button-secondary mb-2 w-full">
               Change password
@@ -163,7 +163,7 @@ export function SettingsScreen() {
                 return ''
               })
             }>
-            Sign out
+            {session?.guest ? 'Leave guest mode' : 'Sign out'}
           </Button>
           {session && !session.guest && (
             <>

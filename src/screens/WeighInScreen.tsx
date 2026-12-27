@@ -73,13 +73,13 @@ export function WeighInScreen() {
     <>
       <PageHeader eyebrow="Body" title="Weigh-in" subtitle="One weigh-in a day. Watch the trend, not the wiggle." />
       <ErrorBanner error={rows.error} onRetry={rows.reload} />
-      {pipNotes.length > 0 && <PipNote notes={pipNotes} />}
+      {pipNotes.length > 0 && <PipNote build={pipFacts?.growth.build} notes={pipNotes} />}
       {rows.loading && !rows.data ? (
         <Loading rows={3} />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-          <div className="grid grid-cols-1 gap-4">
-            <WeighInPanel key={rows.data ? 'ready' : 'loading'} unit={unit} startWeight={start} takenDates={new Set(weighIns.map((w) => w.date))} onSave={save} />
+          <div className={weighIns.length ? 'grid grid-cols-1 gap-4' : 'contents'}>
+            <WeighInPanel key={unit} unit={unit} startWeight={start} weighIns={weighIns} onSave={save} />
             <GoalCard weighIns={weighIns} unit={unit} goal={goal} onSetGoal={setGoal} />
           </div>
           <div className="grid grid-cols-1 gap-4">

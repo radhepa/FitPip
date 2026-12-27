@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createExercise } from '../exercises'
 import { setActiveDbForTests } from './context'
 import { FitPipDB } from './db'
-import { beginSession, createWorkout, finishSession, listFavoriteSessions, setFavorite } from '../sessions'
+import { beginSession, createWorkout, deleteSession, finishSession, listFavoriteSessions, setFavorite } from '../sessions'
 import { logSet } from '../sets'
 import { getSettings, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../settings'
 import { addTemplateExercises, createTemplate, deleteTemplate, getTemplate, listTemplates, renameTemplate, updateTemplateExercise } from '../templates'
@@ -221,5 +221,23 @@ describe('favorite workouts', () => {
 
     await setFavorite(newer, false)
     expect((await listFavoriteSessions()).map((item) => item.session.id)).toEqual([older])
+  })
+})
+
+describe('late workout writes', () => {
+  it('rejects stale live entries but still allows explicit edits to a finished workout', async () => {
+    const db = device()
+    const bench = await createExercise(lift('Bench'))
+    const session = await createWorkout({ plan: [] })
+    const entry = { sessionId: session.id, exerciseId: bench.id, setOrder: 0, reps: 5, weight: 100, rpe: null }
+    await beginSession(session.id)
+    await finishSession(session.id)
+    await expect(logSet({ ...entry, requireOpen: true })).rejects.toThrow(/already finished/)
+    expect(await db.sets.count()).toBe(0)
+    await logSet({ ...entry, requireOpen: false })
+    expect(await db.sets.count()).toBe(1)
+    await deleteSession(session.id)
+    await expect(logSet(entry)).rejects.toThrow(/no longer exists/)
+    expect(await db.sets.count()).toBe(0)
   })
 })

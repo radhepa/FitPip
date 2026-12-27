@@ -76,7 +76,7 @@ export function WorkoutBuilder({ plan, exercises, unit, beginning, initialPick, 
         </div>
       ))}
 
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-30 mt-6 md:bottom-4">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-30 mt-6 min-[720px]:bottom-4">
         <Button variant="primary" block className="min-h-15 text-lg" disabled={beginning} onClick={onBegin}>
           <PlayIcon /> {beginning ? 'Starting…' : plan.length === 0 ? 'Begin empty' : `Begin workout · ${plan.length}`}
         </Button>

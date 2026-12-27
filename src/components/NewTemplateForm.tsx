@@ -36,7 +36,7 @@ export function NewTemplateForm({ onSubmit, onCancel }: Props) {
           maxLength={80}
           placeholder="e.g. Push day, Swim + stretch"
           required
-          autoFocus
+          data-sheet-focus
           className={inputClass}
         />
       </label>

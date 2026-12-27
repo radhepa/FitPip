@@ -4,6 +4,8 @@ import { invalidError, newId, nowIso, ownerId, putRow, removeRow, rowsOf, writeT
 
 export interface NewSet {
   sessionId: string
+  /** A live workout can finish or be discarded in another tab before this write runs. */
+  requireOpen?: boolean
   exerciseId: string
   setOrder: number
   reps: number
@@ -67,7 +69,12 @@ export async function logSet(input: NewSet): Promise<SetRow> {
   if (!Number.isInteger(input.setOrder) || input.setOrder < 0) throw invalidError('That set is out of order.')
   const now = nowIso()
   const set: SetRow = { id: newId(), user_id: ownerId(), session_id: input.sessionId, exercise_id: input.exerciseId, set_order: input.setOrder, ...values, created_at: now, updated_at: now }
-  await writeTx(() => putRow('sets', set, { isNew: true }))
+  await writeTx(async () => {
+    const session = await rowsOf('sessions').get(input.sessionId)
+    if (!session) throw new Error('That workout no longer exists.')
+    if (input.requireOpen && session.ended_at) throw new Error('This workout has already finished.')
+    await putRow('sets', set, { isNew: true })
+  })
   return set
 }
 

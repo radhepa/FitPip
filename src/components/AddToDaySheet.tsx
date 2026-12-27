@@ -130,7 +130,6 @@ export function AddToDaySheet({ weekday, routines, exercises, existing, onClose,
           exercises={exercises}
           selected={pickedExercises}
           addedIds={addedExercises}
-          initialCategory="cardio"
           onToggle={(exercise) => toggle({ exerciseId: exercise.id })}
         />
       )}

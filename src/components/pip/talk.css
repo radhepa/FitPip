@@ -4,6 +4,7 @@
 .pip-chip {
   display: inline-flex;
   min-height: 2.5rem;
+  justify-content: center;
   align-items: center;
   border: 1px solid var(--card-border);
   border-radius: 999px;
@@ -20,10 +21,17 @@
 .pip-chip:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
 .pip-chip:active { transform: scale(.96); }
 .pip-chip:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
-.pip-chip--reply {
+.pip-chip--trick { gap: .3rem; }
+.pip-chip--trick, .pip-chip--reply {
   border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  color: var(--color-accent);
+  color: color-mix(in srgb, var(--color-accent) 55%, var(--color-text));
+}
+/* Let the card, including in a wide two-column layout, determine when the chips wrap. */
+.pip-talk-wrap { container-type: inline-size; scroll-margin-top: calc(env(safe-area-inset-top) + 1rem); }
+@container (max-width: 29rem) {
+  .pip-talk:has(.pip-chip--trick) { display: grid; grid-template-columns: 1fr 1fr; }
+  .pip-chip { padding-inline: .35rem; }
 }
 .pip-talk-in { animation: pip-talk-in 320ms var(--ease-spring) both; }
 @keyframes pip-talk-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -40,3 +48,7 @@
   .pip-chip { transition: none; }
 }
 }
+
+/* Static, aligned resting poses make small changes in build easier to compare. */
+.pip-thumbnail .pip-figure { pointer-events: none; }
+.pip-thumbnail .pip-figure * { animation: none; transition: none; will-change: auto; }

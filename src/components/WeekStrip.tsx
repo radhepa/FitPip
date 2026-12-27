@@ -9,7 +9,7 @@ export function WeekStrip({ days }: { days: DayStatus[] }) {
   return (
     <Link to="/plan" className="card pressable flex items-center justify-between gap-1 px-3 py-3" aria-label="This week. Open the plan.">
       {days.map((day) => {
-        const base = 'grid size-9 place-items-center rounded-full text-sm font-extrabold transition-colors'
+        const base = 'grid size-8 min-[340px]:size-9 place-items-center rounded-full text-sm font-extrabold transition-colors'
         const look = day.done
           ? 'text-on-accent'
           : day.isToday

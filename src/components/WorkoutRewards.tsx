@@ -54,7 +54,7 @@ export function WorkoutRewards({ rewards, exerciseById, missingProfile }: Props)
         <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-1.5 p-0" aria-label="Personal records">
           {xp.records.map((r) => (
             <li key={r.exerciseId} className="text-sm">
-              <span className="font-extrabold">New record · {exerciseById.get(r.exerciseId)?.name ?? 'Exercise'}</span>
+              <span className="wrap-anywhere font-extrabold">New record · {exerciseById.get(r.exerciseId)?.name ?? 'Exercise'}</span>
               <span className="text-muted"> · {recordText(r, exerciseById.get(r.exerciseId))}</span>
             </li>
           ))}

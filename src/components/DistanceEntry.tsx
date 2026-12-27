@@ -3,9 +3,9 @@ import { useStoredState } from '../hooks/useStoredState'
 import { useTicker } from '../hooks/useTicker'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { formatClock } from '../lib/format'
-import { parseDistance, parseDuration } from '../lib/parse'
+import { parseDistanceMetres, parseDuration } from '../lib/parse'
 import { clockText, stepClock, stepNumber } from '../lib/steps'
-import { formatPace, toMetres, type LengthUnit } from '../lib/units'
+import { formatPace, type LengthUnit } from '../lib/units'
 import { Button } from './Button'
 import { buzz } from './fx'
 import { CheckIcon, PlayIcon, StopIcon } from './icons'
@@ -37,10 +37,9 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
 
   // A bare number of minutes ("30") is what people type for a run; "26:10" works too.
   const seconds = parseDuration(time, 'minutes')
-  const parsedDistance = parseDistance(distance)
-  const metres = parsedDistance ? toMetres(parsedDistance, lengthUnit) : null
-  const valid = (seconds !== null || metres !== null) && (time === '' || seconds !== null) && parsedDistance !== undefined
-  const pace = formatPace(seconds, metres, lengthUnit)
+  const metres = parseDistanceMetres(distance, lengthUnit)
+  const valid = (seconds !== null || metres != null) && (time === '' || seconds !== null) && metres !== undefined
+  const pace = formatPace(seconds, metres ?? null, lengthUnit)
 
   async function log() {
     if (!valid || busy) return
@@ -56,7 +55,7 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
     return (
       <div className="mt-3 flex flex-col items-center gap-3 rounded-2xl bg-bg p-5">
         <span className="live-dot" aria-hidden="true" />
-        <p className="font-display text-6xl font-extrabold" role="timer">
+        <p className="font-display text-6xl font-extrabold max-[360px]:text-5xl" role="timer">
           {formatClock(now - startedAt)}
         </p>
         <Button
@@ -84,13 +83,13 @@ export function DistanceEntry({ initialSeconds, initialDistance, lengthUnit, tim
           value={distance}
           onChange={setDistance}
           onStep={(d) => setDistance(stepNumber(distance, d * DISTANCE_STEP[lengthUnit]))}
-          invalid={parsedDistance === undefined}
+          invalid={metres === undefined}
           placeholder="–"
           stackOnPhone
         />
       </div>
       <p className="mt-2 min-h-5 text-center text-sm font-semibold text-muted">{pace ? `Pace ${pace}` : 'Type minutes (30) or a time (26:10). Distance is optional.'}</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="workout-actions mt-2">
         <Button className="min-h-14" onClick={() => { buzz(10); setStartedAt(Date.now()) }}>
           <PlayIcon /> Stopwatch
         </Button>

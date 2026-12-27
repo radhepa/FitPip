@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { ErrorBanner } from '../components/feedback'
 import { fieldInput } from '../components/fieldStyles'
@@ -9,8 +9,10 @@ import { SuggestionSetupNotice } from '../components/SuggestionSetupNotice'
 import { Pip } from '../components/Pip'
 import { createTemplate } from '../data/templates'
 import { DataError, errorMessage } from '../data/unwrap'
+import { useAuth } from '../hooks/useAuth'
 import { useSettings } from '../hooks/useSettings'
 import { useNewWorkout } from '../hooks/useNewWorkout'
+import { usePipFacts } from '../hooks/usePipFacts'
 import { useSuggestion } from '../hooks/useSuggestion'
 import { SETUP_CODES } from '../lib/suggestionErrors'
 import { planFromSuggestion } from '../lib/workoutBlocks'
@@ -19,6 +21,7 @@ import type { Suggestion } from '../types/suggestion'
 /** Ask for a workout based on recent training, muscle volume and today's plan, then start it or save it. */
 export function SuggestScreen() {
   const navigate = useNavigate()
+  const { session } = useAuth()
   const { unit } = useSettings()
   const { state, request } = useSuggestion()
   const { create, creating, error: startError } = useNewWorkout()
@@ -55,6 +58,21 @@ export function SuggestScreen() {
   }
 
   const loading = state.status === 'loading'
+  const pipFacts = usePipFacts({ skip: !loading && state.status !== 'error' })
+
+  if (session?.guest) {
+    return (
+      <>
+        <PageHeader back title="Suggest a workout" />
+        <section className="card card-pad mx-auto max-w-lg">
+          <h2 className="font-display text-xl font-extrabold">Suggestions need an account</h2>
+          <p className="mt-2 text-muted">You can build your own routine as a guest, or leave guest mode in Settings to sign in.</p>
+          <Link to="/plan" className="app-button button-primary mt-4 w-full">Plan a workout</Link>
+          <Link to="/settings" className="app-button button-secondary mt-2 w-full">Open Settings</Link>
+        </section>
+      </>
+    )
+  }
 
   return (
     <>
@@ -76,11 +94,11 @@ export function SuggestScreen() {
         </Button>
       </form>
 
-      {loading && <div className="flex justify-center py-4"><Pip pose="think" size={120} line="Checking recent training." /></div>}
+      {loading && <div className="flex justify-center py-4"><Pip build={pipFacts?.growth.build} pose="think" size={120} line="Checking recent training." /></div>}
 
       {state.status === 'error' &&
         (SETUP_CODES.includes(state.error.code) ? (
-          <><div className="flex justify-center py-4"><Pip pose="think" size={104} /></div><SuggestionSetupNotice failure={state.error.code} message={state.error.message} /></>
+          <><div className="flex justify-center py-4"><Pip build={pipFacts?.growth.build} pose="think" size={104} /></div><SuggestionSetupNotice failure={state.error.code} message={state.error.message} /></>
         ) : (
           <ErrorBanner error={state.error} onRetry={() => void request(focus)} />
         ))}

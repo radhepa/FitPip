@@ -6,7 +6,7 @@ const clean = (value: string | undefined) => value?.trim() || undefined
 const url = clean(import.meta.env.VITE_SUPABASE_URL)
 const anonKey = clean(import.meta.env.VITE_SUPABASE_ANON_KEY)
 
-/** False until .env is filled in; the app shows a setup screen instead of calling Supabase. */
+/** False until .env is filled in; the app offers guest mode only. */
 export const isConfigured = Boolean(url && anonKey)
 
 /**

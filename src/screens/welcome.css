@@ -12,8 +12,10 @@
   .welcome-progress > span { display: block; height: 100%; background: var(--grad-accent); border-radius: inherit; transition: width 280ms ease; }
   .welcome-choice { display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: 1rem; text-align: left; border: 2px solid var(--color-line); border-radius: 1rem; background: var(--color-surface); cursor: pointer; }
   .welcome-choice.is-selected { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); }
-  .welcome-actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
-  .welcome-actions .app-button { min-height: 52px; min-width: 0; }
+  .welcome-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .welcome-actions .app-button { min-height: 52px; min-width: 0; flex: 1 1 auto; }
+  .welcome-actions .button-primary { flex-grow: 3; }
+  .welcome-actions svg { flex-shrink: 0; }
   .welcome-panel .segmented button { min-height: 44px; }
   .welcome-result { border: 1px solid var(--card-border); }
   @media (min-width: 760px) {
@@ -26,6 +28,6 @@
     .welcome-orbit { display: block; position: absolute; top: 35px; width: 320px; height: 320px; border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%); }
     .welcome-panel { padding: 2rem; }
   }
-  @media (max-width: 380px) { .welcome-panel { padding: 1.1rem; } .welcome-actions { gap: .5rem; flex-wrap: wrap; } .welcome-actions .button-primary { flex-basis: 100%; } }
+  @media (max-width: 380px) { .welcome-panel { padding: 1.1rem; } .welcome-actions { gap: .5rem; } }
   @media (prefers-reduced-motion: reduce) { .welcome-progress > span { transition: none; } }
 }

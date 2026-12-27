@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseReps, parseRpe, parseWeight } from './parse'
+import { parseDistanceMetres, parseReps, parseRpe, parseWeight } from './parse'
 
 describe('parseRpe', () => {
   it('reads 1 to 10 in half steps', () => {
@@ -42,6 +42,7 @@ describe('parseWeight', () => {
     expect(parseWeight('-5')).toBeNull()
     expect(parseWeight('1e3')).toBeNull()
     expect(parseWeight('12.3.4')).toBeNull()
+    expect(parseWeight('99999.5')).toBeNull()
     expect(parseWeight('100000')).toBeNull()
   })
 })
@@ -58,5 +59,25 @@ describe('parseReps', () => {
     expect(parseReps('8.5')).toBeNull()
     expect(parseReps('x')).toBeNull()
     expect(parseReps('5000')).toBeNull()
+  })
+})
+
+describe('parseDistanceMetres', () => {
+  it('preserves the recorded distance on time-only edits, including after switching units', () => {
+    expect(parseDistanceMetres('3.13', 'mi', 5029.2)).toBe(5029.2)
+    expect(parseDistanceMetres('3,11', 'mi', 5000)).toBe(5000)
+    expect(parseDistanceMetres('1094', 'yd', 1000)).toBe(1000)
+  })
+
+  it('converts a changed distance and allows clearing the distance', () => {
+    expect(parseDistanceMetres('3.13', 'mi')).toBe(5037.25)
+    expect(parseDistanceMetres('5,2', 'km', 5000)).toBe(5200)
+    expect(parseDistanceMetres('', 'mi', 5000)).toBeNull()
+  })
+
+  it('checks the converted and rounded value against storage limits', () => {
+    expect(parseDistanceMetres('0.001', 'm')).toBeUndefined()
+    expect(parseDistanceMetres('1000', 'km')).toBe(1_000_000)
+    expect(parseDistanceMetres('1000', 'mi')).toBeUndefined()
   })
 })

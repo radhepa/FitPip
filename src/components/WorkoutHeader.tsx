@@ -50,13 +50,13 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
         placeholder="Name this workout"
         maxLength={80}
         aria-label="Workout name"
-        className="w-full bg-transparent font-display text-[1.6rem] leading-tight font-extrabold outline-none placeholder:text-muted"
+        className="w-full bg-transparent font-display text-[1.6rem] leading-tight font-extrabold text-ellipsis outline-none placeholder:text-muted focus:text-clip"
       />
       <div className="mt-3 flex items-center gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 [container-type:inline-size]">
           {editing ? (
             <>
-              <p className="font-display text-[3.75rem] leading-none font-extrabold text-muted" aria-label="Recorded time">
+              <p className="font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold text-muted" aria-label="Recorded time">
                 {formatClock(new Date(endedAt).getTime() - new Date(startedAt).getTime())}
               </p>
               <TimeLink onClick={onEditTime}>
@@ -65,14 +65,14 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
             </>
           ) : startedAt ? (
             <>
-              <p className="gradient-text font-display text-[3.75rem] leading-none font-extrabold">
+              <p className="gradient-text font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold">
                 <ElapsedClock startedAt={startedAt} />
               </p>
               <TimeLink onClick={onEditTime}>Started {formatTime(startedAt)} · Change</TimeLink>
             </>
           ) : (
             <>
-              <p className="font-display text-[3.75rem] leading-none font-extrabold text-muted/60">0:00</p>
+              <p className="font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold text-muted/60">0:00</p>
               <p className="mt-1 text-sm font-semibold text-muted">The clock starts when you begin.</p>
             </>
           )}
@@ -99,7 +99,7 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
 function TimeLink({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
   if (!onClick) return <p className="mt-1 text-sm font-semibold text-muted">{children}</p>
   return (
-    <button type="button" onClick={onClick} className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-left text-sm font-bold text-muted underline-offset-2 hover:underline">
+    <button type="button" onClick={onClick} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-left text-sm font-bold text-muted underline-offset-2 hover:underline">
       <PencilIcon size="size-4" /> {children}
     </button>
   )

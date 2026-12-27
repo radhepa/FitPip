@@ -19,10 +19,10 @@ export function CountUp({ value, format = formatWhole, durationMs = 900 }: Props
   /** The number on screen right now; null until the first write. */
   const shown = useRef<number | null>(null)
   const formatRef = useRef(format)
-  formatRef.current = format
 
   // A new format with the same value (another unit, say) still has to show at once.
   useLayoutEffect(() => {
+    formatRef.current = format
     if (ref.current && shown.current !== null) ref.current.textContent = format(shown.current)
   })
 
@@ -33,7 +33,7 @@ export function CountUp({ value, format = formatWhole, durationMs = 900 }: Props
       shown.current = n
       el.textContent = formatRef.current(n)
     }
-    if (reduceMotion()) {
+    if (durationMs <= 0 || reduceMotion()) {
       write(value)
       return
     }

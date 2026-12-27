@@ -16,6 +16,7 @@ import {
 } from '../../../config/pip/personalLines'
 import { localDateIso } from '../../bodyWeight'
 import type { PipFacts } from '../facts'
+import { plural } from '../text'
 import { dayPart, type DayPart } from '../time'
 import type { PipMoment } from '../types'
 import { moment, namesText, say } from './say'
@@ -42,7 +43,8 @@ export function planMoments(facts: PipFacts): PipMoment[] {
   const allDone = plan?.kind === 'planned' && plan.doneCount >= plan.total
   if (facts.habit.trainedToday && (plan?.kind !== 'planned' || allDone)) {
     const id = `plan:done:${today}`
-    out.push(moment({ id, text: say(facts, id, DONE_LINES, { sets: facts.habit.todaySets }), topic: 'plan', priority: 68, cooldownHours: 6, mood: 'love', talk: 'pep' }))
+    const sets = `${facts.habit.todaySets} ${plural(facts.habit.todaySets, 'set')}`
+    out.push(moment({ id, text: say(facts, id, DONE_LINES, { sets }), topic: 'plan', priority: 68, cooldownHours: 6, mood: 'love', talk: 'pep' }))
   } else if (plan?.kind === 'planned') {
     const partial = plan.doneCount > 0
     const id = `plan:today:${today}:${plan.doneCount}`

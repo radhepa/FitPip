@@ -38,4 +38,29 @@ export const PIP_CELEBRATIONS: readonly PipCelebration[] = [
     message: ['You made time for yourself.', 'Sending a little panda love.'],
     praise: 'One big panda hug!', accent: '#ffacca', effect: 'hearts', burstAt: 1250, praiseAt: 1950,
   },
+  {
+    id: 'medal', name: 'Gold medal', title: 'A medal for you!',
+    message: ['You did the work today.', 'I’ll wear this until it fits you.'],
+    praise: 'Solid gold effort!', accent: '#FFDB6D', effect: 'stars', burstAt: 1140, praiseAt: 1800,
+  },
+  {
+    id: 'lift', name: 'Panda power', title: 'Team effort!',
+    message: ['You finished your workout.', 'I did two whole reps in your honor.'],
+    praise: 'We make a good team!', accent: '#75EDFA', effect: 'confetti', burstAt: 920, praiseAt: 2270,
+  },
+  {
+    id: 'trophy', name: 'Trophy lift', title: 'This one’s yours!',
+    message: ['You earned it, one rep at a time.', 'I’ll carry it to the car.'],
+    praise: 'Take a bow!', accent: '#FFD376', effect: 'stars', burstAt: 1150, praiseAt: 1950,
+  },
+  {
+    id: 'finish-line', name: 'Finish line', title: 'Across the line!',
+    message: ['You made it to the end.', 'I saved the last stretch for us.'],
+    praise: 'We made it!', accent: '#7CE5FF', effect: 'confetti', burstAt: 1280, praiseAt: 2110,
+  },
+  {
+    id: 'chalk', name: 'Chalk clap', title: 'Session complete!',
+    message: ['Your work here is done.', 'I’ll clean up the chalk.'],
+    praise: 'That’s a wrap!', accent: '#B6DFFF', effect: 'stars', burstAt: 1080, praiseAt: 1870,
+  },
 ]

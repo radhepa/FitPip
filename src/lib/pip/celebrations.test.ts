@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import { PIP_FINISH_VARIATIONS } from '../../components/pip/types'
 import { PIP_CELEBRATIONS } from '../../config/pipCelebrations'
 import { chooseCelebration, parseCelebrations, type CelebrationMemory } from './celebrations'
 
 describe('workout celebration rotation', () => {
-  it('shows all five finishes before repeating, including across app launches', () => {
+  it('offers every animated finish once, with both cues inside its timeline', () => {
+    expect(PIP_CELEBRATIONS.map(({ id }) => id).sort()).toEqual(['celebrate', ...PIP_FINISH_VARIATIONS].sort())
+    for (const { burstAt, praiseAt } of PIP_CELEBRATIONS) {
+      expect(burstAt).toBeGreaterThan(0)
+      expect(praiseAt).toBeGreaterThan(burstAt)
+      expect(praiseAt).toBeLessThan(3200)
+    }
+  })
+
+  it('shows every finish before repeating, including across app launches', () => {
     let memory: CelebrationMemory | null = null
     let previous: string | null = null
     for (let round = 0; round < 8; round++) {
@@ -26,6 +36,15 @@ describe('workout celebration rotation', () => {
     const another = chooseCelebration(replay.memory, 'workout-a', true, () => .5)
     expect(another.celebration.id).not.toBe(first.celebration.id)
     expect(another.memory.deck!.order).toHaveLength(PIP_CELEBRATIONS.length - 2)
+  })
+
+  it('preserves a saved workout’s finale when the list expands', () => {
+    const deck = { sig: 'celebrate,high-five,victory-dance,strong-finish,heart-hug,medal,lift', order: ['lift'] }
+    const memory = parseCelebrations(JSON.stringify({ deck, last: 'medal', sessionId: 'previous' }))
+    expect(chooseCelebration(memory, 'previous').celebration.id).toBe('medal')
+    const next = chooseCelebration(memory, 'new')
+    expect(next.celebration.id).not.toBe('medal')
+    expect(new Set([next.celebration.id, ...next.memory.deck!.order])).toEqual(new Set(PIP_CELEBRATIONS.map(c => c.id)))
   })
 
   it('does not count rerenders or replaying a saved choice as extra workouts', () => {

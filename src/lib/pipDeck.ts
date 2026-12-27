@@ -49,7 +49,7 @@ export interface KeyDeck {
 export function drawKey(deck: KeyDeck | null, keys: readonly string[], last: string | null, random: () => number = Math.random): { key: string; deck: KeyDeck } {
   if (keys.length === 0) throw new Error('No keys to draw from.')
   const sig = keys.join(',')
-  let order = deck && deck.sig === sig ? [...deck.order] : []
+  let order = deck && deck.sig === sig ? deck.order.filter((key) => keys.includes(key)) : []
   // A fresh deck when this one is spent, or when all that is left is more of the name just dealt.
   if (!order.some((k) => k !== last)) order = shuffled(keys.length, random).map((i) => keys[i])
   const at = order.findIndex((k) => k !== last)
@@ -61,10 +61,14 @@ export function drawKey(deck: KeyDeck | null, keys: readonly string[], last: str
 export function parseDeck(raw: string | null): PipDeck | null {
   if (!raw) return null
   try {
-    const value = JSON.parse(raw) as Partial<PipDeck>
-    if (!Array.isArray(value.order) || typeof value.size !== 'number') return null
-    return { order: value.order.filter((n): n is number => Number.isInteger(n)), size: value.size, last: typeof value.last === 'number' ? value.last : null }
+    return readDeck(JSON.parse(raw))
   } catch {
     return null
   }
+}
+
+/** A deck may be stored by itself or nested inside Pip's conversation memory. */
+export function readDeck(value: Partial<PipDeck> | null): PipDeck | null {
+  if (!value || !Array.isArray(value.order) || typeof value.size !== 'number') return null
+  return { order: value.order.filter(Number.isInteger), size: value.size, last: typeof value.last === 'number' ? value.last : null }
 }

@@ -49,13 +49,14 @@ export function CopyDaySheet({ from, onClose, onCopy }: Props) {
         </>
       }
     >
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="grid grid-cols-6 gap-1 min-[360px]:gap-1.5">
         {WEEK_ORDER.filter((d) => d !== from).map((d) => {
           const on = to.includes(d)
           return (
             <button
               key={d}
               type="button"
+              aria-label={WEEKDAY_NAMES[d]}
               aria-pressed={on}
               onClick={() => setTo((prev) => (on ? prev.filter((x) => x !== d) : [...prev, d]))}
               className={`min-h-14 cursor-pointer rounded-2xl border text-sm font-extrabold transition-colors ${on ? 'border-transparent text-on-accent' : 'border-line bg-surface-2 text-muted'}`}

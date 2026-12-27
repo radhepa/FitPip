@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BodyWeight } from '../types/db'
-import { changeOver, goalProgress, localDateIso, toWeighIns, weekAverage, weighInStreak, type WeighIn } from './bodyWeight'
+import { changeOver, goalProgress, localDateIso, parseScaleWeight, toWeighIns, weekAverage, weighInStreak, type WeighIn } from './bodyWeight'
 
 const row = (measured_on: string, weight: number, unit: BodyWeight['unit'] = 'lb'): BodyWeight => ({
   id: measured_on, user_id: 'u', measured_on, weight, unit, note: null, created_at: '', updated_at: '',
@@ -83,4 +83,18 @@ describe('weighInStreak', () => {
   it('crosses month ends', () => {
     expect(weighInStreak([w('2026-08-31', 1), w('2026-09-01', 1)], '2026-09-01')).toBe(2)
   })
+})
+
+describe('parseScaleWeight', () => {
+  it.each(['', ' ', '17', '19.99', '-22', '1e2', '0xA0', '72kg', '80,2.3', '1999.96', '2000'])(
+    'rejects invalid or out-of-range input "%s"', (text) => {
+      expect(parseScaleWeight(text)).toBeNull()
+    },
+  )
+
+  it.each([['20', 20], ['75,2', 75.2], [' 135.68 ', 135.7], ['165.', 165], ['1999.9', 1999.9]] as const)(
+    'accepts %s and rounds to tenths', (text, value) => {
+      expect(parseScaleWeight(text)).toBe(value)
+    },
+  )
 })

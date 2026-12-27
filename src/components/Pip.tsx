@@ -1,17 +1,22 @@
 import { useId, type CSSProperties } from 'react'
 import { usePipMotion } from '../hooks/usePipMotion'
-import { PipArms, PipBody, PipDefs, PipEffects, PipFinishAccent, PipTail } from './pip/PipArt'
+import { PipArms, PipBody, PipDefs, PipEffects, PipFinishAccent, PipLegs, PipTail } from './pip/PipArt'
+import { ChalkCloud, FinishTape, JumpRope, Kettlebell, Basketball } from './pip/TrainingProps'
 import { PipFace } from './pip/PipFace'
-import type { PipPose, PipVisualMood } from './pip/types'
+import { PIP_FINISH_VARIATIONS, type PipPose, type PipVisualMood } from './pip/types'
 import './pip/pip.css'
 import './pip/celebrate.css'
 import './pip/everyday.css'
 import './pip/finishVariations.css'
+import './pip/tricks.css'
+import './pip/training.css'
 
 export type { PipMood, PipPose, PipReaction } from './pip/types'
 
 interface Props {
   pose?: PipPose
+  /** Continuous training progress from Rookie (0) to Peak (1). */
+  build?: number
   size?: number
   line?: string
   /** A gesture (or a brief pose) that plays over the page's pose. */
@@ -20,6 +25,22 @@ interface Props {
 }
 
 const descriptions: Record<PipVisualMood, string> = {
+  rope: 'Pip skipping rope with four quick hops',
+  squat: 'Pip doing goblet squats with a kettlebell',
+  dribble: 'Pip bouncing a basketball beside him',
+  jacks: 'Pip doing jumping jacks',
+  balance: 'Pip balancing on one foot with his tail out',
+  sip: 'Pip taking a sip from his water bottle',
+  trophy: 'Pip raising a gold trophy for you',
+  'finish-line': 'Pip running through the finish tape',
+  chalk: 'Pip clapping his chalked paws in a puff of white dust',
+  clap: 'Pip applauding you with two little claps',
+  jog: 'Pip jogging in place',
+  idea: 'Pip having a bright idea',
+  box: 'Pip throwing quick jabs in red boxing gloves',
+  breathe: 'Pip taking a deep breath',
+  medal: 'Pip bowing to receive a gold medal',
+  lift: 'Pip lifting a pair of tiny dumbbells',
   idle: 'Pip, your blue panda companion',
   cheer: 'Pip celebrating',
   sleep: 'Pip curled up asleep',
@@ -41,13 +62,18 @@ const descriptions: Record<PipVisualMood, string> = {
 }
 
 /** A layered SVG rig: movement, breathing, head, gaze and limbs have separate pivots. */
-export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 }: Props) {
+export function Pip({ pose = 'idle', size = 140, build = 0, line, reaction, reactionId = 0 }: Props) {
   const id = useId().replace(/:/g, '')
   const { ref, paused, onPointerMove, resetGaze } = usePipMotion()
   const mood = reaction ?? pose
-  const finishVariation = ['high-five', 'victory-dance', 'strong-finish', 'heart-hug'].includes(mood)
+  const finishVariation = PIP_FINISH_VARIATIONS.some((id) => id === mood)
   const phase = [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 29
-  const style = { width: size, '--pip-phase': `${-phase / 7}s` } as CSSProperties
+  const headOffset = 5 - 10 * build
+  const style = {
+    width: size,
+    '--pip-phase': `${-phase / 7}s`,
+    '--sip-align': mood === 'sip' ? `${-headOffset}px` : undefined,
+  } as CSSProperties
 
   return (
     <figure
@@ -63,26 +89,36 @@ export function Pip({ pose = 'idle', size = 140, line, reaction, reactionId = 0 
         <ellipse className="pip-aura" cx="133" cy="232" rx="79" ry="17" fill={`url(#${id}-aura)`} />
         <g key={`${mood}-${reactionId}`}>
           <ellipse className="pip-shadow" cx="135" cy="234" rx="48" ry="8" fill="#07162E" opacity=".2" />
-          <g className="pip-arrival">
+          {/* The keyed rig restarts on every tap and on return to rest. Enter only once. */}
+          <g className={reactionId === 0 ? 'pip-arrival' : undefined}>
             <g className="pip-action">
               <g className="pip-breathe">
+                {mood === 'rope' && <JumpRope behind />}
                 <PipTail id={id} />
-                <PipBody id={id} />
-                <g className="pip-head-position">
-                  <g className="pip-head">
-                    <g className="pip-head-follow">
-                      <PipFace id={id} mood={mood} />
+                <PipLegs id={id} build={build} />
+                <g className="pip-upper">
+                  <PipBody id={id} build={build} />
+                  <g className="pip-head-position">
+                    <g className="pip-head">
+                      <g className="pip-head-follow">
+                        <g transform={mood === 'sleep' ? undefined : `translate(0 ${headOffset})`}>
+                          <PipFace id={id} mood={mood} build={build} />
+                        </g>
+                      </g>
                     </g>
                   </g>
+                  <PipFinishAccent id={id} mood={mood} />
+                  {mood === 'squat' && <Kettlebell id={id} />}
+                  {mood === 'dribble' && <Basketball />}
+                  <PipArms id={id} mood={mood} build={build} />
                 </g>
-                <PipFinishAccent mood={mood} />
-                <PipArms id={id} />
-                <path className="pip-sleep-tail" d="M72 209c22 25 71 29 109 7" fill="none" stroke={`url(#${id}-tail)`} strokeWidth="29" strokeLinecap="round" />
-                <path className="pip-sleep-tail" d="m97 225 4-24m26 30 1-24m26 23-4-22" fill="none" stroke="#D0E9FF" strokeWidth="12" />
+                {mood === 'rope' && <JumpRope />}
+                {mood === 'chalk' && <ChalkCloud />}
               </g>
             </g>
           </g>
-          <PipEffects mood={mood} />
+          {mood === 'finish-line' && <FinishTape />}
+          {!finishVariation && <PipEffects id={id} mood={mood} />}
         </g>
       </svg>
       {line && <figcaption>{line}</figcaption>}

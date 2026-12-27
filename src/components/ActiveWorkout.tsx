@@ -69,7 +69,7 @@ export function ActiveWorkout({ sessionId, startedAt, plan, sets, exercises, uni
   const onLog = (exercise: Exercise, entry: NewEntry) =>
     guard(async () => {
       const setOrder = sets.reduce((max, s) => Math.max(max, s.set_order), -1) + 1
-      const row = await logSet({ sessionId, exerciseId: exercise.id, setOrder, ...entry })
+      const row = await logSet({ sessionId, exerciseId: exercise.id, setOrder, requireOpen: !editing, ...entry })
       onSetsChange((prev) => [...prev, row])
       pending.remove(exercise.id)
       const earlier = earlierSets[exercise.id]
@@ -131,7 +131,7 @@ export function ActiveWorkout({ sessionId, startedAt, plan, sets, exercises, uni
                     distanceUnit={distanceUnit}
                     lastSessionSets={lastSessionSets[block.exerciseId] ?? []}
                     records={records}
-                    timerKey={`${sessionId}:${block.exerciseId}`}
+                    timerKey={editing ? undefined : `${sessionId}:${block.exerciseId}`}
                     onLog={(entry) => onLog(exercise, entry)}
                     onEditSet={onEditSet}
                     onDeleteSet={onDeleteSet}

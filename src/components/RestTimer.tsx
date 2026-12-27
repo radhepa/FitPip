@@ -44,21 +44,21 @@ export function RestTimer({ endsAt, total, onChange, onDone }: Props) {
     <div
       role="timer"
       aria-label="Rest timer"
-      className="sheet-panel fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] z-45 mx-auto flex max-w-md items-center gap-3 rounded-[1.5rem] border border-line p-2.5 pr-3 md:bottom-6"
+      className="sheet-panel rest-timer z-45 flex items-center gap-1.5 rounded-[1.5rem] border border-line p-2 min-[360px]:gap-3 min-[360px]:p-2.5"
       style={{ background: 'var(--glass)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }}
     >
-      <ProgressRing value={left / total} size={52} stroke={5}>
-        <span className="text-[.65rem] font-extrabold text-muted">REST</span>
+      <ProgressRing value={left / total} size={44} stroke={5}>
+        <span className="text-[.6rem] font-extrabold text-muted">REST</span>
       </ProgressRing>
-      <p className={`min-w-16 font-display text-3xl font-extrabold ${left === 0 ? 'text-target' : ''}`}>{left === 0 ? 'Go!' : formatClock(left + 999)}</p>
-      <div className="ml-auto flex gap-1.5">
-        <button type="button" className="icon-button !size-10 text-sm" onClick={() => shift(-15)} aria-label="15 seconds less">
+      <p className={`font-display text-2xl tabular-nums min-[380px]:text-3xl font-extrabold ${left === 0 ? 'text-target' : ''}`}>{left === 0 ? 'Go!' : formatClock(left + 999)}</p>
+      <div className="ml-auto flex gap-1 min-[380px]:gap-1.5">
+        <button type="button" className="icon-button text-sm" onClick={() => shift(-15)} aria-label="15 seconds less">
           −15
         </button>
-        <button type="button" className="icon-button !size-10 text-sm" onClick={() => shift(15)} aria-label="15 seconds more">
+        <button type="button" className="icon-button text-sm" onClick={() => shift(15)} aria-label="15 seconds more">
           +15
         </button>
-        <button type="button" className="icon-button !size-10 !w-auto px-3 text-sm" onClick={onDone}>
+        <button type="button" className="icon-button !w-auto px-2 min-[380px]:px-3 text-sm" onClick={onDone}>
           Skip
         </button>
       </div>

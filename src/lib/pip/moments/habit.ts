@@ -24,6 +24,18 @@ const breakBand = (days: number) => (days >= 21 ? 21 : days >= 14 ? 14 : days >=
 export function habitMoments(facts: PipFacts): PipMoment[] {
   const h = facts.habit
   const out: PipMoment[] = []
+  const { latest, stage, next, remaining } = facts.growth
+  if (latest?.age === 0 && latest.advanced) {
+    const id = `habit:${latest.regained ? 'regained' : 'growth'}:${stage.number}`
+    const text = latest.regained
+      ? `Back at ${stage.name} together. I remember this flex!`
+      : `Stage ${stage.number} · ${stage.name}! ${stage.line}`
+    out.push(moment({ id, text, topic: 'habit', priority: 92, mood: 'flex', cooldownHours: 24 }))
+  } else if (latest?.age === 0 && latest.comeback) {
+    out.push(moment({ id: 'habit:reunion', text: 'First session back together. I missed this part.', topic: 'habit', priority: 82, mood: 'wave' }))
+  } else if (next && remaining <= 1 && latest && latest.age <= 3) {
+    out.push(moment({ id: `habit:next:${next.number}`, text: `I’m almost at ${next.name}. Look how far we’ve come together!`, topic: 'habit', priority: 60, mood: 'nod', cooldownHours: 96 }))
+  }
 
   if (h.streak >= 3) {
     const id = `habit:streak:${h.streak}`

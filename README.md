@@ -31,7 +31,7 @@ It combines practical workout tools with a little game-like motivation. Log a se
   <a href="https://fit-pip.vercel.app"><img src="docs/images/fitpip-mobile-icon.png" alt="FitPip app icon: Pip's focused, close-up face on a dark navy background" width="112" /></a>
 </p>
 
-Open **[fit-pip.vercel.app](https://fit-pip.vercel.app)** in your browser and check it out. Select **Continue as guest** to explore sample workouts, the weekly plan, weigh-ins, and Pip, or sign in to sync your training across devices.
+Open **[fit-pip.vercel.app](https://fit-pip.vercel.app)** in your browser and check it out. Select **Continue as guest** to log a workout, plan your week, record weigh-ins, and meet Pip, or sign in to sync your training across devices.
 
 Guest data stays in this browser on this device. Export anything you want to keep from **Settings → Your data**.
 
@@ -47,13 +47,21 @@ An App Store release is planned. For now, you can use the web app at the link ab
 
 Pip is your blue panda training companion. He celebrates your records, remembers how your lifts have changed, offers a pep talk when you need one, and makes room for rest days too.
 
-Tap him for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. His expressions and poses match what he says. Finish a workout and he has a little celebration waiting for you.
+Open **Pip’s growth** on Today to preview all 20 stages. At three training days a week, Pip reaches Starter around week 2, Athlete around week 24, All-Star at one year and Peak at two years. His build changes a little each training day, and he earns a new stripe on each side of his headband every fifth stage. Tap the big Pip to see him flex.
+
+Extra training days make smaller changes. After two weeks off, Pip gradually softens while your best stage stays on record. When you come back, he picks up from his current build.
+
+![Pip’s 20 stages from Rookie to Peak over 104 weeks](docs/images/pip-growth.png)
+
+Tap Pip on Today for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. Select **Show a trick** to cycle through 11 moves. Watch him skip rope, dribble a basketball, squat with a kettlebell or catch his balance on one foot.
+
+Pip has 10 ways to celebrate a finished workout, including a chalk clap, a dash through the finish tape and a trophy lift. Tap **Replay** to see the same one again or **Another celebration** to see a different finish.
 
 *Big effort. Tiny cheerleader.*
 
 ## A look around
 
-Real app screens, captured with FitPip's built-in guest data. The first row shows the dark theme; the second shows the light theme. Select an image to see it at full size.
+Real app screens with example training data. The first row shows the dark theme; the second shows the light theme. Select an image to see it at full size.
 
 <table>
   <tr>

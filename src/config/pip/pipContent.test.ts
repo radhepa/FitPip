@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { PIP_TRICKS } from '../../components/pip/types'
 import { fill } from '../../lib/pip/text'
 import { MOOD_LINES } from './moodLines'
 import * as P from './personalLines'
 import { QUESTIONS } from './questions'
 import { THEMES } from './themeLines'
 
-const MOODS = ['idle', 'cheer', 'sleep', 'think', 'wave', 'bounce', 'love', 'celebrate', 'stretch', 'dance', 'peekaboo', 'flex', 'nod', 'yawn']
+const MOODS = ['idle', 'cheer', 'sleep', 'think', 'wave', 'bounce', 'love', 'celebrate', 'stretch', 'dance', 'peekaboo', 'flex', 'nod', 'yawn', ...PIP_TRICKS]
 const everyday = [...Object.values(MOOD_LINES).flat(), ...Object.values(THEMES).flatMap((t) => t.lines)]
 
 describe('Pip\'s everyday lines', () => {
@@ -15,7 +16,7 @@ describe('Pip\'s everyday lines', () => {
   })
 
   it('has a lot to say, across many topics', () => {
-    expect(everyday.length).toBeGreaterThanOrEqual(400)
+    expect(everyday.length).toBeGreaterThanOrEqual(500)
     expect(Object.keys(THEMES).length).toBeGreaterThanOrEqual(15)
     for (const [key, theme] of Object.entries(THEMES)) expect(theme.lines.length, key).toBeGreaterThanOrEqual(4)
   })
@@ -115,7 +116,7 @@ const SAMPLE: Record<string, string | number> = {
   name: 'Alexander', lift: 'Bench Press', w: '155', w1: '135', w2: '155', r1: 6, r2: 5, reps: 5, prevW: '145', prevReps: 5, unit: 'lb', diff: '20', when: 'yesterday', When: 'Yesterday',
   ago: 'two weeks ago', Ago: 'Two weeks ago', span: 'two weeks', weeks: 4, jump: '2.5 lb', plates: 'two plates a side', mult: 'your bodyweight', lost: '5.6', gained: '40', then: '0.53', now: '0.74',
   total: '78,750', thing: 'about 2 pickup trucks', n: 12, min: 2, days: 12, last: 'Upper body', dist: '3.1 mi', Group: 'Legs', group: 'legs', done: 2, planned: 4, left: 2, names: 'Push day and Cardio',
-  minutes: 55, sets: 22, goal: '180', pct: 30, since: '5.6', x: '1.4', avg: '210.1', dir: 'down', gain: '20',
+  minutes: 55, sets: '22 sets', goal: '180', pct: 30, since: '5.6', x: '1.4', avg: '210.1', dir: 'down', gain: '20',
 }
 
 describe('Pip\'s personal wordings', () => {
@@ -154,7 +155,7 @@ describe('Pip\'s questions', () => {
       for (const choice of q.choices) {
         expect(choice.label.length, choice.label).toBeLessThanOrEqual(14)
         for (const reply of choice.replies) {
-          const text = fill(reply, { hint: 'Last time on Bench Press: 155 lb × 5, a week ago. Beat it by one rep.', name: 'Alex' })
+          const text = fill(reply, { hint: 'Last time on Bench Press: 155 lb × 5, a week ago. See how that feels today.', name: 'Alex' })
           expect(text.length, text).toBeLessThanOrEqual(190)
         }
       }

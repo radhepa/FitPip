@@ -64,7 +64,11 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
 
   // The countdown logs the set by itself when it reaches zero.
   useEffect(() => {
-    if (timer.state !== 'running' || left > 0 || logged.current) return
+    if (timer.state !== 'running') {
+      logged.current = false
+      return
+    }
+    if (left > 0 || logged.current) return
     logged.current = true
     buzz([90, 60, 90])
     void log(Math.round(timer.total / 1000))
@@ -76,15 +80,15 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
       <div className="mt-3 flex flex-col items-center gap-3 rounded-2xl bg-bg p-4">
         <ProgressRing value={total ? 1 - left / total : 0} size={168} stroke={12} color={color} label={`${noun} ${setNumber}`}>
           <div>
-            <p className="font-display text-5xl font-extrabold">{formatClock(left + 999)}</p>
+            <p className={`font-display font-extrabold ${total >= 60 * 60 * 1000 ? 'text-3xl' : 'text-5xl'}`}>{formatClock(left + 999)}</p>
             <p className="text-sm font-bold text-muted">
               {noun} {setNumber}
             </p>
           </div>
         </ProgressRing>
-        <div className="grid w-full grid-cols-2 gap-2">
+        <div className="workout-actions w-full">
           {timer.state === 'running' ? (
-            <Button onClick={() => setTimer({ state: 'paused', left, total })}>
+            <Button onClick={() => setTimer({ state: 'paused', left: Math.max(0, timer.endsAt - Date.now()), total })}>
               <PauseIcon /> Pause
             </Button>
           ) : (
@@ -103,7 +107,7 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
   return (
     <div className="mt-3">
       <Stepper label={`${noun} length`} value={text} inputMode="text" onChange={setText} onStep={(d) => setText(stepClock(text, d * 15))} invalid={seconds === null} placeholder="0:30" />
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="workout-actions mt-2">
         <Button
           variant="primary"
           className="min-h-14"

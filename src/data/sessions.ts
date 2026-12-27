@@ -1,4 +1,5 @@
 import { planToRows } from '../lib/sessionPlan'
+import { clearWorkoutTimers } from '../lib/workoutTimers'
 import type { PlanItem } from '../lib/workoutBlocks'
 import type { BegunSession, Session, SetRow } from '../types/db'
 import { invalidError, newId, nowIso, ownerId, putRow, removeCascaded, removeRow, rowsOf, writeTx } from './local/store'
@@ -79,9 +80,13 @@ export const setSessionPlan = (id: string, plan: PlanItem[]) => updateSession(id
 
 // Both times come from the client clock, so ended_at >= started_at always holds.
 export const beginSession = (id: string) => updateSession(id, { started_at: nowIso() })
-export const finishSession = (id: string) => updateSession(id, { ended_at: nowIso() })
+export const finishSession = (id: string) => finishSessionAt(id, nowIso())
 /** Finishes a workout at an earlier moment (one that was left running: its last set). */
-export const finishSessionAt = (id: string, endedAt: string) => updateSession(id, { ended_at: endedAt })
+export async function finishSessionAt(id: string, endedAt: string): Promise<Session> {
+  const finished = await updateSession(id, { ended_at: endedAt })
+  clearWorkoutTimers(id)
+  return finished
+}
 /** Corrects when a workout started and, once it is finished (`endedAt` given), when it ended. */
 export const setSessionTimes = (id: string, startedAt: string, endedAt?: string) =>
   updateSession(id, endedAt === undefined ? { started_at: startedAt } : { started_at: startedAt, ended_at: endedAt })
@@ -97,6 +102,7 @@ export async function deleteSession(id: string): Promise<void> {
     await removeCascaded('sets', (await rowsOf('sets').where('session_id').equals(id).primaryKeys()) as string[])
     await removeRow('sessions', id)
   })
+  clearWorkoutTimers(id)
 }
 
 /** Every workout that has begun (finished or not) at or after the given moment. Workouts still being set up are left out. */

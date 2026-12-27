@@ -22,7 +22,7 @@ export function AssessmentExercise({ exercise, value, unit, onChange }: Props) {
     </div>
     {value.done === true && <div className="rounded-2xl border border-line bg-surface-2 p-4">
       <p className="mb-4 text-sm text-muted">{exercise.hint}</p>
-      <div className={`grid gap-3 ${bodyweight ? 'grid-cols-1' : 'grid-cols-2'}`}>
+      <div className={`grid items-end gap-3 ${bodyweight ? 'grid-cols-1' : 'grid-cols-2'}`}>
         {!bodyweight && <label className="text-sm font-bold">Weight ({unit})
           <input className="field mt-2" type="number" inputMode="decimal" min="0.01" max="1999.99" step="0.01" required placeholder={unit}
             value={value.weight} onChange={(e) => onChange({ ...value, weight: e.target.value })} />

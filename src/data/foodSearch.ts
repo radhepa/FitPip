@@ -5,6 +5,8 @@ import { isNativeApp } from '../lib/native'
 type RecordData = Record<string, unknown>
 const record = (value: unknown): RecordData => value && typeof value === 'object' ? value as RecordData : {}
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : ''
+/** Search lists brands as tags like "xx:Oatly". */
+const brands = (value: unknown) => Array.isArray(value) ? value.map((b) => text(b).replace(/^[a-z]{2}:/, '')).join(', ') : text(value)
 
 /** Never turn absent, empty or malformed nutrition fields into zero. */
 function amount(value: unknown) {
@@ -28,7 +30,7 @@ function product(raw: unknown): Food | null {
   const per = set.per ?? (hasPortion ? 'serving' : '100g')
   if (per !== 'serving' && per !== '100g' && per !== '100ml') return null
   if (per === 'serving' && !hasSize) return null
-  const liquid = per === '100ml' || (!set.per && (/^(ml|cl|l)$/i.test(text(p.product_quantity_unit)) || /\d\s*(ml|cl|l)\b/i.test(text(p.quantity))))
+  const liquid = per === '100ml' || (!set.per && (/^(ml|cl|l)$/i.test(text(p.product_quantity_unit)) || /\d\s*(ml|cl|l)\b/i.test(`${text(p.quantity)} ${size}`)))
   const serving = per === 'serving' ? size : liquid ? '100 ml' : '100 g'
 
   function read(key: string, unit = 'g') {
@@ -51,14 +53,14 @@ function product(raw: unknown): Food | null {
   if ((protein ?? 0) + (carbs ?? 0) + (fat ?? 0) > max * 1.05) return null
   if ((fat ?? 0) * 9 + (protein ?? 0) * 4 > kcal * 1.3 + 10) return null
   return {
-    source: 'off', external_id: code, name: name.slice(0, 150), brand: text(p.brands).slice(0, 100) || null,
+    source: 'off', external_id: code, name: name.slice(0, 150), brand: brands(p.brands).slice(0, 100) || null,
     serving: serving.slice(0, 100), kcal, protein, carbs, fat,
   }
 }
 
 export function parseFoodFacts(raw: unknown) {
   const response = record(raw)
-  const products = Array.isArray(response.products) ? response.products : [response.product]
+  const products = Array.isArray(response.hits) ? response.hits : Array.isArray(response.products) ? response.products : [response.product]
   return products.map(product).filter((food): food is Food => food !== null)
 }
 

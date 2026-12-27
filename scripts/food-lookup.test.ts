@@ -14,11 +14,12 @@ it('relays only the explicit query, with app identification and separate limits 
 
   await lookup('')
   expect(response.writeHead).toHaveBeenCalledWith(400)
-  for (let i = 0; i < 11; i++) await lookup('oat+milk')
+  for (let i = 0; i < 11; i++) await lookup('oat+(milk')
   expect(fetch).toHaveBeenCalledTimes(10)
   expect(response.writeHead).toHaveBeenLastCalledWith(429)
   const [url, init] = fetch.mock.calls[0]
-  expect(url.searchParams.get('search_terms')).toBe('oat milk')
+  expect(url.searchParams.get('q')).toBe('oat milk')
+  expect(url.host).toBe('search.openfoodfacts.org')
   expect(url.href).not.toContain('private')
   const headers = new Headers(init.headers)
   expect(headers.has('cookie')).toBe(false)

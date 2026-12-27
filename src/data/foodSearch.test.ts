@@ -24,6 +24,11 @@ describe('Open Food Facts', () => {
     expect(parseFoodFacts({ product: { ...product, nutrition: { aggregated_set: { ...set, per: '100ml' } } } })[0].serving).toBe('100 ml')
   })
 
+  it('reads the search service: brand tags, and per 100 ml for a drink', () => {
+    const drink = { code: '0025293001503', brands: ['xx:silk'], product_name: 'Oat Milk', serving_size: '1 portion (240 ml)', nutriments: { 'energy-kcal_100g': 50, fat_100g: 2 } }
+    expect(parseFoodFacts({ hits: [drink] })).toEqual([{ source: 'off', external_id: '0025293001503', name: 'Oat Milk', brand: 'silk', serving: '100 ml', kcal: 50, protein: null, carbs: null, fat: 2 }])
+  })
+
   it('distinguishes kilojoules, zero, unknown and invalid data', () => {
     expect(parse({ energy_100g: '418.4', fat_100g: 0 })[0]).toMatchObject({ kcal: 100, fat: 0, protein: null })
     for (const bad of [null, {}, { products: [null] }, { product: { ...hit, nutriments: {} } }]) expect(parseFoodFacts(bad)).toEqual([])

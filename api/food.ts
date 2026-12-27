@@ -9,7 +9,8 @@ const requests = { barcode: [] as number[], search: [] as number[] }
 export default async function lookupFood(req: IncomingMessage, res: ServerResponse) {
   res.setHeader('Access-Control-Allow-Origin', 'capacitor://localhost')
   res.setHeader('Cache-Control', 'no-store')
-  const query = new URL(req.url ?? '/', 'http://localhost').searchParams.get('q')?.trim()
+  // The search service reads these characters as its query language.
+  const query = new URL(req.url ?? '/', 'http://localhost').searchParams.get('q')?.replace(/[\s+\-=&|<>!(){}[\]^"~*?:\\/]+/g, ' ').trim()
   if (req.method !== 'GET' || !query || query.length > 100) return res.writeHead(400).end()
 
   const barcode = /^(?:\d{8}|\d{12,14})$/.test(query)
@@ -20,13 +21,13 @@ export default async function lookupFood(req: IncomingMessage, res: ServerRespon
   times.push(now)
 
   const staging = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' || process.env.VERCEL_ENV === 'preview'
-  const host = staging ? 'https://world.openfoodfacts.net' : 'https://world.openfoodfacts.org'
-  const url = new URL(barcode ? `/api/v3.6/product/${query}.json` : '/cgi/search.pl', host)
-  if (!barcode) url.search = new URLSearchParams({ search_terms: query, search_simple: '1', action: 'process', json: '1', page_size: '12' }).toString()
+  // The main site's own text search now turns away callers without an account.
+  const url = new URL(barcode ? `https://world.openfoodfacts.${staging ? 'net' : 'org'}/api/v3.6/product/${query}.json` : 'https://search.openfoodfacts.org/search')
+  if (!barcode) url.search = new URLSearchParams({ q: query, page_size: '12' }).toString()
   url.searchParams.set('fields', 'code,product_name,brands,serving_size,quantity,product_quantity_unit,' + (barcode ? 'nutrition' : 'nutriments'))
   const headers = new Headers({ 'User-Agent': 'FitPip/0.1.0 (https://github.com/radhepa/FitPip/issues)' })
   // Public staging credentials from the API guide.
-  if (staging) headers.set('Authorization', 'Basic ' + btoa('off:off'))
+  if (staging && barcode) headers.set('Authorization', 'Basic ' + btoa('off:off'))
   try {
     const reply = await fetch(url, { headers, signal: AbortSignal.timeout(9000) })
     if (!reply.ok) return res.writeHead(reply.status).end()

@@ -14,6 +14,10 @@ const config: CapacitorConfig = {
     // Pip's speech and the workout screens are not meant to be pinch-zoomed or link-previewed.
     allowsLinkPreview: false,
   },
+  plugins: {
+    // The app buzzes by itself while it is open, so the rest alert shows only when it isn't.
+    LocalNotifications: { presentationOptions: [] },
+  },
 }
 
 export default config

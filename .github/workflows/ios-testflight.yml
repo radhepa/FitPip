@@ -38,6 +38,10 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Warn about the placeholder support address
+        run: |
+          ! grep -q "supportEmail: '.*\.example'" src/config/brand.ts || echo "::warning::The support address in src/config/brand.ts is still a placeholder. Fine for TestFlight, not for App Review."
+
       - name: Install
         run: npm ci
 

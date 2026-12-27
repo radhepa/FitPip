@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { notifyRestEnd } from '../lib/restAlert'
 import { useSettings } from './useSettings'
 import { useStoredState } from './useStoredState'
 
@@ -28,16 +29,23 @@ export function useRestTimer(key?: string) {
   const start = useCallback(() => {
     if (restSeconds <= 0) return
     const total = restSeconds * 1000
-    setRest({ id: Date.now(), endsAt: Date.now() + total, total })
+    const endsAt = Date.now() + total
+    setRest({ id: Date.now(), endsAt, total })
+    void notifyRestEnd(endsAt)
   }, [restSeconds, setRest])
 
   const change = useCallback(
     (endsAt: number, total: number) => {
-      if (rest) setRest({ ...rest, endsAt, total })
+      if (!rest) return
+      setRest({ ...rest, endsAt, total })
+      void notifyRestEnd(endsAt)
     },
     [rest, setRest],
   )
 
-  const stop = useCallback(() => setRest(null), [setRest])
+  const stop = useCallback(() => {
+    setRest(null)
+    void notifyRestEnd(null)
+  }, [setRest])
   return { rest, start, change, stop }
 }

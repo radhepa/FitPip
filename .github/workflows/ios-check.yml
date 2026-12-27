@@ -1,0 +1,46 @@
+# Compiles the iPhone app on a GitHub Mac, unsigned, whenever its native side changes. Needs no secrets
+# and uploads nothing: it only proves the project builds and carries its privacy manifest.
+name: 'iOS: check that it builds'
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'package-lock.json'
+      - '.github/workflows/ios-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Build for the simulator
+        run: |
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO
+      - name: The app carries its privacy manifest and the notifications plugin
+        run: |
+          APP="$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/App.app"
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          grep -q C617.1 <(plutil -convert xml1 -o - "$APP/PrivacyInfo.xcprivacy")
+          grep -q LocalNotificationsPlugin "$APP/capacitor.config.json"

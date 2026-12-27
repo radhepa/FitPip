@@ -22,10 +22,10 @@ export function QuickStart({ busy, onStart }: Props) {
           type="button"
           disabled={busy}
           onClick={() => onStart(category)}
-          className="card pressable flex cursor-pointer flex-col items-center gap-2 px-2 py-3.5 disabled:opacity-50"
+          className="card pressable flex cursor-pointer flex-col items-center gap-1.5 px-2 py-2.5 disabled:opacity-50"
           style={{ '--i': i } as CSSProperties}
         >
-          <CategoryTile category={category} />
+          <CategoryTile category={category} size={2.5} />
           <span className="text-sm font-extrabold">{CATEGORY_INFO[category].short}</span>
         </button>
       ))}

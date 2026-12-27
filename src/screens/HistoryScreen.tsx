@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { EmptyState, ErrorBanner, Loading } from '../components/feedback'
 import { FavoriteWorkoutList } from '../components/FavoriteWorkoutList'
+import { HistoryIcon, StarIcon } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { SessionListItem } from '../components/SessionListItem'
 import { listExercises } from '../data/exercises'
@@ -54,7 +55,11 @@ function AllView({ ready, exerciseById }: ViewProps) {
     <>
       {(loading || !shown) && !error && <Loading />}
       <ErrorBanner error={error} onRetry={retry} />
-      {shown?.length === 0 && <EmptyState title="No finished workouts yet">Finish a workout and it will show up here.</EmptyState>}
+      {shown?.length === 0 && (
+        <EmptyState title="No finished workouts yet" art={<span className="icon-tile"><HistoryIcon /></span>}>
+          Finish a workout and it will show up here.
+        </EmptyState>
+      )}
       <div className="grid grid-cols-1 gap-2.5">
         {shown?.map((item, index) => {
           const month = monthOf(item.session.started_at)
@@ -87,7 +92,9 @@ function FavoritesView({ ready, exerciseById }: ViewProps) {
       <ErrorBanner error={list.error} onRetry={list.reload} />
       <ErrorBanner error={error} />
       {shown?.length === 0 && (
-        <EmptyState title="No favorites yet">Open a finished workout and tap the star to keep it here, ready to repeat.</EmptyState>
+        <EmptyState title="No favorites yet" art={<span className="icon-tile"><StarIcon /></span>}>
+          Open a finished workout and tap the star to keep it here, ready to repeat.
+        </EmptyState>
       )}
       {shown && shown.length > 0 && <FavoriteWorkoutList items={shown} exerciseById={exerciseById} busy={repeating} onRepeat={(item) => repeat(item, exerciseById)} />}
     </>

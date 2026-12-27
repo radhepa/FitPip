@@ -26,13 +26,13 @@ export function TemplateListItem({ item, exerciseById, index = 0 }: Props) {
       <div className="flex items-center gap-3">
         <CategoryTile category={main} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="truncate font-extrabold">{template.name}</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <span className="line-clamp-2 leading-tight font-extrabold wrap-anywhere">{template.name}</span>
             <span className="shrink-0 text-xs font-semibold text-muted">
               {items.length} {items.length === 1 ? 'exercise' : 'exercises'}
             </span>
           </div>
-          <p className="truncate text-sm text-muted">{preview || 'Lift name · exercises optional'}</p>
+          <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted wrap-anywhere">{preview || 'Lift name · exercises optional'}</p>
         </div>
         <span className="text-muted" aria-hidden="true">
           <ChevronIcon size="size-5" />

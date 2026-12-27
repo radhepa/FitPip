@@ -10,7 +10,7 @@ import { PageHeader } from '../components/PageHeader'
 import { PlanEntrySheet } from '../components/PlanEntrySheet'
 import { Sheet } from '../components/Sheet'
 import { TemplateListItem } from '../components/TemplateListItem'
-import { PlusIcon } from '../components/icons'
+import { CalendarIcon, PlusIcon } from '../components/icons'
 import { listExercises } from '../data/exercises'
 import { createTemplate, listTemplates } from '../data/templates'
 import { errorMessage } from '../data/unwrap'
@@ -68,10 +68,11 @@ export function PlanScreen() {
       {plan.error && <p className="mb-3 text-sm text-danger">{plan.error}</p>}
 
       {!loading && !loadError && items.length === 0 && (
-        <p className="card card-pad mb-4 text-sm text-muted">
-          <span className="block font-bold text-text">Your week is wide open</span>
-          Tap <strong className="text-text">Add</strong> on a day to plan it. Today then shows what’s up next and ticks it off when it’s done.
-        </p>
+        <div className="mb-4">
+          <EmptyState title="Your week is wide open" art={<span className="icon-tile"><CalendarIcon /></span>}>
+            Tap <strong className="text-text">Add</strong> on a day to plan it. Today then shows what’s up next and ticks it off when it’s done.
+          </EmptyState>
+        </div>
       )}
       {!loading && !loadError && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">

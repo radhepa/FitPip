@@ -15,7 +15,7 @@ interface Props {
 export function SectionHeader({ section, count, onAdd }: Props) {
   const info = SECTION_INFO[section]
   return (
-    <div className="mt-6 mb-3 flex items-center gap-3">
+    <div className="mt-4 mb-2.5 flex items-center gap-2.5">
       <CategoryTile category={SECTION_ICON[section]} size={2.25} />
       <div className="min-w-0 flex-1">
         <h2 className="font-display text-xl leading-tight font-extrabold">

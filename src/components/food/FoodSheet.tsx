@@ -217,7 +217,7 @@ function EntryForm({ food, meal, setMeal, day, existing, save }: FormProps) {
         }),
       })
     }}>
-      <div className="segmented" role="group" aria-label="Meal">
+      <div className="segmented max-[380px]:grid max-[380px]:grid-cols-2" role="group" aria-label="Meal">
         {MEALS.map((key) => <button className="min-h-11 px-1 capitalize" type="button" key={key} aria-pressed={key === meal} onClick={() => setMeal(key)}>{key}</button>)}
       </div>
       {existing && <label>Date<input className="field" type="date" name="day" required defaultValue={day} /></label>}

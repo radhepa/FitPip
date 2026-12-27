@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { formatClock } from '../lib/format'
 import type { WeightUnit } from '../types/db'
 import { CountUp } from './CountUp'
@@ -25,8 +24,8 @@ export function SessionStats({ durationMs, exercises, sets, volume, activeSecond
     { label: 'Sets', value: sets },
   ]
   return (
-    <div className="stagger mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-      {tiles.map((tile, i) => {
+    <div className="card stat-grid mb-4 grid-cols-2 sm:grid-cols-4">
+      {tiles.map((tile) => {
         const body = (
           <>
             <p className="flex items-center justify-between gap-1 text-xs font-bold text-muted">
@@ -38,18 +37,17 @@ export function SessionStats({ durationMs, exercises, sets, volume, activeSecond
                 </>
               )}
             </p>
-            <p className="mt-1 font-display text-[1.7rem] leading-none font-extrabold">
+            <p className="font-display text-[clamp(1.35rem,6.6vw,1.7rem)] leading-none font-extrabold">
               <CountUp value={tile.value} format={tile.format} />
             </p>
           </>
         )
-        const style = { '--i': i } as CSSProperties
         return tile.onClick ? (
-          <button key={tile.label} type="button" onClick={tile.onClick} className="card p-3.5 text-left" style={style}>
+          <button key={tile.label} type="button" onClick={tile.onClick} className="cursor-pointer text-left">
             {body}
           </button>
         ) : (
-          <div key={tile.label} className="card p-3.5" style={style}>
+          <div key={tile.label}>
             {body}
           </div>
         )

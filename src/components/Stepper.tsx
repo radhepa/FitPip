@@ -26,7 +26,7 @@ export function Stepper({ label, value, onChange, onStep, inputMode = 'decimal',
   }
   // Allow room for an eight-character clock between the controls.
   const rowClass = stackOnPhone ? 'flex items-center gap-1 max-[496px]:grid max-[496px]:grid-cols-2 max-[496px]:gap-1.5' : 'flex items-center gap-1'
-  const buttonClass = stackOnPhone ? 'icon-button !size-10 max-[496px]:!h-11 max-[496px]:!w-full max-[496px]:!rounded-xl' : 'icon-button !size-10'
+  const buttonClass = stackOnPhone ? 'icon-button max-[496px]:w-full max-[496px]:rounded-xl' : 'icon-button'
   const inputClass = stackOnPhone
     ? 'min-h-11 w-full min-w-0 border-0 bg-transparent text-center font-display text-[1.6rem] font-extrabold outline-none max-[496px]:order-first max-[496px]:col-span-2'
     : 'min-h-11 w-full min-w-0 border-0 bg-transparent text-center font-display text-[1.6rem] font-extrabold outline-none'

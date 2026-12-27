@@ -27,11 +27,11 @@ export function LineupCard({ entry, exerciseById, done, busy, onStart, index }: 
         : `${CATEGORY_INFO[entry.exercise.category].label} · ~${minutes} min`
 
   return (
-    <div className={`card card-tint flex items-center gap-3 p-3 ${done ? 'opacity-75' : ''}`} style={{ ...tint(main), '--i': index } as CSSProperties}>
-      <CategoryTile category={main} size={3.25} />
+    <div className="card card-tint flex items-center gap-2.5 p-3" style={{ ...tint(main), '--i': index } as CSSProperties}>
+      <CategoryTile category={main} />
       <div className="min-w-0 flex-1">
-        <p className={`truncate text-[1.05rem] font-extrabold ${done ? 'line-through decoration-2' : ''}`}>{entryName(entry)}</p>
-        <p className="truncate text-sm text-muted">{detail}</p>
+        <p className={`leading-tight font-extrabold wrap-anywhere ${done ? 'line-through decoration-2' : ''}`}>{entryName(entry)}</p>
+        <p className="mt-1 text-sm leading-snug text-muted">{detail}</p>
         {categories.length > 1 && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {categories.map((c) => (
@@ -43,7 +43,7 @@ export function LineupCard({ entry, exerciseById, done, busy, onStart, index }: 
         )}
       </div>
       {done ? (
-        <span className="check-pop grid size-12 place-items-center rounded-full text-on-accent" style={{ background: 'var(--color-target)' }} aria-label="Done">
+        <span className="check-pop grid size-12 shrink-0 place-items-center rounded-full bg-target text-bg" aria-label="Done">
           <CheckIcon />
         </span>
       ) : (
@@ -53,7 +53,7 @@ export function LineupCard({ entry, exerciseById, done, busy, onStart, index }: 
           disabled={busy}
           aria-label={`Start ${entryName(entry)}`}
           className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border-0 text-white transition-transform active:scale-90 disabled:opacity-50"
-          style={{ background: CATEGORY_INFO[main].color, boxShadow: `0 8px 20px -8px ${CATEGORY_INFO[main].color}` }}
+          style={{ background: 'var(--grad-accent)', boxShadow: 'var(--glow)' }}
         >
           <PlayIcon />
         </button>

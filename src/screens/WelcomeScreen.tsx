@@ -100,14 +100,14 @@ function AssessmentFlow({ initial }: { initial: WelcomeData }) {
         <p className="welcome-companion-note">YOUR PACE. YOUR PROGRESS.</p>
       </aside>
       <section className="welcome-panel" aria-labelledby="welcome-title">
-        <div className="mb-6">
+        <div className="mb-4">
           <div className="mb-2 flex justify-between text-xs font-bold text-muted"><span>{step === 0 ? 'A little about you' : isResult ? 'Meet your starting rank' : `Exercise ${step} of 5`}</span><span>{step + 1} / 7</span></div>
           <div className="welcome-progress" role="progressbar" aria-label="Assessment progress" aria-valuemin={0} aria-valuemax={7} aria-valuenow={step + 1}>
             <span style={{ width: `${((step + 1) / 7) * 100}%` }} />
           </div>
         </div>
-        <h1 ref={heading} tabIndex={-1} id="welcome-title" className="font-display text-3xl leading-tight font-extrabold outline-none">{title}</h1>
-        <p className="mt-3 mb-6 text-sm text-muted">{subtitle}</p>
+        <h1 ref={heading} tabIndex={-1} id="welcome-title" className="font-display text-3xl leading-[1.1] font-extrabold text-balance outline-none">{title}</h1>
+        <p className="mt-2 mb-5 text-sm text-pretty text-muted">{subtitle}</p>
         <form onSubmit={next}>
           <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
             {step === 0 ? <AssessmentBasics value={draft} onChange={setDraft} /> : isResult ? <AssessmentResult assessment={assessmentFromDraft(draft)} /> :

@@ -9,7 +9,7 @@ import { SyncBadge } from '../components/SyncBadge'
 import { TodayFavorites } from '../components/TodayFavorites'
 import { TodayLineup } from '../components/TodayLineup'
 import { WeekStrip } from '../components/WeekStrip'
-import { BrandMark, ChevronIcon, SettingsIcon, SparkIcon } from '../components/icons'
+import { BrandMark, ChevronIcon, HistoryIcon, SettingsIcon, SparkIcon } from '../components/icons'
 import { SUGGEST_ENABLED } from '../config/features'
 import { BuddiesCard } from '../components/buddies/BuddiesCard'
 import { CaloriesCard } from '../components/food/CaloriesCard'
@@ -53,10 +53,10 @@ export function HomeScreen() {
   const dateLine = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)] lg:gap-10">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)] lg:gap-10">
       <div className="min-w-0">
         <header className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
-          <p className="flex items-center gap-2 font-bold text-muted">
+          <p className="flex items-center gap-2 text-[.9375rem] font-bold text-muted">
             <span className="shrink-0 min-[720px]:hidden"><BrandMark size={32} /></span>
             {greeting(now)}
           </p>
@@ -69,7 +69,7 @@ export function HomeScreen() {
           <h1 className="col-span-full mt-1 font-display text-[clamp(1.8rem,8vw,2.1rem)] leading-[1.05] text-balance font-extrabold">{dateLine}</h1>
         </header>
 
-        <section className="card card-hero mb-4 p-4">
+        <section className="card card-hero mb-3 p-3 min-[360px]:p-4">
           <PipSpeech pose={today.kind === 'rest' ? 'sleep' : 'idle'} size={120} plan={pipPlan} ready={Boolean(plan.data && history.data)} />
         </section>
 
@@ -77,8 +77,6 @@ export function HomeScreen() {
           <StatTiles streak={streak} totals={totals} weight={weight} />
           <WeekStrip days={days} />
           {open.data && <OpenWorkoutBanner session={open.data} />}
-          <BuddiesCard />
-          <CaloriesCard />
         </div>
         <ErrorBanner error={open.error} onRetry={open.reload} />
 
@@ -93,6 +91,11 @@ export function HomeScreen() {
           />
         )}
         {!open.data && !open.loading && <TodayFavorites exerciseById={exerciseById} />}
+
+        <div className="mt-4 grid grid-cols-1 gap-3 empty:hidden">
+          <BuddiesCard />
+          <CaloriesCard />
+        </div>
 
         {SUGGEST_ENABLED && (
           <Link to="/suggest" className="card pressable mt-4 flex items-center gap-3 p-4">
@@ -117,7 +120,12 @@ export function HomeScreen() {
         </div>
         {recent.loading && !recent.data && <Loading rows={2} />}
         <ErrorBanner error={recent.error} onRetry={recent.reload} />
-        {recent.data?.length === 0 && <p className="card card-pad text-sm text-muted">Your finished workouts will show up here.</p>}
+        {recent.data?.length === 0 && (
+          <p className="card card-pad flex items-center gap-3 text-sm text-muted">
+            <span className="icon-tile"><HistoryIcon /></span>
+            Your finished workouts will show up here.
+          </p>
+        )}
         <div className="stagger grid grid-cols-1 gap-2.5">
           {recent.data?.map((item, i) => (
             <SessionListItem key={item.session.id} item={item} unit={unit} exerciseById={exerciseById} index={i} />

@@ -112,8 +112,8 @@ const ExerciseRow = memo(function ExerciseRow({ exercise }: { exercise: Exercise
       <Link to={`/exercises/${exercise.id}`} className="card pressable flex min-h-16 items-center gap-3 p-3">
         <CategoryTile category={exercise.category} size={2.5} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-extrabold">{exercise.name}</span>
-          <span className="block truncate text-sm text-muted">{exerciseSubtitle(exercise)}</span>
+          <span className="line-clamp-2 leading-tight font-extrabold wrap-anywhere">{exercise.name}</span>
+          <span className="mt-1 line-clamp-2 text-sm leading-snug text-muted wrap-anywhere">{exerciseSubtitle(exercise)}</span>
         </span>
         <span className="text-muted">
           <ChevronIcon size="size-5" />

@@ -4,6 +4,7 @@ export const brand = {
   description: 'Personal workout log and progress tracker',
   // The web app. Email links (password reset) open here, also from the iPhone app.
   webUrl: 'https://fit-pip.vercel.app',
-  // Where the App Store listing and the app send people for help.
-  supportUrl: 'https://github.com/radhepa/FitPip/issues',
+  // PLACEHOLDER: this address does not exist. Put the real one here before release (docs/app-store.md).
+  supportEmail: 'support@fitpip.example',
+  issuesUrl: 'https://github.com/radhepa/FitPip/issues',
 } as const

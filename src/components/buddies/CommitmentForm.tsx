@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { saveCommitment } from '../../data/groups'
 import { useServerAction } from '../../hooks/useServerData'
 import { LIMITS } from '../../lib/groups'
@@ -6,10 +7,11 @@ import { WEEK_ORDER, WEEKDAY_NAMES, WEEKDAY_SHORT } from '../../lib/weekPlan'
 import { PUNISHMENT_KINDS, type PunishmentKind, type ScheduleDay } from '../../types/groups'
 import { Button } from '../Button'
 
-const KINDS: Record<PunishmentKind, { label: string; example: string }> = {
-  dare: { label: 'Dare', example: 'Post a silly gym photo' },
-  favor: { label: 'Special favor', example: 'Buy everyone’s coffees' },
-  custom: { label: 'Write your own', example: 'Wipe down everyone’s bench' },
+/** Ideas stay harmless: nothing physical, risky, embarrassing in public or about food (App Review guideline 1.4.5). */
+const KINDS: Record<PunishmentKind, { label: string; ideas: string[] }> = {
+  dare: { label: 'Dare', ideas: ['Wear odd socks to the gym', 'Send the group a voice note singing', 'Let the group pick my next playlist'] },
+  favor: { label: 'Special favor', ideas: ['Bring everyone a coffee', 'Wipe down everyone’s bench', 'Plan our next workout'] },
+  custom: { label: 'Write your own', ideas: [] },
 }
 
 interface Props {
@@ -81,11 +83,18 @@ export function CommitmentForm({ groupId, schedule, kind: savedKind, punishment,
             <button key={k} type="button" className="filter-chip !min-h-11" aria-pressed={kind === k} onClick={() => setKind(k)}>{KINDS[k].label}</button>
           ))}
         </div>
+        {kind && KINDS[kind].ideas.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Ideas">
+            {KINDS[kind].ideas.map((idea) => (
+              <button key={idea} type="button" className="filter-chip !min-h-11 text-left" aria-pressed={text === idea} onClick={() => setText(idea)}>{idea}</button>
+            ))}
+          </div>
+        )}
         <label className="mt-3 block">
           <span className="section-label">What you’ll do</span>
-          <textarea className="note-field" rows={2} value={text} maxLength={LIMITS.punishment} placeholder={`For example: ${KINDS[kind ?? 'dare'].example}`} onChange={(e) => setText(e.target.value)} />
+          <textarea className="note-field" rows={2} value={text} maxLength={LIMITS.punishment} placeholder="Something harmless you’ll really do" onChange={(e) => setText(e.target.value)} />
         </label>
-        <p className="mt-2 text-sm text-muted">Keep it safe, and something everyone agrees with.</p>
+        <p className="mt-2 text-sm text-muted">Nothing risky, unkind or against the <Link to="/rules" className="font-semibold text-accent underline">community rules</Link>. Nobody can make you do it.</p>
       </fieldset>
 
       <div>

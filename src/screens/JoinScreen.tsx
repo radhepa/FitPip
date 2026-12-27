@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AccountButtons } from '../components/buddies/AccountButtons'
+import { AgreeToRules } from '../components/buddies/AgreeToRules'
 import { Button } from '../components/Button'
 import { ErrorBanner, Loading } from '../components/feedback'
 import { CheckIcon, MinusIcon } from '../components/icons'
@@ -117,6 +118,7 @@ function Invite({ code }: { code: string }) {
       </label>
       {joinError && <p role="alert" className="mb-3 text-sm text-danger">{joinError}</p>}
       <Button type="submit" variant="primary" block disabled={busy || !name.trim()}>{busy ? 'Joining…' : 'Join'}</Button>
+      <AgreeToRules action="joining" />
       <NotNow />
     </form>
   )

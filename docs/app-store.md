@@ -13,7 +13,11 @@ works from Windows, in a browser and Git Bash.**
 | Native status bar colour, haptics (Taptic Engine), share sheet for exports | `src/lib/native.ts` |
 | **Delete account** in Settings (Apple rule 5.1.1(v)) | `DeleteAccountSheet`, migration `20261028000100_delete_account.sql` |
 | Privacy policy page, linked from sign-in and Settings | `/privacy` (`PrivacyScreen`) |
-| Help link (support URL) | Settings > About, `brand.supportUrl` |
+| Support page (support URL), community rules | `/support`, `/rules`; the address is `brand.supportEmail` |
+| Privacy manifest: file dates (`C617.1`) and the data the app collects | `ios/App/App/PrivacyInfo.xcprivacy` |
+| Rest-over notification with the phone locked | `src/lib/restAlert.ts` |
+| Group safety: word filter, block, report, ban (guideline 1.2) | [gym-buddies.md](gym-buddies.md#moderation) |
+| Unsigned test build on a GitHub Mac when the native side changes | `.github/workflows/ios-check.yml` |
 | "No custom encryption" declared, so uploads skip the export-compliance question | `ios/App/App/Info.plist` |
 | Build + upload to TestFlight from GitHub | `.github/workflows/ios-testflight.yml` |
 
@@ -29,13 +33,24 @@ below works until it is active.
 
 ## 2. Get the server and website ready
 
-1. **Run the new migration** `supabase/migrations/20261028000100_delete_account.sql` in the Supabase SQL
-   Editor. Without it, Delete account says the server isn't set up, and Apple's reviewers do try it.
-2. **Push to `main`** so Vercel deploys the privacy page. Check that
-   <https://fit-pip.vercel.app/privacy> opens.
+1. **Put the real support address** in `supportEmail` in `src/config/brand.ts`. The one there now
+   (`support@fitpip.example`) is a placeholder that can't receive mail.
+2. **Run any new migrations** in the Supabase SQL Editor, up to `20261227000300_group_safety.sql`, **before** pushing
+   to `main`. Then push, so Vercel deploys, and check that <https://fit-pip.vercel.app/privacy>, `/support` and
+   `/rules` open.
 3. Supabase > Authentication > URL Configuration should already have Site URL `https://fit-pip.vercel.app`
    and redirect URL `https://fit-pip.vercel.app/reset-password` (password-reset emails from the iPhone app
    open the website).
+4. **Connect an email service.** Supabase's own sender only reaches your team and allows 2 emails an hour, so
+   nobody else could confirm a new account. You need a domain you own. With any SMTP provider (Resend, Postmark,
+   Brevo, Amazon SES...): add the domain there, add the DNS records it lists at your domain registrar, wait until it
+   says verified, and create SMTP credentials. Then Supabase > Authentication > Emails > SMTP Settings > enable custom
+   SMTP and fill in host, port, username, password and a sender such as `no-reply@your-domain`. That allows 30 emails an
+   hour; raise it under Authentication > Rate Limits. **Test it** by signing up with an address that isn't on your
+   Supabase team.
+5. **Move Supabase to a paid plan.** Free projects are paused after a quiet week, which would lock everyone out, and
+   Apple's reviewer too.
+6. **Turn on report alerts:** [gym-buddies.md](gym-buddies.md#moderation).
 
 ## 3. Apple setup (browser + Git Bash)
 
@@ -109,7 +124,7 @@ The workflow builds the app with whatever is on the branch you run it from, so p
    your app > TestFlight. Add yourself under Internal Testing.
 3. Install **TestFlight** from the App Store on your iPhone and install FitPip from it.
 4. Check: sign in, log a workout offline (airplane mode) and see it sync, export a CSV (share sheet), status
-   bar in light and dark, the rest timer, Privacy policy, and Delete account with a throwaway account.
+   bar in light and dark, the rest timer (lock the phone: the alert should arrive on time), Privacy policy, and Delete account with a throwaway account.
 
 ## 7. Fill in the listing
 
@@ -123,9 +138,10 @@ App Store Connect > your app > the **1.0 Prepare for Submission** page.
   week plan, weigh-ins, muscle heatmap, ranks and badges, Pip, works offline, syncs between devices, guest mode.
 - **Keywords** (100 characters, commas, no spaces):
   `workout,gym,log,tracker,lifting,strength,weightlifting,fitness,exercise,running,progress,planner,offline`
-- **Support URL:** `https://github.com/radhepa/FitPip/issues`
+- **Support URL:** `https://fit-pip.vercel.app/support`
 - **Privacy policy URL:** `https://fit-pip.vercel.app/privacy` (App Information page)
-- **Category:** Health & Fitness. **Age rating:** answer the questionnaire (no objectionable content).
+- **Category:** Health & Fitness. **Age rating:** answer the questionnaire. Calorie tracking and
+  exercise advice count as health and wellness topics (9+ at least). Choose 13+, to match the privacy policy.
 - **Price:** Free (Pricing and Availability).
 - **App Privacy** (the "nutrition label"). Tracking: **No**. Data collected, all *linked to the user*, used
   only for *App Functionality*:
@@ -133,11 +149,13 @@ App Store Connect > your app > the **1.0 Prepare for Submission** page.
   - Health & Fitness > Health (body weight) and Fitness (workouts)
   - Health & Fitness > Health (optional food diary, calories, nutrients and goal)
   - User Content > Other User Content (notes, routines, and for gym buddies: group names, posted schedules,
-    punishments, reasons for missed days and reports)
+    punishments, reasons for missed days, blocks and reports)
   - Contact Info > Name (the display name group members see)
   - Identifiers > User ID
   - Other Data > Other Data Types (sex, only if chosen, for strength comparisons)
-- **Food search:** Vercel relays submitted words or barcodes to Open Food Facts without an account ID. Review Search History disclosures for any logs retained by these services. Common food searches stay on device.
+- **Food search:** Vercel relays submitted words or barcodes to Open Food Facts without an account ID. Declare
+  Search History (*not linked*, App Functionality): those services may keep logs. Common food searches stay on device.
+  Keep this list and `PrivacyInfo.xcprivacy` the same.
 - **App Review information:** create a demo account in the app (with a few workouts) and give its email and
   password. Notes:
   `You can also tap "Continue as guest" on the sign-in screen to try everything without an account. Delete
@@ -145,7 +163,8 @@ App Store Connect > your app > the **1.0 Prepare for Submission** page.
   Also add, for gym buddies (guideline 1.2, user-generated content):
   `Gym buddies (Buddies tab) are private groups of 2 to 10 people who join by invite link; there is no public
   content or search. Members choose their own harmless forfeit for a missed workout, and the app asks them to keep
-  it safe and agreed. Group > menu (three dots) has Report someone, Remove someone (owner) and Leave group. We
+  it safe. People agree to community rules when they make or join a group, and objectionable words are refused.
+  Group > menu (three dots) has Report someone, Block someone, Remove someone (owner) and Leave group. We
   review reports and act on them within 24 hours. The demo account is in a sample group.`
   Before submitting, put the demo account in a started group with a second account so every screen has content,
   and check the `buddy_reports` table in Supabase regularly: Apple expects reports to be acted on within 24 hours.
@@ -156,8 +175,8 @@ Then **Add for Review** > **Submit**. Reviews usually take one to three days.
 ## 8. If it is rejected
 
 - **4.2 Minimum functionality** ("a repackaged website"): reply that FitPip stores and works fully offline,
-  uses native haptics and the share sheet, and is a full workout logger, not a web page. Good next native
-  features, if needed: rest-timer notifications (`@capacitor/local-notifications`) and Apple Health export.
+  uses native haptics, notifications and the share sheet, and is a full workout logger, not a web page. A good next
+  native feature, if needed: Apple Health export.
 - **5.1.1(v) account deletion** or **5.1.1(i) privacy**: check the migration is applied and the privacy URL loads.
 - **2.1 crashes / sign-in**: check the demo account works on cellular and Wi-Fi.
 

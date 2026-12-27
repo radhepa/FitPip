@@ -37,9 +37,10 @@ export function LoginScreen() {
               <Button variant="primary" block onClick={signInAsGuest}>Continue as guest</Button>
             </>
           )}
-          <Link to="/privacy" className="mt-1 block min-h-11 py-3 text-center text-xs text-muted underline underline-offset-4">
-            Privacy policy
-          </Link>
+          <div className="mt-1 flex justify-center gap-5 text-xs text-muted underline underline-offset-4">
+            <Link to="/privacy" className="min-h-11 py-3">Privacy policy</Link>
+            <Link to="/support" className="min-h-11 py-3">Help</Link>
+          </div>
         </section>
       </div>
     </main>

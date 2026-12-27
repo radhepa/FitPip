@@ -28,7 +28,13 @@ beforeAll(async () => {
     create role authenticated;
     create role service_role bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key, email text default 'private@example.org');
+    create table auth.users (id uuid primary key, email text default 'private@example.org', banned_until timestamptz);
+    create schema vault;
+    create table vault.decrypted_secrets (name text, decrypted_secret text);
+    create schema net;
+    create table net.sent (url text, body jsonb);
+    create function net.http_post(url text, body jsonb) returns bigint language sql as
+      'insert into net.sent values (url, body); select 1::bigint';
     create function auth.uid() returns uuid language sql stable as $$
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
     $$;
@@ -41,7 +47,7 @@ beforeAll(async () => {
   for (const file of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
     const migration = readFileSync(`${dir}/${file}`, 'utf8')
     await db.exec(migration)
-    if (file === '20261227000100_groups.sql') await db.exec(migration)
+    if (/_group/.test(file)) await db.exec(migration)
   }
 }, 30_000)
 
@@ -83,6 +89,9 @@ const review = (id: string, date: string, valid = true, user = alice) =>
 const settle = (id: string, date: string) => sql('settle_punishment(p_group => $1, p_date => $2)', id, date)
 const report = (id: string, user = bob, text = 'Abuse') =>
   sql('report_member(p_group => $1, p_user => $2, p_reason => $3)', id, user, text)
+const block = (id: string, user = bob) => sql('block_member(p_group => $1, p_user => $2)', id, user)
+const unblock = (user = bob) => sql('unblock_member(p_user => $1)', user)
+const blockedPeople = () => sql<{ user_id: string; name: string }[]>('blocked_people()')
 
 async function pair() {
   const id = await create()
@@ -241,7 +250,7 @@ it('requires sign-in for every RPC and denies outsiders the same way for real an
   const scoped = [
     group, (g: string) => buddy(g), start, (g: string) => rename(g), reset, (g: string) => remove(g), leave,
     (g: string) => save(g), (g: string) => reason(g, date), (g: string) => review(g, date),
-    (g: string) => settle(g, date), (g: string) => report(g),
+    (g: string) => settle(g, date), (g: string) => report(g), (g: string) => block(g),
   ]
   await signIn(cam)
   expect(await groups()).toEqual([])
@@ -251,7 +260,7 @@ it('requires sign-in for every RPC and denies outsiders the same way for real an
   }
   await expect(preview(id)).rejects.toThrow(/invite/)
   await expect(join(id)).rejects.toThrow(/invite/)
-  const all = [...scoped, groups, () => create(), () => preview(code), () => join(code)]
+  const all = [...scoped, groups, () => create(), () => preview(code), () => join(code), () => unblock(), blockedPeople]
   await signIn('')
   for (const call of all) await expect(call(id)).rejects.toThrow(/Sign in/)
   await db.exec('set role anon')
@@ -262,7 +271,7 @@ it('denies direct reads and writes, including helpers, under both API roles', as
   await pair()
   for (const role of ['authenticated', 'anon']) {
     await db.exec(`set role ${role}`)
-    for (const table of ['buddy.groups', 'buddy.members', 'buddy.commitments', 'buddy.responses', 'public.buddy_reports']) {
+    for (const table of ['buddy.groups', 'buddy.members', 'buddy.commitments', 'buddy.responses', 'buddy.blocks', 'public.buddy_reports']) {
       await expect(db.query(`select * from ${table}`)).rejects.toThrow(/permission denied/)
       await expect(db.query(`delete from ${table}`)).rejects.toThrow(/permission denied/)
     }
@@ -270,7 +279,7 @@ it('denies direct reads and writes, including helpers, under both API roles', as
   }
   await db.exec('reset role')
   expect(await sql(`count(*) from pg_class where relnamespace = 'buddy'::regnamespace
-    and relkind = 'r' and relrowsecurity`)).toBe(4)
+    and relkind = 'r' and relrowsecurity`)).toBe(5)
   expect(await sql("relrowsecurity from pg_class where oid = 'public.buddy_reports'::regclass")).toBe(true)
 })
 
@@ -608,4 +617,156 @@ it('returns a null avatar without the column and reads only the avatar when avai
   await signIn(bob)
   expect((await groups())[0].members[0].avatar).toEqual(avatar)
   expect((await buddy(id, alice)).member.avatar).toEqual(avatar)
+})
+
+it('refuses objectionable words wherever a group can read them, and leaves names and exercises alone', async () => {
+  const clean = async (text: string) => {
+    await db.exec('reset role')
+    return sql<boolean>('buddy.is_clean($1)', text)
+  }
+  for (const text of ['Clean & Jerk', 'Snatch', 'Dick Van Dyke', 'Scunthorpe', 'Cockburn', 'Niger', 'Suicide sprints', 'Shih Tzu', 'Kik\u00e9 Hern\u00e1ndez',
+    'Assisted pull-up', 'Kick your ass', 'HIIT 5 x 5', 'Grape juice', 'Drape', 'Analysis', 'Shiitake', 'Buy everyone\u2019s coffees', 'Push\u00a0A', '\u7530\u4e2d', '\ud83d\udcaa']) {
+    expect(await clean(text), text).toBe(true)
+  }
+  for (const text of ['fuck', 'FUUUCK you!', 'motherfucker', 'f u c k', 'f.u.c.k', 'f_u_c_k', 'fu\u200bck', 'f\u00fcck', 'sh1t', '$hit', 'bullshit', 'You b!tch? bitch!', 'n1gg4s',
+    'send nudes', 'run naked', 'kys', 'go kill yourself', 'Nazi', 'rapist', 'blow job']) {
+    expect(await clean(text), text).toBe(false)
+  }
+
+  await signIn(alice)
+  await expect(create('Shit crew')).rejects.toThrow(/Group name has words/)
+  await expect(create('Crew', 'Fuckface')).rejects.toThrow(/Display name has words/)
+  const { id } = await pair()
+  await expect(rename(id, 'Shit crew')).rejects.toThrow(/Group name has words/)
+  await expect(save(id, daily, 'UTC', 'dare', 'Run naked')).rejects.toThrow(/Punishment has words/)
+  await expect(save(id, [{ weekday: 1, label: 'Fuck legs' }])).rejects.toThrow(/training day has words/)
+  await save(id)
+  await start(id)
+  now('2025-03-02T10:00Z')
+  await expect(reason(id, '2025-03-02', 'fuck off')).rejects.toThrow(/Reason has words/)
+  // A report must be able to quote what was said.
+  await report(id, bob, 'He wrote: fuck off')
+
+  // Synced rows are never refused, only hidden from other people.
+  await db.exec("update user_settings set display_name = 'Fuckface'")
+  await db.exec("insert into exercises(name, primary_muscles, equipment) values ('Shit press', '{chest}', 'barbell')")
+  await db.exec("insert into sessions(name, started_at, ended_at) values ('Fuck Monday', '2025-03-02T08:00Z', '2025-03-02T09:00Z')")
+  await db.exec("insert into sets(session_id, exercise_id, set_order, reps, weight) select s.id, e.id, 1, 5, 50 from sessions s, exercises e where e.name = 'Shit press'")
+  await signIn(bob)
+  await save(id)
+  const seen = await buddy(id, alice)
+  expect(seen.member.name).toBe('Alice')
+  expect(seen.workouts[0].name).toBeNull()
+  expect(seen.workouts[0].exercises[0].name).toBe('Hidden name')
+  expect(seen.bests[0].exercise).toBe('Hidden name')
+})
+
+it('hides two people from each other everywhere once either blocks the other', async () => {
+  const { id, code } = await pair()
+  await signIn(cam)
+  await join(code, 'Cam')
+  for (const user of [alice, bob, cam]) {
+    await signIn(user)
+    await save(id)
+  }
+  await signIn(alice)
+  await start(id)
+  now('2025-03-02T10:00Z')
+  await signIn(cam)
+  await reason(id, '2025-03-02')
+  const names = async (g = id) => (await group(g)).members.map(m => m.name)
+
+  await signIn(bob)
+  await expect(block(id, bob)).rejects.toThrow(/another member/)
+  await expect(block(id, users[4])).rejects.toThrow(/unavailable/)
+  await block(id, cam)
+  await block(id, cam) // twice is fine
+  expect(await names()).toEqual(['Alice', 'Bob'])
+  expect((await groups())[0].members).toHaveLength(2)
+  await expect(buddy(id, cam)).rejects.toThrow('Member unavailable.')
+  await expect(review(id, '2025-03-02', false, cam)).rejects.toThrow(/awaiting review/)
+  expect(await blockedPeople()).toEqual([{ user_id: cam, name: 'Cam' }])
+
+  await signIn(cam)
+  expect(await names()).toEqual(['Alice', 'Cam'])
+  await expect(buddy(id, bob)).rejects.toThrow('Member unavailable.')
+  // They can't see who did it, or undo it.
+  expect(await blockedPeople()).toEqual([])
+  await unblock(bob)
+  expect(await names()).toEqual(['Alice', 'Cam'])
+  await signIn(alice)
+  expect(await names()).toEqual(['Alice', 'Bob', 'Cam'])
+
+  await signIn(bob)
+  await unblock(cam)
+  expect(await names()).toEqual(['Alice', 'Bob', 'Cam'])
+  expect(await blockedPeople()).toEqual([])
+})
+
+it('puts a blocked person out of the groups I run and keeps them out', async () => {
+  const { id, code } = await pair()
+  const other = await create('Second')
+  const secondCode = (await group(other)).invite_code
+  await signIn(bob)
+  await join(secondCode)
+  const bobs = await create('Bobs', 'Bob')
+  const bobsCode = (await group(bobs)).invite_code
+  await signIn(alice)
+  await join(bobsCode, 'Alice')
+  await block(id)
+  const fresh = (await group(id)).invite_code
+  expect(fresh).not.toBe(code)
+  await signIn(bob)
+  // Bob's own group is still his, without Alice in sight.
+  expect((await groups()).map(g => [g.name, g.members.length])).toEqual([['Bobs', 1]])
+  await expect(join(secondCode)).rejects.toThrow(/no longer valid/)
+  await expect(join(fresh)).rejects.toThrow(/no longer valid/)
+  await signIn(alice)
+  await unblock()
+  await signIn(bob)
+  expect(await join(fresh)).toBe(id)
+  // Blocks go with either account.
+  await signIn(alice)
+  await block(id)
+  await signIn(bob)
+  await sql('delete_my_account()')
+  await db.exec('reset role')
+  expect(await sql('count(*) from buddy.blocks')).toBe(0)
+})
+
+it('shuts a banned person out at once', async () => {
+  const { id } = await pair()
+  await db.exec('reset role')
+  await db.query("update auth.users set banned_until = '2030-01-01' where id = $1", [bob])
+  await signIn(bob)
+  await expect(group(id)).rejects.toThrow(/Sign in/)
+  await db.exec('reset role')
+  await db.exec('update auth.users set banned_until = null')
+  await signIn(bob)
+  expect((await group(id)).members).toHaveLength(2)
+})
+
+it('alerts the owner about a report without its contents, and saves the report even if that fails', async () => {
+  const { id } = await pair()
+  const count = async (table: string) => {
+    await db.exec('reset role')
+    const n = await sql(`count(*) from ${table}`)
+    await signIn(alice)
+    return n
+  }
+  await report(id)
+  expect(await count('net.sent')).toBe(0)
+  await db.exec("reset role; insert into vault.decrypted_secrets values ('report_alert_url', 'https://hook.example')")
+  await signIn(alice)
+  await report(id)
+  await db.exec('reset role')
+  const sent = (await db.query<{ url: string; body: { content: string } }>('select * from net.sent')).rows
+  expect(sent).toHaveLength(1)
+  expect(sent[0].url).toBe('https://hook.example')
+  expect(JSON.stringify(sent[0].body)).not.toMatch(/Abuse|Bob|Alice/)
+  await db.exec('alter table net.sent rename to gone')
+  await signIn(alice)
+  await report(id)
+  expect(await count('public.buddy_reports')).toBe(3)
+  await db.exec('reset role; truncate vault.decrypted_secrets; alter table net.gone rename to sent')
 })

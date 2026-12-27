@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { leaveGroup, removeMember, renameGroup, reportMember, resetInvite } from '../../data/groups'
+import { Link, useNavigate } from 'react-router-dom'
+import { blockMember, leaveGroup, removeMember, renameGroup, reportMember, resetInvite } from '../../data/groups'
 import { forgetServerData } from '../../data/serverCache'
 import { useServerAction } from '../../hooks/useServerData'
 import { LIMITS } from '../../lib/groups'
@@ -8,9 +8,9 @@ import type { Group, GroupMember } from '../../types/groups'
 import { Button } from '../Button'
 import { Sheet } from '../Sheet'
 
-type View = 'menu' | 'rename' | 'link' | 'remove' | 'report' | 'leave'
+type View = 'menu' | 'rename' | 'link' | 'remove' | 'report' | 'block' | 'leave'
 
-const TITLE: Record<View, string> = { menu: 'Group options', rename: 'Rename group', link: 'New invite link', remove: 'Remove someone', report: 'Report someone', leave: 'Leave group' }
+const TITLE: Record<View, string> = { menu: 'Group options', rename: 'Rename group', link: 'New invite link', remove: 'Remove someone', report: 'Report someone', block: 'Block someone', leave: 'Leave group' }
 
 /** Everything you can do to a group, each confirmed in the same sheet. */
 export function GroupMenu({ start, group, me, onChanged, onClose }: { start: 'menu' | 'leave'; group: Group; me: GroupMember; onChanged: () => void; onClose: () => void }) {
@@ -35,6 +35,7 @@ export function GroupMenu({ start, group, me, onChanged, onClose }: { start: 'me
     { view: 'link', show: me.is_owner },
     { view: 'remove', show: me.is_owner && others.length > 0 },
     { view: 'report', show: others.length > 0 },
+    { view: 'block', show: others.length > 0 },
     { view: 'leave', show: true, danger: true },
   ]
   const picker = (
@@ -78,8 +79,11 @@ export function GroupMenu({ start, group, me, onChanged, onClose }: { start: 'me
       )}
       {view === 'report' && (reported ? (
         <>
-          <p className="mb-4" role="status">Thanks. Your report was sent to the FitPip team, not to the group.{me.is_owner ? ' You can also remove them from the group.' : ' You can leave the group at any time.'}</p>
-          <Button block onClick={onClose}>Done</Button>
+          <p className="mb-4" role="status">Thanks. Your report was sent to the FitPip team, not to the group. Don’t want to see them, or be seen by them? Block them too.</p>
+          <div className="grid grid-cols-1 gap-2">
+            <Button variant="danger" block onClick={() => setView('block')}>Block {who?.name}</Button>
+            <Button block onClick={onClose}>Done</Button>
+          </div>
         </>
       ) : (
         <>
@@ -88,12 +92,29 @@ export function GroupMenu({ start, group, me, onChanged, onClose }: { start: 'me
             <span className="section-label">What’s wrong?</span>
             <textarea className="note-field" rows={3} maxLength={LIMITS.reason} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
-          <p className="mb-4 text-sm text-muted">Only the FitPip team sees this. The group isn’t told.</p>
+          <p className="mb-4 text-sm text-muted">Only the FitPip team sees this. The group isn’t told. See the <Link to="/rules" className="font-semibold text-accent underline">community rules</Link>.</p>
           <Button variant="danger" block disabled={busy || !who || !reason.trim()} onClick={async () => who && setReported(await run(() => reportMember(group.id, who.user_id, reason.trim())))}>
             {who ? `Report ${who.name}` : 'Choose someone'}
           </Button>
         </>
       ))}
+      {view === 'block' && (
+        <>
+          {picker}
+          <p className="mb-4">You won’t see each other in any group any more, including your workouts.{me.is_owner ? ' They’re also removed from groups you run, and the invite link changes.' : ''} They aren’t told. You can undo this under Blocked people on the Buddies tab.</p>
+          <Button
+            variant="danger"
+            block
+            disabled={busy || !who}
+            onClick={() => who && finish(async () => {
+              await blockMember(group.id, who.user_id)
+              forgetServerData()
+            })}
+          >
+            {who ? `Block ${who.name}` : 'Choose someone'}
+          </Button>
+        </>
+      )}
       {view === 'leave' && (
         <>
           <p className="mb-4">

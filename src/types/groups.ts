@@ -72,6 +72,12 @@ export interface InvitePreview {
   already_member: boolean
 }
 
+/** Someone I blocked, by the name they had then. */
+export interface BlockedPerson {
+  user_id: string
+  name: string
+}
+
 export interface BuddySet {
   reps: number
   weight: number

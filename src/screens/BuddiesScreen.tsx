@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AgreeToRules } from '../components/buddies/AgreeToRules'
 import { AccountButtons } from '../components/buddies/AccountButtons'
 import { BuddyCircle } from '../components/buddies/BuddyCircle'
 import { GroupCard } from '../components/buddies/GroupCard'
@@ -9,7 +10,7 @@ import { ErrorBanner, Loading } from '../components/feedback'
 import { PlusIcon } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { Sheet } from '../components/Sheet'
-import { createGroup, listMyGroups } from '../data/groups'
+import { createGroup, listBlocked, listMyGroups, unblockMember } from '../data/groups'
 import { MAX_DISPLAY_NAME } from '../data/settings'
 import { useAuth } from '../hooks/useAuth'
 import { useServerAction, useServerData } from '../hooks/useServerData'
@@ -31,11 +32,12 @@ export function BuddiesScreen() {
 
 function MyGroups() {
   const { data: groups, error, loading, reload } = useServerData('groups', listMyGroups)
-  const [sheet, setSheet] = useState<'create' | 'code' | null>(null)
+  const [sheet, setSheet] = useState<'create' | 'code' | 'blocked' | null>(null)
   const actions = (
     <div className="mt-4 grid grid-cols-1 gap-2">
       <Button variant="primary" onClick={() => setSheet('create')}><PlusIcon /> Make a group</Button>
       <Button onClick={() => setSheet('code')}>Have an invite code?</Button>
+      <Button variant="ghost" onClick={() => setSheet('blocked')}>Blocked people</Button>
     </div>
   )
   return (
@@ -52,6 +54,7 @@ function MyGroups() {
       {groups && actions}
       <Sheet open={sheet === 'create'} title="Make a group" onClose={() => setSheet(null)}><CreateForm /></Sheet>
       <Sheet open={sheet === 'code'} title="Join with a code" onClose={() => setSheet(null)}><CodeForm /></Sheet>
+      <Sheet open={sheet === 'blocked'} title="Blocked people" onClose={() => setSheet(null)}><BlockedPeople onChanged={reload} /></Sheet>
     </>
   )
 }
@@ -122,7 +125,40 @@ function CreateForm() {
       <p className="text-sm text-muted">People who join can see your schedule, workouts and best lifts, and you can see theirs.</p>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <Button type="submit" variant="primary" block disabled={busy || !name.trim() || !myName.trim()}>{busy ? 'Making it…' : 'Make group'}</Button>
+      <AgreeToRules action="making a group" />
     </form>
+  )
+}
+
+function BlockedPeople({ onChanged }: { onChanged: () => void }) {
+  const { data: people, error, loading, reload } = useServerData('blocked', listBlocked)
+  const { busy, error: failed, run } = useServerAction()
+  if (!people) return loading ? <Loading rows={1} /> : <ErrorBanner error={error} onRetry={reload} />
+  if (people.length === 0) return <p className="text-muted">Nobody. You can block someone from a group’s options (the three dots).</p>
+  return (
+    <>
+      <p className="mb-3 text-sm text-muted">You and these people don’t see each other in any group.</p>
+      <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">
+        {people.map((person) => (
+          <li key={person.user_id} className="flex items-center justify-between gap-3">
+            <span className="min-w-0 font-bold break-words">{person.name}</span>
+            <Button
+              size="sm"
+              disabled={busy}
+              aria-label={`Unblock ${person.name}`}
+              onClick={async () => {
+                if (!(await run(() => unblockMember(person.user_id)))) return
+                reload()
+                onChanged()
+              }}
+            >
+              Unblock
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {failed && <p role="alert" className="mt-3 text-sm text-danger">{failed}</p>}
+    </>
   )
 }
 

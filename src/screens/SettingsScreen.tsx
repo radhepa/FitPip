@@ -6,7 +6,7 @@ import { PageHeader } from '../components/PageHeader'
 import { RestSetting } from '../components/RestSetting'
 import { SyncCard } from '../components/SyncCard'
 import { Toast } from '../components/Toast'
-import { brand } from '../config/brand'
+import { eraseGuestData } from '../data/account'
 import { signOut } from '../data/auth'
 import { loadStarterExercises } from '../data/exercises'
 import { exportEverything, exportFood, exportWeighIns, exportWorkouts, type ExportFile } from '../data/export'
@@ -182,6 +182,16 @@ export function SettingsScreen() {
             }>
             {session?.guest ? 'Leave guest mode' : 'Sign out'}
           </Button>
+          {session?.guest && (
+            <Button variant="ghost" block className="mt-2 !text-danger" disabled={busy} onClick={() =>
+                run(async () => {
+                  if (window.confirm('Erase every workout, weigh-in and setting you saved as a guest on this device? This cannot be undone.')) await eraseGuestData()
+                  return ''
+                })
+              }>
+              Erase guest data
+            </Button>
+          )}
           {session && !session.guest && (
             <>
               <Button variant="ghost" block className="mt-2 !text-danger" disabled={busy} onClick={() => setDeleting(true)}>
@@ -195,7 +205,7 @@ export function SettingsScreen() {
         <Card title="About">
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
             <Link to="/privacy" className="app-button button-secondary w-full">Privacy policy</Link>
-            <a href={brand.supportUrl} target="_blank" rel="noreferrer" className="app-button button-secondary w-full">Help and feedback</a>
+            <Link to="/support" className="app-button button-secondary w-full">Help and feedback</Link>
           </div>
         </Card>
       </div>

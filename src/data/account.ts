@@ -1,7 +1,8 @@
 import Dexie from 'dexie'
 import { supabase } from '../lib/supabase'
+import { notifyRestEnd } from '../lib/restAlert'
 import { signOut } from './auth'
-import { dbNameFor } from './local/context'
+import { dbNameFor, getDb, GUEST_USER_ID } from './local/context'
 import { stopSync } from './sync/manager'
 
 /**
@@ -18,4 +19,14 @@ export async function deleteAccount(userId: string): Promise<void> {
   await signOut()
   // Dexie closes this page's open connection when asked to delete, so this doesn't wait on it.
   await Dexie.delete(dbNameFor(userId))
+}
+
+/** Erases everything a guest saved on this device, which is the only place it is kept, and leaves guest mode. */
+export async function eraseGuestData(): Promise<void> {
+  // Running timers and small notes outside the database are kept per workout.
+  const ids = [GUEST_USER_ID, ...(await getDb().sessions.toCollection().primaryKeys())]
+  void notifyRestEnd(null)
+  await signOut()
+  await Dexie.delete(dbNameFor(GUEST_USER_ID))
+  for (const key of Object.keys(localStorage)) if (ids.some((id) => key.includes(id))) localStorage.removeItem(key)
 }

@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { BuddyProfile, Group, InvitePreview, PunishmentKind, ScheduleDay } from '../types/groups'
+import type { BlockedPerson, BuddyProfile, Group, InvitePreview, PunishmentKind, ScheduleDay } from '../types/groups'
 import { requestSync } from './sync/manager'
 import { unwrap } from './unwrap'
 
@@ -8,7 +8,7 @@ import { unwrap } from './unwrap'
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const res = await supabase.rpc(fn, args)
-  if (res.error?.code === 'PGRST202') throw new Error("Gym buddies aren't set up on the server yet (migration 20261227000100_groups.sql).")
+  if (res.error?.code === 'PGRST202') throw new Error("Gym buddies aren't fully set up on the server yet (migrations 20261227000100_groups.sql and 20261227000300_group_safety.sql).")
   return unwrap<T>(res)
 }
 
@@ -48,5 +48,10 @@ export const reviewReason = (id: string, userId: string, date: string, valid: bo
   call<null>('review_reason', { p_group: id, p_user: userId, p_date: date, p_valid: valid })
 /** I did my punishment for that day. */
 export const settlePunishment = (id: string, date: string) => call<null>('settle_punishment', { p_group: id, p_date: date })
+
+/** Neither of us sees the other in any group from now on, and they are out of the groups I run. */
+export const blockMember = (id: string, userId: string) => call<null>('block_member', { p_group: id, p_user: userId })
+export const listBlocked = () => call<BlockedPerson[]>('blocked_people')
+export const unblockMember = (userId: string) => call<null>('unblock_member', { p_user: userId })
 
 export const reportMember = (id: string, userId: string, reason: string) => call<null>('report_member', { p_group: id, p_user: userId, p_reason: reason })

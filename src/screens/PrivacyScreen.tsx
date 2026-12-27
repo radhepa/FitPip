@@ -1,19 +1,11 @@
-import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { InfoSection as Section } from '../components/InfoSection'
 import { PageHeader } from '../components/PageHeader'
 import { brand } from '../config/brand'
 import { SUGGEST_ENABLED } from '../config/features'
 
 /** Shown at /privacy: linked from sign-in, Settings and the App Store listing. Keep it true to the code. */
 const UPDATED = '27 December 2026'
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="card p-4">
-      <h2 className="mb-2 font-display text-lg font-extrabold">{title}</h2>
-      <div className="grid grid-cols-1 gap-2 text-sm">{children}</div>
-    </section>
-  )
-}
 
 export function PrivacyScreen() {
   return (
@@ -37,7 +29,7 @@ export function PrivacyScreen() {
           <p>If you turn on calorie tracking, we store your goal and food diary, including meals, portions and nutrients. Turning it off keeps your entries private and hides the diary.</p>
           <p>
             <strong>Gym buddies, if you use them:</strong> your groups, the schedule and punishment you post, your time zone, the reasons
-            you give for missed days, and any report you send about another member.
+            you give for missed days, who you block, and any report you send about another member.
           </p>
           <p><strong>Your avatar:</strong> the look you pick is stored with your settings, and people in your gym buddy groups see it.</p>
           <p>Ranks, badges and XP are worked out on your device from that data; nothing extra is collected for them.</p>
@@ -65,6 +57,9 @@ export function PrivacyScreen() {
             people are in it.
           </p>
           <p>
+            <strong>Blocking</strong> someone hides you from each other in every group. They aren't told.
+          </p>
+          <p>
             <strong>Leaving</strong> stops the sharing at once and deletes the schedule, reasons and punishments you posted there. If you report
             someone, the report (who sent it, who it is about, their name and punishment, and what you wrote) is kept so we can review it, even
             after a group or account is gone. The group isn't told.
@@ -78,8 +73,8 @@ export function PrivacyScreen() {
             Vercel forwards your search words or barcode to <strong>Open Food Facts</strong>. Your diary and account details stay out of the request.
           </p>
           <p>
-            <strong>ExerciseDB</strong> (oss.exercisedb.dev): when you search its library, your search words go to it, and exercise
-            pictures load from it. Nothing about you or your workouts is sent.
+            <strong>ExerciseDB</strong> (oss.exercisedb.dev): when you search its library, your search words go to it.
+            Nothing about you or your workouts is sent.
           </p>
           {SUGGEST_ENABLED && (
             <p>
@@ -106,9 +101,8 @@ export function PrivacyScreen() {
           <p>If this policy changes, the date above changes with it and the new version is posted here.</p>
           <p>
             Questions or requests:{' '}
-            <a className="font-semibold text-accent underline" href={brand.supportUrl} target="_blank" rel="noreferrer">
-              {brand.supportUrl.replace(/^https:\/\//, '')}
-            </a>
+            <a className="font-semibold break-words text-accent underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>, or see{' '}
+            <Link to="/support" className="font-semibold text-accent underline">Help and support</Link>.
           </p>
         </Section>
       </div>

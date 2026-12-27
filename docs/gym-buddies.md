@@ -43,7 +43,32 @@ without a valid reason costs the punishment that member chose for themselves.
 - Shared inside a group: display name, avatar, schedule, punishment, reasons, finished workouts (name, times, exercises,
   sets) and best lifts. **Never shared:** email, body weight, notes, calories, settings.
 - Guests have no account on the server, so they are asked to sign up first.
-- Anyone can leave or report a member; the owner can remove one (App Review guideline 1.2).
+- Anyone can leave, report a member or block one; the owner can remove one (App Review guideline 1.2).
+- **Rules:** making or joining a group means agreeing to the community rules at `/rules`.
+
+## Moderation
+
+Everything here is in `supabase/migrations/20261227000300_group_safety.sql`.
+
+- **Word filter** (`buddy.is_clean`): group names, display names, punishments, reasons and day labels with slurs, sexual
+  words, strong swearing or "kill yourself" are refused. Profile, workout and exercise names come from the synced log,
+  which must never be refused, so those are replaced when someone else reads them. It is a short English list of whole
+  words: it can't judge meaning, so reports still matter.
+- **Blocking** hides two people from each other in every group, whoever blocked whom. The blocked person is also removed
+  from groups the blocker runs and can't rejoin them. Undo it under **Blocked people** on the Buddies tab.
+- **Reports** land in `public.buddy_reports` (Supabase > Table Editor), kept even after a group or account is gone.
+  Act within 24 hours: that is what we tell Apple.
+- **Banning:** Supabase > Authentication > Users > the person > **Ban user**. They lose gym buddies at once. What they
+  wrote stays visible to their groups; **Delete user** removes that too.
+
+**Report alerts.** Reports are easy to miss without this. In Discord, make a private channel, then Channel settings >
+Integrations > Webhooks > New webhook > Copy URL. In Supabase > SQL Editor, run this with your URL:
+
+```sql
+select vault.create_secret('https://discord.com/api/webhooks/...', 'report_alert_url');
+```
+
+The message says only that a report is waiting, never who or what. Treat the URL as a password.
 
 ## The one thing not to break
 

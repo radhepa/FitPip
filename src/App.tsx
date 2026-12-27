@@ -22,9 +22,11 @@ import {
   ProfileScreen,
   ProgressScreen,
   ResetPasswordScreen,
+  RulesScreen,
   SessionDetailScreen,
   SettingsScreen,
   SuggestScreen,
+  SupportScreen,
   TemplateScreen,
   WeighInScreen,
   WelcomeScreen,
@@ -45,6 +47,8 @@ export default function App() {
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<ResetPasswordScreen />} />
               <Route path="/privacy" element={<PrivacyScreen />} />
+              <Route path="/rules" element={<RulesScreen />} />
+              <Route path="/support" element={<SupportScreen />} />
               <Route path="/join/:code" element={<JoinScreen />} />
               <Route element={<RequireAuth />}>
                 <Route path="welcome" element={<WelcomeScreen />} />

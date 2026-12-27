@@ -14,6 +14,8 @@ export interface PendingChange {
   rev: number
   at: string
   tries: number
+  /** Older server accepted all settings except the food diary preferences. */
+  caloriesDeferred?: boolean
   /** Set when the server refused this change for good. The row is skipped until retried or discarded. */
   error?: { message: string; code?: string; at: string }
 }
@@ -32,6 +34,7 @@ export class FitPipDB extends Dexie {
   declare sets: Table<RowTypes['sets'], string>
   declare week_plan_items: Table<RowTypes['week_plan_items'], string>
   declare body_weights: Table<RowTypes['body_weights'], string>
+  declare food_entries: Table<RowTypes['food_entries'], string>
   declare user_settings: Table<RowTypes['user_settings'], string>
   declare pending: Table<PendingChange, string>
   declare meta: Table<MetaEntry, string>
@@ -52,6 +55,7 @@ export class FitPipDB extends Dexie {
       pending: 'key, table, op',
       meta: 'key',
     })
+    this.version(2).stores({ food_entries: 'id, eaten_on' })
   }
 }
 

@@ -28,9 +28,9 @@ type Row = Record<string, unknown>
  */
 export async function runSync(db: FitPipDB, remote: Remote): Promise<SyncOutcome> {
   const outcome: SyncOutcome = { changed: false, pushed: 0, rejected: 0 }
-  await pull(db, remote, outcome)
+  const foodAvailable = await pull(db, remote, outcome)
   await setMeta(db, 'initialSyncDone', true)
-  await push(db, remote, outcome)
+  await push(db, remote, outcome, foodAvailable)
   return outcome
 }
 
@@ -64,11 +64,20 @@ async function takeOwnDelete(db: FitPipDB, key: string): Promise<boolean> {
 // ---------------------------------------------------------------------------------------------
 // Pull: server -> device
 
-async function pull(db: FitPipDB, remote: Remote, outcome: SyncOutcome): Promise<void> {
+async function pull(db: FitPipDB, remote: Remote, outcome: SyncOutcome): Promise<boolean> {
   if (await pullDeletions(db, remote)) outcome.changed = true
+  let foodAvailable = true
   for (const table of SYNC_TABLES) {
-    if (await pullTable(db, remote, table)) outcome.changed = true
+    try {
+      if (await pullTable(db, remote, table)) outcome.changed = true
+    } catch (e) {
+      // A pre-diary server must still sync workouts. Leave the diary cursor untouched:
+      // even a device with initialSyncDone will start this table at the beginning.
+      if (table !== 'food_entries' || !(e instanceof SyncFailure) || (e.code !== 'PGRST205' && e.code !== '42P01')) throw e
+      foodAvailable = false
+    }
   }
+  return foodAvailable
 }
 
 async function pullDeletions(db: FitPipDB, remote: Remote): Promise<boolean> {
@@ -126,7 +135,14 @@ async function applyRemoteRows(db: FitPipDB, table: TableName, raws: Row[]): Pro
         // Edited here and there: the later edit wins. Ours is pushed after this pull. At the same
         // instant the server's copy only wins if it is the same data (our own change coming back).
         if (local && (localIsNewer(local, row) || (sameInstant(local, row) && !sameData(local, row)))) continue
-        await db.pending.delete(pending.key)
+        // A newer edit from a pre-migration device can change units etc. without
+        // answering the diary question. Keep our answer queued in that case.
+        if (table === 'user_settings' && local?.calorie_tracking && row.calorie_tracking == null) {
+          row.calorie_tracking = local.calorie_tracking
+          if (local.calorie_goal != null) row.calorie_goal = local.calorie_goal
+        } else {
+          await db.pending.delete(pending.key)
+        }
       } else if (local && timeOf(local.updated_at as string) === timeOf(row.updated_at as string)) {
         continue // just our own change coming back
       }
@@ -200,8 +216,9 @@ async function applyRemoteDelete(db: FitPipDB, table: TableName, key: string): P
 // ---------------------------------------------------------------------------------------------
 // Push: device -> server
 
-async function push(db: FitPipDB, remote: Remote, outcome: SyncOutcome): Promise<void> {
-  const ready = (await db.pending.toArray()).filter((entry) => !entry.error)
+async function push(db: FitPipDB, remote: Remote, outcome: SyncOutcome, foodAvailable: boolean): Promise<void> {
+  const ready = (await db.pending.toArray()).filter((entry) =>
+    !entry.error && (foodAvailable || (entry.table !== 'food_entries' && !entry.caloriesDeferred)))
 
   // Deletions first, children before parents, so a later re-creation never trips over the old row.
   for (const table of [...SYNC_TABLES].reverse()) {
@@ -227,10 +244,31 @@ async function push(db: FitPipDB, remote: Remote, outcome: SyncOutcome): Promise
       if (row) payloads.set(entry.key, row)
       else await db.pending.delete(entry.key) // gone locally: nothing to send
     }
+    // Settings has one row per account. If the new columns aren't available yet,
+    // send the rest once. A local edit clears the flag and sends the new values.
+    let deferred = false
     await sendBatches(
       entries.filter((entry) => payloads.has(entry.key)),
-      (batch) => remote.upsert(table, batch.map((entry) => payloads.get(entry.key)!)),
       async (batch) => {
+        const rows = batch.map((entry) => payloads.get(entry.key)!)
+        if (table !== 'user_settings' || !rows[0].calorie_tracking) return remote.upsert(table, rows)
+        if (foodAvailable) {
+          try {
+            return await remote.upsert(table, rows)
+          } catch (e) {
+            if (!(e instanceof SyncFailure) || !['PGRST204', '42703'].includes(e.code ?? '') || !/calorie_/.test(e.message)) throw e
+          }
+        }
+        const { calorie_tracking: _choice, calorie_goal: _goal, ...rest } = rows[0]
+        if (!batch[0].caloriesDeferred) await remote.upsert(table, [rest])
+        deferred = true
+      },
+      async (batch) => {
+        if (deferred) {
+          const [sent] = batch
+          await db.pending.where('key').equals(sent.key).and((p) => p.rev === sent.rev).modify({ caloriesDeferred: true, isNew: false })
+          return
+        }
         outcome.pushed += await settle(db, batch)
       },
       async (entry, failure) => {

@@ -11,6 +11,7 @@ export class FakeServer {
   tables = Object.fromEntries(SYNC_TABLES.map((t) => [t, new Map<string, RawRow>()])) as Record<TableName, Map<string, RawRow>>
   tombstones: Tombstone[] = []
   online = true
+  calories = true
   /** Requests made, for asserting what was (not) sent. */
   calls: { op: string; table?: string; count?: number }[] = []
   /** Return a failure to refuse a row for good (or null to accept it). */
@@ -57,6 +58,7 @@ export class FakeServer {
 
   private fetchRows(table: TableName, { since, after, limit }: PageRequest): RawRow[] {
     this.assertOnline()
+    if (!this.calories && table === 'food_entries') throw new SyncFailure('permanent', 'Missing food_entries', 'PGRST205')
     this.calls.push({ op: 'fetch', table })
     const pk = PK[table]
     const ms = (v: unknown) => Date.parse(String(v))
@@ -81,6 +83,9 @@ export class FakeServer {
     // A request is all-or-nothing, like a SQL statement.
     const staged = new Map(this.tables[table])
     for (const row of rows) {
+      if (!this.calories && table === 'user_settings' && ('calorie_tracking' in row || 'calorie_goal' in row)) {
+        throw new SyncFailure('permanent', 'Unknown calorie_tracking column', 'PGRST204')
+      }
       const refused = this.rejectRow?.(table, row)
       if (refused) throw refused
       this.checkConstraints(table, row, staged)

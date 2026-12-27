@@ -12,15 +12,16 @@ export const DEFAULT_SETTINGS: UserSettings = {
   rest_seconds: REST_DEFAULT,
   compare_sex: null,
   display_name: null,
+  calorie_tracking: null,
+  calorie_goal: null,
 }
 
 export const MAX_DISPLAY_NAME = 40
 
 /**
- * Columns added with the profile. A saved row leaves them out until they have a value, so the rest
- * of the settings keep syncing to a database that hasn't had the profile update yet.
+ * Leave new columns out until set so existing preferences can sync before a migration.
  */
-const PROFILE_COLUMNS = ['compare_sex', 'display_name'] as const
+const OPTIONAL_COLUMNS = ['compare_sex', 'display_name', 'calorie_tracking', 'calorie_goal'] as const
 
 export async function getSettings(): Promise<UserSettings> {
   const row = await rowsOf('user_settings').get(getUserId())
@@ -34,6 +35,8 @@ export async function getSettings(): Promise<UserSettings> {
     rest_seconds: row.rest_seconds ?? REST_DEFAULT,
     compare_sex: row.compare_sex ?? null,
     display_name: row.display_name ?? null,
+    calorie_tracking: row.calorie_tracking ?? null,
+    calorie_goal: row.calorie_goal ?? null,
   }
 }
 
@@ -43,8 +46,8 @@ async function save(patch: Partial<UserSettings>): Promise<void> {
     const existing = await rowsOf('user_settings').get(userId)
     const now = nowIso()
     const row: StoredSettings = { ...DEFAULT_SETTINGS, user_id: userId, created_at: existing?.created_at ?? now, ...existing, ...patch, updated_at: now }
-    for (const column of PROFILE_COLUMNS) {
-      if (row[column] === null && !(existing && column in existing) && !(column in patch)) delete (row as Partial<StoredSettings>)[column]
+    for (const column of OPTIONAL_COLUMNS) {
+      if (row[column] === null && existing?.[column] == null && !(column in patch)) delete (row as Partial<StoredSettings>)[column]
     }
     await putRow('user_settings', row, { isNew: !existing })
   })
@@ -52,6 +55,13 @@ async function save(patch: Partial<UserSettings>): Promise<void> {
 
 export const saveWeightUnit = (unit: WeightUnit) => save({ weight_unit: unit })
 export const saveDistanceUnit = (unit: DistanceUnit) => save({ distance_unit: unit })
+
+export const saveCalorieTracking = (choice: 'on' | 'off') => save({ calorie_tracking: choice })
+
+export async function saveCalorieGoal(goal: number) {
+  if (!Number.isInteger(goal) || goal < 1 || goal > 99999) throw invalidError('Enter a whole number from 1 to 99,999.')
+  await save({ calorie_goal: goal })
+}
 
 /** Sets (or clears, with null) the goal weight, in the unit it was typed in. */
 export const saveGoalWeight = (goal: { weight: number; unit: WeightUnit } | null) =>

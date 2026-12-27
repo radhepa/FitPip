@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { DEFAULT_SETTINGS, getSettings, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../data/settings'
+import { DEFAULT_SETTINGS, getSettings, saveCalorieGoal, saveCalorieTracking, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../data/settings'
 import type { DistanceUnit, Sex, UserSettings, WeightUnit } from '../types/db'
 import { useAuth } from './useAuth'
 import { useDataVersion } from './useSyncStatus'
@@ -13,6 +13,11 @@ interface SettingsValue {
   /** Which strength standards lifts are ranked against; null until chosen. */
   compareSex: Sex | null
   displayName: string | null
+  /** Undefined until this account's settings have loaded. */
+  calorieTracking: UserSettings['calorie_tracking'] | undefined
+  calorieGoal: number | null
+  setCalorieTracking: (choice: 'on' | 'off') => Promise<void>
+  setCalorieGoal: (goal: number) => Promise<void>
   setUnit: (unit: WeightUnit) => Promise<void>
   setDistanceUnit: (unit: DistanceUnit) => Promise<void>
   setGoal: (goal: { weight: number; unit: WeightUnit } | null) => Promise<void>
@@ -29,6 +34,10 @@ const SettingsContext = createContext<SettingsValue>({
   restSeconds: DEFAULT_SETTINGS.rest_seconds,
   compareSex: null,
   displayName: null,
+  calorieTracking: undefined,
+  calorieGoal: null,
+  setCalorieTracking: noop,
+  setCalorieGoal: noop,
   setUnit: noop,
   setDistanceUnit: noop,
   setGoal: noop,
@@ -41,13 +50,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth()
   const userId = session?.user.id
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS)
+  const [loadedFor, setLoadedFor] = useState<string>()
   const dataVersion = useDataVersion()
 
   useEffect(() => {
     if (!userId) return
     let active = true
     getSettings()
-      .then((s) => active && setSettings(s))
+      .then((s) => {
+        if (!active) return
+        setSettings(s)
+        setLoadedFor(userId)
+      })
       .catch(() => {}) // keep the defaults if settings can't be read
     return () => {
       active = false
@@ -78,6 +92,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     restSeconds: settings.rest_seconds,
     compareSex: settings.compare_sex,
     displayName: settings.display_name,
+    calorieTracking: userId && loadedFor === userId ? settings.calorie_tracking : undefined,
+    calorieGoal: settings.calorie_goal,
+    setCalorieTracking: (choice) => change({ calorie_tracking: choice }, () => saveCalorieTracking(choice)),
+    setCalorieGoal: (goal) => change({ calorie_goal: goal }, () => saveCalorieGoal(goal)),
     setCompareSex: (sex) => change({ compare_sex: sex }, () => saveCompareSex(sex)),
     setDisplayName: (name) =>
       change({ display_name: name.replace(/\s+/g, ' ').trim() || null }, async () => {

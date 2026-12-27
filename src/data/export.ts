@@ -1,6 +1,6 @@
 import { brand } from '../config/brand'
 import { localDateIso } from '../lib/bodyWeight'
-import { weighInsCsv, workoutsCsv } from '../lib/exportCsv'
+import { foodCsv, weighInsCsv, workoutsCsv } from '../lib/exportCsv'
 import type { WeightUnit } from '../types/db'
 import { listBodyWeights } from './bodyWeights'
 import { listExercises } from './exercises'
@@ -26,6 +26,11 @@ export async function exportWorkouts(unit: WeightUnit): Promise<ExportFile> {
 /** Every weigh-in, for a spreadsheet. */
 export async function exportWeighIns(): Promise<ExportFile> {
   return { name: `${slug}-weigh-ins-${stamp()}.csv`, type: 'text/csv', text: weighInsCsv(await listBodyWeights()) }
+}
+
+export async function exportFood(): Promise<ExportFile> {
+  const foods = await getDb().food_entries.orderBy('eaten_on').toArray()
+  return { name: `${slug}-food-${stamp()}.csv`, type: 'text/csv', text: foodCsv(foods) }
 }
 
 /** Everything on this device, table by table, as one JSON file (a full copy to keep). */

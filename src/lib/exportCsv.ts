@@ -1,5 +1,5 @@
 // Your data as spreadsheet files (CSV). Pure: the caller reads the rows and saves the text.
-import type { BegunSession, BodyWeight, Exercise, SetRow, WeightUnit } from '../types/db'
+import type { BegunSession, BodyWeight, Exercise, FoodEntry, SetRow, WeightUnit } from '../types/db'
 import { localDateIso } from './bodyWeight'
 import { sessionTitle } from './format'
 
@@ -62,4 +62,11 @@ export function weighInsCsv(weights: BodyWeight[]): string {
   const rows: (string | number | null)[][] = [['Date', 'Weight', 'Unit', 'Note']]
   for (const w of [...weights].sort((a, b) => a.measured_on.localeCompare(b.measured_on))) rows.push([w.measured_on, w.weight, w.unit, w.note])
   return csv(rows)
+}
+
+export function foodCsv(foods: FoodEntry[]): string {
+  return csv([
+    ['Date', 'Meal', 'Food', 'Brand', 'Serving', 'Servings', 'kcal per serving', 'Protein (g) per serving', 'Carbs (g) per serving', 'Fat (g) per serving', 'Source', 'External ID'],
+    ...foods.map((f) => [f.eaten_on, f.meal, f.name, f.brand, f.serving, f.servings, f.kcal, f.protein, f.carbs, f.fat, f.source, f.external_id]),
+  ])
 }

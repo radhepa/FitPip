@@ -134,6 +134,35 @@ export interface UserSettings {
   compare_sex: Sex | null
   /** Name shown on the profile. */
   display_name: string | null
+  calorie_tracking: 'on' | 'off' | null
+  calorie_goal: number | null
+}
+
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const
+export type Meal = (typeof MEALS)[number]
+
+/** A snapshot of one serving. Missing macros are unknown, not zero. */
+export interface Food {
+  name: string
+  brand: string | null
+  serving: string
+  kcal: number
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+  source: 'quick' | 'custom' | 'usda' | 'off'
+  external_id: string | null
+}
+
+export interface FoodEntry extends Food {
+  id: string
+  user_id: string
+  /** Local calendar date, YYYY-MM-DD. */
+  eaten_on: string
+  meal: Meal
+  servings: number
+  created_at: string
+  updated_at: string
 }
 
 /** One weigh-in. Kept in the unit it was entered in. */

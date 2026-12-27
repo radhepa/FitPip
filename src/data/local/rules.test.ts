@@ -131,11 +131,11 @@ describe('weigh-ins', () => {
 describe('settings', () => {
   it('starts with defaults, then remembers each change', async () => {
     device()
-    expect(await getSettings()).toEqual({ weight_unit: 'lb', distance_unit: 'mi', goal_weight: null, goal_weight_unit: null, rest_seconds: 90, compare_sex: null, display_name: null })
+    expect(await getSettings()).toEqual({ weight_unit: 'lb', distance_unit: 'mi', goal_weight: null, goal_weight_unit: null, rest_seconds: 90, compare_sex: null, display_name: null, calorie_tracking: null, calorie_goal: null })
     await saveWeightUnit('kg')
     await saveDistanceUnit('km')
     await saveGoalWeight({ weight: 75, unit: 'kg' })
-    expect(await getSettings()).toEqual({ weight_unit: 'kg', distance_unit: 'km', goal_weight: 75, goal_weight_unit: 'kg', rest_seconds: 90, compare_sex: null, display_name: null })
+    expect(await getSettings()).toEqual({ weight_unit: 'kg', distance_unit: 'km', goal_weight: 75, goal_weight_unit: 'kg', rest_seconds: 90, compare_sex: null, display_name: null, calorie_tracking: null, calorie_goal: null })
     await saveGoalWeight(null)
     expect((await getSettings()).goal_weight).toBeNull()
   })

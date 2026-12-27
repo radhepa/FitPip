@@ -1,6 +1,6 @@
-import type { BodyWeight, Exercise, Session, SetRow, Template, TemplateExercise, UserSettings, WeekPlanItem } from '../../types/db'
+import type { BodyWeight, Exercise, FoodEntry, Session, SetRow, Template, TemplateExercise, UserSettings, WeekPlanItem } from '../../types/db'
 
-/** The settings row as stored (the app itself only reads the four preference fields). */
+/** The settings row as stored. */
 export type StoredSettings = UserSettings & { user_id: string; created_at: string; updated_at: string }
 
 export interface RowTypes {
@@ -11,6 +11,7 @@ export interface RowTypes {
   sets: SetRow
   week_plan_items: WeekPlanItem
   body_weights: BodyWeight
+  food_entries: FoodEntry
   user_settings: StoredSettings
 }
 
@@ -28,6 +29,7 @@ export const SYNC_TABLES = [
   'week_plan_items',
   'body_weights',
   'user_settings',
+  'food_entries',
 ] as const
 
 export type TableName = (typeof SYNC_TABLES)[number]
@@ -44,6 +46,7 @@ export const PK: Record<TableName, 'id' | 'user_id'> = {
   sets: 'id',
   week_plan_items: 'id',
   body_weights: 'id',
+  food_entries: 'id',
   user_settings: 'user_id',
 }
 
@@ -55,7 +58,8 @@ const TIMESTAMP_COLUMNS = ['created_at', 'updated_at', 'started_at', 'ended_at']
 const NUMERIC_COLUMNS: Partial<Record<TableName, readonly string[]>> = {
   sets: ['weight', 'rpe', 'distance_m'],
   body_weights: ['weight'],
-  user_settings: ['goal_weight'],
+  food_entries: ['servings', 'kcal', 'protein', 'carbs', 'fat'],
+  user_settings: ['goal_weight', 'calorie_goal'],
 }
 
 /** Milliseconds since the epoch (0 when missing), whatever ISO flavour the string is in. */

@@ -1,24 +1,29 @@
 import { useState } from 'react'
 import { MAX_DISPLAY_NAME } from '../data/settings'
 import { errorMessage } from '../data/unwrap'
+import { useAuth } from '../hooks/useAuth'
 import { useSettings } from '../hooks/useSettings'
 import type { Sex } from '../types/db'
+import { Avatar } from './avatar/Avatar'
+import { AvatarEditor } from './avatar/AvatarEditor'
 import { Button } from './Button'
 import { SEX_OPTIONS } from './ProfileSetupCard'
 import { Sheet } from './Sheet'
 
-/** Name on the profile and which strength standards lifts are ranked against. */
+/** Avatar and name on the profile, and which strength standards lifts are ranked against. */
 export function ProfileEditSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   // Mounted only while open, so the form starts from the saved values every time.
   return open ? <EditForm onClose={onClose} /> : null
 }
 
 function EditForm({ onClose }: { onClose: () => void }) {
-  const { displayName, compareSex, setDisplayName, setCompareSex } = useSettings()
+  const { session } = useAuth()
+  const { avatar, displayName, compareSex, setDisplayName, setCompareSex } = useSettings()
   const [name, setName] = useState(displayName ?? '')
   const [sex, setSex] = useState<Sex | null>(compareSex)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [pickingAvatar, setPickingAvatar] = useState(false)
 
   async function save() {
     setSaving(true)
@@ -34,6 +39,9 @@ function EditForm({ onClose }: { onClose: () => void }) {
     }
   }
 
+  // Takes this sheet's place, then comes back to it with whatever was typed.
+  if (pickingAvatar) return <AvatarEditor onClose={() => setPickingAvatar(false)} />
+
   return (
     <Sheet
       open
@@ -45,6 +53,12 @@ function EditForm({ onClose }: { onClose: () => void }) {
         </Button>
       }
     >
+      <div className="mb-5 flex items-center gap-4">
+        <Avatar config={avatar} seed={session?.user.id ?? ''} size={72} />
+        <Button size="sm" onClick={() => setPickingAvatar(true)}>
+          Change avatar
+        </Button>
+      </div>
       <label className="block">
         <span className="mb-1.5 block text-sm font-extrabold">Name</span>
         <input className="field" value={name} maxLength={MAX_DISPLAY_NAME} autoComplete="nickname" placeholder="What should Pip call you?" onChange={(e) => setName(e.target.value)} />

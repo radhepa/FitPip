@@ -1,0 +1,51 @@
+@layer components {
+/* Without animation (small, still or reduced motion) every part rests in the pose written here. */
+.avatar { display: block; flex: none; }
+/* Presses land on the outer element: a press on an eye that is then redrawn would lose the click of the link around it. */
+.avatar-body { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 91%; pointer-events: none; }
+.avatar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.avatar-look, .avatar-blink { position: absolute; inset: 0; transform-origin: 53% 49%; }
+.avatar-happy .avatar-body { transform: rotate(-5deg); }
+.avatar-resting .avatar-body { transform: scale(1.03, .95); }
+.avatar-resting .avatar-look { transform: translate(-2%, 4%); }
+
+/* Phases differ per avatar, and the periods don't share a beat. */
+.avatar-live .avatar-body { animation: avatar-breathe 4.2s ease-in-out var(--phase) infinite; }
+.avatar-live .avatar-look { animation: avatar-glance 11s cubic-bezier(.5, 0, .1, 1) var(--phase) infinite; }
+.avatar-live .avatar-blink { animation: avatar-blink 5.3s linear var(--phase) infinite; }
+.avatar-live.avatar-happy .avatar-body { animation: avatar-sway 1.8s ease-in-out var(--phase) infinite; }
+.avatar-live.avatar-resting .avatar-body { animation: avatar-doze 6s ease-in-out var(--phase) infinite; }
+.avatar-live:is(.avatar-happy, .avatar-resting) :is(.avatar-look, .avatar-blink) { animation: none; }
+.avatar[data-paused] * { animation-play-state: paused !important; }
+
+/* Editor. */
+.avatar-stage { position: relative; display: grid; place-items: center; border: 1px solid var(--card-border); border-radius: 1.25rem; padding: .5rem; background: var(--grad-hero); }
+.avatar-tabs button { padding: 0; min-height: 2.75rem; }
+.avatar-option {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  min-width: 0;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  padding: .5rem .125rem .4rem;
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.avatar-option[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-text); }
+
+@keyframes avatar-breathe { 50% { transform: scale(1.018, .975); } }
+@keyframes avatar-sway { 0%, 100% { transform: rotate(-5deg); } 25%, 75% { transform: translateY(-5%) rotate(0deg); } 50% { transform: rotate(5deg); } }
+@keyframes avatar-doze { 0%, 100% { transform: scale(1.03, .95); } 50% { transform: scale(1, .99); } }
+@keyframes avatar-glance {
+  0%, 34%, 78%, 100% { transform: none; }
+  38%, 52% { transform: translate(calc(var(--reach) * -1), 1%); }
+  56%, 66% { transform: translate(2%, -3%); }
+}
+@keyframes avatar-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .avatar, .avatar * { animation: none !important; } }
+}

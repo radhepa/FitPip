@@ -74,7 +74,7 @@ function HowItWorks() {
   return (
     <section className="card card-hero p-5">
       <div className="mb-4 flex justify-center gap-4" aria-hidden="true">
-        {EXAMPLE.map((m) => <BuddyCircle key={m.id} member={{ user_id: m.id, name: m.name, is_me: false }} status={m.status} size={56} />)}
+        {EXAMPLE.map((m) => <BuddyCircle key={m.id} member={{ user_id: m.id, name: m.name, is_me: false, avatar: null }} status={m.status} size={56} />)}
       </div>
       <h2 className="text-center font-display text-2xl leading-tight font-extrabold">It’s harder to skip when your friends can see</h2>
       <ol className="m-0 mt-4 grid list-none grid-cols-1 gap-3 p-0">

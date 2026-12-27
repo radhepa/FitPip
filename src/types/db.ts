@@ -1,5 +1,7 @@
 // Hand-written row types. Keep in sync with supabase/migrations/.
 
+import type { AvatarConfig } from '../lib/avatar.ts'
+
 export const MUSCLES = [
   'chest',
   'front_delts',
@@ -136,6 +138,8 @@ export interface UserSettings {
   display_name: string | null
   calorie_tracking: 'on' | 'off' | null
   calorie_goal: number | null
+  /** The chosen avatar; null shows the default for the user id. */
+  avatar: AvatarConfig | null
 }
 
 export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const

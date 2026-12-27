@@ -2,9 +2,11 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../../lib/format'
 import { dateMs } from '../../lib/bodyWeight'
-import { initials, personColor, STATUS_LABEL, type CircleStatus } from '../../lib/groups'
+import { parseAvatar } from '../../lib/avatar'
+import { STATUS_LABEL, type CircleStatus } from '../../lib/groups'
 import { WEEKDAY_SHORT } from '../../lib/weekPlan'
 import type { GroupDay, GroupMember } from '../../types/groups'
+import { Avatar } from '../avatar/Avatar'
 import { AlertIcon, CalendarIcon, CategoryIcon, ChatIcon, CheckIcon, MinusIcon, MoonIcon, PencilIcon } from '../icons'
 
 const MARK: Record<CircleStatus, ReactNode> = {
@@ -22,17 +24,17 @@ const MARK: Record<CircleStatus, ReactNode> = {
 }
 
 interface CircleProps {
-  member: Pick<GroupMember, 'user_id' | 'name' | 'is_me'>
+  member: Pick<GroupMember, 'user_id' | 'name' | 'is_me' | 'avatar'>
   status: CircleStatus
   /** 36 to 72. */
   size?: number
 }
 
-/** A person: their initials in their colour. The ring and the small icon both say how their day is going. */
+/** A person: their avatar. The ring and the small icon both say how their day is going. */
 export function BuddyCircle({ member, status, size = 48 }: CircleProps) {
   return (
     <span className="buddy-circle" data-status={status} style={{ '--size': `${size}px` } as CSSProperties} role="img" aria-label={`${member.is_me ? 'You' : member.name}: ${STATUS_LABEL[status]}`}>
-      <span className="buddy-face" style={{ '--tint': personColor(member.user_id) } as CSSProperties}>{initials(member.name)}</span>
+      <span className="buddy-face"><Avatar config={parseAvatar(member.avatar)} seed={member.user_id} size={Math.round(size * 0.74)} /></span>
       <span className="buddy-mark" aria-hidden="true">{MARK[status]}</span>
     </span>
   )

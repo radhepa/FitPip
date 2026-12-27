@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { DEFAULT_SETTINGS, getSettings, saveCalorieGoal, saveCalorieTracking, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../data/settings'
+import { DEFAULT_SETTINGS, getSettings, saveAvatar, saveCalorieGoal, saveCalorieTracking, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../data/settings'
+import type { AvatarConfig } from '../lib/avatar'
 import type { DistanceUnit, Sex, UserSettings, WeightUnit } from '../types/db'
 import { useAuth } from './useAuth'
 import { useDataVersion } from './useSyncStatus'
@@ -18,12 +19,15 @@ interface SettingsValue {
   calorieGoal: number | null
   setCalorieTracking: (choice: 'on' | 'off') => Promise<void>
   setCalorieGoal: (goal: number) => Promise<void>
+  /** The chosen avatar; null means the default for the user id. */
+  avatar: AvatarConfig | null
   setUnit: (unit: WeightUnit) => Promise<void>
   setDistanceUnit: (unit: DistanceUnit) => Promise<void>
   setGoal: (goal: { weight: number; unit: WeightUnit } | null) => Promise<void>
   setRestSeconds: (seconds: number) => Promise<void>
   setCompareSex: (sex: Sex) => Promise<void>
   setDisplayName: (name: string) => Promise<void>
+  setAvatar: (avatar: AvatarConfig) => Promise<void>
 }
 
 const noop = async () => {}
@@ -38,12 +42,14 @@ const SettingsContext = createContext<SettingsValue>({
   calorieGoal: null,
   setCalorieTracking: noop,
   setCalorieGoal: noop,
+  avatar: null,
   setUnit: noop,
   setDistanceUnit: noop,
   setGoal: noop,
   setRestSeconds: noop,
   setCompareSex: noop,
   setDisplayName: noop,
+  setAvatar: noop,
 })
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
@@ -96,6 +102,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     calorieGoal: settings.calorie_goal,
     setCalorieTracking: (choice) => change({ calorie_tracking: choice }, () => saveCalorieTracking(choice)),
     setCalorieGoal: (goal) => change({ calorie_goal: goal }, () => saveCalorieGoal(goal)),
+    avatar: settings.avatar,
+    setAvatar: (avatar) => change({ avatar }, () => saveAvatar(avatar)),
     setCompareSex: (sex) => change({ compare_sex: sex }, () => saveCompareSex(sex)),
     setDisplayName: (name) =>
       change({ display_name: name.replace(/\s+/g, ' ').trim() || null }, async () => {

@@ -755,12 +755,7 @@ button:focus-visible,
     place-items: center;
     overflow: hidden;
     border-radius: inherit;
-    background: color-mix(in oklab, var(--tint) 42%, var(--color-surface));
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: calc(var(--size) * .31);
-    font-weight: 750;
-    line-height: 1;
+    background: var(--color-surface-2);
   }
   .buddy-mark {
     position: absolute;

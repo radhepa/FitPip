@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WeekPlanItem } from '../types/db'
 import type { DayStatus, Group, GroupMember } from '../types/groups'
-import { groupSummary, initials, inviteCodeFrom, memberStatus, myTodos, personColor, scheduleFromPlan } from './groups'
+import { groupSummary, inviteCodeFrom, memberStatus, myTodos, scheduleFromPlan } from './groups'
 import { clearPendingInvite, markInviteShown, pendingInvite, savePendingInvite } from './pendingInvite'
 
 const member = (name: string, status: DayStatus | null, more: Partial<GroupMember> = {}): GroupMember =>
@@ -86,11 +86,4 @@ describe('status', () => {
     expect(myTodos(group([me('owed'), member('B', 'waiting')]))).toEqual(['You owe one: Buy the coffees', 'B gave a reason. Is it fair?'])
     expect(myTodos(group([me('waiting'), member('B', 'done')]))).toEqual([])
   })
-})
-
-it('makes initials and a steady colour', () => {
-  expect(initials(' sam  de okafor ')).toBe('SO')
-  expect(initials('Élodie')).toBe('É')
-  expect(initials('  ')).toBe('?')
-  expect(personColor('user-1')).toBe(personColor('user-1'))
 })

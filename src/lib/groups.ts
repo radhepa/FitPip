@@ -1,6 +1,5 @@
 import type { DayStatus, Group, GroupDay, GroupMember, ScheduleDay } from '../types/groups'
 import type { WeekPlanItem } from '../types/db'
-import { CATEGORY_INFO, CATEGORY_ORDER } from './activity'
 import { countOf } from './format'
 import { combinedName, entriesForDay, WEEK_ORDER, type Lookup } from './weekPlan'
 
@@ -77,18 +76,4 @@ export function scheduleFromPlan(items: WeekPlanItem[], lookup: Lookup): Schedul
     const entries = entriesForDay(items, weekday, lookup)
     return entries.length > 0 ? [{ weekday, label: combinedName(entries).slice(0, LIMITS.label).trim() || null }] : []
   })
-}
-
-/** "Sam Okafor" -> "SO". */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/)
-  const first = (word: string | undefined) => [...(word ?? '')][0] ?? ''
-  return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : '')).toUpperCase() || '?'
-}
-
-/** A colour that stays the same for a person everywhere. */
-export function personColor(userId: string): string {
-  let hash = 0
-  for (const char of userId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return CATEGORY_INFO[CATEGORY_ORDER[hash % CATEGORY_ORDER.length]].color
 }

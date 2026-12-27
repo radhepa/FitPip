@@ -39,6 +39,7 @@ export function PrivacyScreen() {
             <strong>Gym buddies, if you use them:</strong> your groups, the schedule and punishment you post, your time zone, the reasons
             you give for missed days, and any report you send about another member.
           </p>
+          <p><strong>Your avatar:</strong> the look you pick is stored with your settings, and people in your gym buddy groups see it.</p>
           <p>Ranks, badges and XP are worked out on your device from that data; nothing extra is collected for them.</p>
         </Section>
 

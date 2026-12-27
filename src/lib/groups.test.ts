@@ -6,10 +6,13 @@ import { clearPendingInvite, markInviteShown, pendingInvite, savePendingInvite }
 
 const member = (name: string, status: DayStatus | null, more: Partial<GroupMember> = {}): GroupMember =>
   ({
-    user_id: name, name, avatar: null, is_owner: false, is_me: false, ready: true, schedule: [], punishment_kind: 'dare', punishment: 'Buy the coffees',
-    days: status ? [{ date: '2026-12-26', status: 'done', label: null, reason: null, reviewed_by: null }, { date: '2026-12-27', status, label: null, reason: null, reviewed_by: null }] : [],
+    user_id: name, name, avatar: null, is_owner: false, is_me: false, ready: true, schedule: [{ weekday: 0, label: null }], punishment_kind: 'dare', punishment: 'Buy the coffees',
+    days: status ? [
+      { date: '2026-12-26', status: 'done', label: null, reason: null, reviewed_by: null, punishment: null },
+      { date: '2026-12-27', status, label: null, reason: null, reviewed_by: null, punishment: 'Buy the coffees' },
+    ] : [],
     ...more,
-  }) as GroupMember
+  })
 const group = (members: GroupMember[], status: Group['status'] = 'active'): Group => ({ id: 'g', name: 'Crew', status, invite_code: 'ABCD', members })
 
 describe('inviteCodeFrom', () => {
@@ -66,6 +69,23 @@ describe('scheduleFromPlan', () => {
 })
 
 describe('status', () => {
+  it('shows the roster without guessing when hidden members start or how many are done', () => {
+    const hidden = { schedule: [], punishment: null, punishment_kind: null }
+    const other = member('A', null, hidden)
+    const crew = group([other, member('Me', null, { ...hidden, is_me: true, ready: false })])
+    expect(memberStatus(crew, other)).toBe('joined')
+    expect(groupSummary(crew)).toBe('Getting set up')
+    expect(myTodos(crew)).toEqual(['Post your schedule and choose your punishment'])
+  })
+  it('uses the debts from each day, naming a punishment only if all debts match', () => {
+    const me = member('Me', 'owed', { is_me: true, punishment: 'Sing' })
+    const crew = group([me])
+    expect(myTodos(crew)).toEqual(['You owe one: Buy the coffees'])
+    me.days[0] = { ...me.days[0], status: 'missed', punishment: 'Buy the coffees' }
+    expect(myTodos(crew)).toEqual(['You owe this 2 times: Buy the coffees'])
+    me.days[0].punishment = 'Jump'
+    expect(myTodos(crew)).toEqual(['You owe 2 punishments'])
+  })
   it('uses a member’s own last day, and says why there is none', () => {
     expect(memberStatus(group([]), member('A', 'planned'))).toBe('planned')
     expect(memberStatus(group([]), member('A', null))).toBe('tomorrow')

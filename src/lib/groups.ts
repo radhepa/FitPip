@@ -34,15 +34,16 @@ export const STATUS_LABEL: Record<CircleStatus, string> = {
 }
 
 /** Someone's status right now. Their last day is their own today, whatever the date is on this phone. */
-export function memberStatus(group: Pick<Group, 'status'>, member: Pick<GroupMember, 'ready' | 'days'>): CircleStatus {
+export function memberStatus(group: Pick<Group, 'status'>, member: Pick<GroupMember, 'ready' | 'schedule' | 'days'>): CircleStatus {
   if (group.status === 'forming') return 'joined'
   if (!member.ready) return 'setup'
-  return member.days.at(-1)?.status ?? 'tomorrow'
+  return member.days.at(-1)?.status ?? (member.schedule.length ? 'tomorrow' : 'joined')
 }
 
 /** One line about the group today: "2 of 4 done today". */
 export function groupSummary(group: Group): string {
   if (group.status === 'forming') return `${countOf(group.members.length, 'person', 'people')} in, not started yet`
+  if (group.members.some((m) => m.is_me && !m.ready)) return 'Getting set up'
   const statuses = group.members.map((m) => memberStatus(group, m))
   const due = statuses.filter((s) => !['setup', 'tomorrow', 'rest', 'excused'].includes(s)).length
   const done = statuses.filter((s) => s === 'done').length
@@ -62,12 +63,18 @@ export function myTodos(group: Group): string[] {
   const me = group.members.find((m) => m.is_me)
   if (group.status !== 'active' || !me) return []
   if (!me.ready) return ['Post your schedule and choose your punishment']
-  const owed = owedDays(me).length
+  const owed = owedDays(me)
   const reviews = reasonsToReview(group)
-  return [
-    ...(owed > 0 ? [`You owe ${owed === 1 ? 'one' : `this ${owed} times`}: ${me.punishment}`] : []),
-    ...(reviews.length === 1 ? [`${reviews[0].member.name} gave a reason. Is it fair?`] : reviews.length > 1 ? [`${reviews.length} reasons are waiting for a decision`] : []),
-  ]
+  const todos: string[] = []
+  if (owed.length) {
+    const punishment = owed[0].punishment
+    todos.push(punishment && owed.every((d) => d.punishment === punishment)
+      ? `You owe ${owed.length === 1 ? 'one' : `this ${owed.length} times`}: ${punishment}`
+      : `You owe ${countOf(owed.length, 'punishment')}`)
+  }
+  if (reviews.length === 1) todos.push(`${reviews[0].member.name} gave a reason. Is it fair?`)
+  if (reviews.length > 1) todos.push(`${reviews.length} reasons are waiting for a decision`)
+  return todos
 }
 
 /** The week plan as a schedule to post: each planned day, named after what is on it. */

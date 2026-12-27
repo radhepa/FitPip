@@ -29,8 +29,10 @@ export interface GroupDay {
   date: string
   status: DayStatus
   label: string | null
+  /** The punishment in force that day for missed, waiting, owed and settled days. */
+  punishment: string | null
   reason: string | null
-  /** Who accepted or turned down the reason. */
+  /** Who accepted or turned down the reason, unless their account was deleted. */
   reviewed_by: string | null
 }
 
@@ -43,6 +45,7 @@ export interface GroupMember {
   is_me: boolean
   /** False until they have posted a schedule and chosen a punishment. */
   ready: boolean
+  /** In an active group, other members' schedules, punishments and days stay empty until I commit. */
   schedule: ScheduleDay[]
   punishment_kind: PunishmentKind | null
   punishment: string | null

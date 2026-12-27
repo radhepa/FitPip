@@ -41,7 +41,7 @@ export function ActiveGroup({ group, me, onChanged }: { group: Group; me: GroupM
             {myDebts.map((day) => (
               <div key={day.date} className="card p-4">
                 <p className="text-sm text-muted">{day.status === 'owed' ? 'Your reason was turned down' : 'No workout logged'} · {dayName(day)}</p>
-                <p className="mt-1 font-extrabold break-words">{me.punishment}</p>
+                <p className="mt-1 font-extrabold break-words">{day.punishment}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="primary" className="flex-1" disabled={busy} onClick={() => act(() => settlePunishment(group.id, day.date))}>I did it</Button>
                   {day.status === 'missed' && <Button size="sm" className="flex-1" disabled={busy} onClick={() => setReasonFor(day)}>I had a reason</Button>}
@@ -90,7 +90,7 @@ export function ActiveGroup({ group, me, onChanged }: { group: Group; me: GroupM
             {theirDebts.map(({ member, day }) => (
               <li key={`${member.user_id}-${day.date}`} className="py-3">
                 <p className="text-sm text-muted"><strong className="text-text">{member.name}</strong> · {dayName(day)}</p>
-                <p className="font-bold break-words">{member.punishment}</p>
+                <p className="font-bold break-words">{day.punishment}</p>
               </li>
             ))}
           </ul>

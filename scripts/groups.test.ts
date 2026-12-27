@@ -93,6 +93,108 @@ async function pair() {
   return { id, code }
 }
 
+it('publishes the chosen name immediately, ignores stale uploads and follows later profile edits', async () => {
+  for (const user of [alice, bob]) {
+    await signIn(user)
+    await db.exec("insert into user_settings(display_name, weight_unit) values ('Private', 'kg')")
+  }
+  await signIn(alice)
+  const id = await create('Crew', ' Al ')
+  expect(await sql("updated_at >= '2025-03-01T12:00:00.001Z' from user_settings")).toBe(true)
+  const code = (await group(id)).invite_code
+  now('2025-03-01T12:05Z')
+  await signIn(bob)
+  expect((await preview(code)).invited_by).toBe('Al')
+  await join(code, ' Bobby ')
+  expect(await sql(`display_name from user_settings where weight_unit = 'kg'
+    and updated_at > '2025-03-01T12:00Z' and modified_at > '2025-03-01T12:00Z'`)).toBe('Bobby')
+  await signIn(alice)
+  expect((await group(id)).members.map(m => m.name)).toEqual(['Al', 'Bobby'])
+
+  now('2025-03-01T12:10Z')
+  await signIn(bob)
+  await db.exec(`insert into user_settings(display_name, updated_at) values ('Private', '2025-03-01T12:03Z')
+    on conflict (user_id) do update set display_name = excluded.display_name, updated_at = excluded.updated_at`)
+  await signIn(alice)
+  expect((await buddy(id)).member.name).toBe('Bobby')
+  await signIn(bob)
+  await db.exec("update user_settings set display_name = 'Rob'")
+  await signIn(alice)
+  expect((await groups())[0].members[1].name).toBe('Rob')
+})
+
+it('creates a synced profile name even without a settings row', async () => {
+  const { id } = await pair()
+  expect(await sql('display_name from user_settings')).toBe('Alice')
+  await signIn(bob)
+  expect(await sql('display_name from user_settings')).toBe('Bob')
+  expect((await group(id)).members.map(m => m.name)).toEqual(['Alice', 'Bob'])
+})
+
+it('returns only the active roster until I post a commitment in that group', async () => {
+  const { id } = await pair()
+  await save(id)
+  await start(id)
+  now('2025-03-03T12:00Z')
+  await reason(id, '2025-03-02')
+  const aliceProfile = (await group(id)).members[0]
+  expect(aliceProfile.days[0].reason).toBe('Sick')
+  await signIn(bob)
+  await save(await create('Another group', 'Bob'))
+  const roster = [
+    { ...aliceProfile, is_me: false, schedule: [], punishment_kind: null, punishment: null, days: [] },
+    { user_id: bob, name: 'Bob', avatar: null, is_me: true, is_owner: false, ready: false,
+      schedule: [], punishment_kind: null, punishment: null, days: [] },
+  ]
+  expect((await group(id)).members).toEqual(roster)
+  expect((await groups())[0].members).toEqual(roster)
+  await save(id)
+  expect((await group(id)).members[0]).toEqual({ ...aliceProfile, is_me: false })
+  expect((await groups())[0].members[0]).toEqual({ ...aliceProfile, is_me: false })
+})
+
+it('keeps decisions but removes the reviewer id when their account is deleted', async () => {
+  const { id } = await pair()
+  await start(id)
+  await save(id)
+  now('2025-03-04T12:00Z')
+  await reason(id, '2025-03-02')
+  await reason(id, '2025-03-03')
+  await signIn(bob)
+  await save(id)
+  await review(id, '2025-03-02')
+  await review(id, '2025-03-03', false)
+  await sql('delete_my_account()')
+  await signIn(alice)
+  expect((await group(id)).members[0].days.slice(0, 2).map(d => [d.status, d.reviewed_by])).toEqual([
+    ['excused', null], ['owed', null],
+  ])
+  await db.exec('reset role')
+  expect(await sql('count(reviewed_by) from buddy.responses')).toBe(0)
+})
+
+it('keeps the punishment from each missed day through edits, review and settlement', async () => {
+  const { id } = await pair()
+  await start(id)
+  await save(id)
+  now('2025-03-03T12:00Z')
+  await save(id, daily, 'UTC', 'custom', 'Jump')
+  const days = async () => (await group(id)).members[0].days
+  expect((await days())[0]).toMatchObject({ status: 'missed', punishment: 'Sing' })
+  now('2025-03-05T12:00Z')
+  await reason(id, '2025-03-03')
+  await signIn(bob)
+  await save(id)
+  expect((await days()).slice(0, 3).map(d => [d.status, d.punishment])).toEqual([
+    ['missed', 'Sing'], ['waiting', 'Sing'], ['missed', 'Jump'],
+  ])
+  await review(id, '2025-03-03', false)
+  expect((await days())[1]).toMatchObject({ status: 'owed', punishment: 'Sing' })
+  await signIn(alice)
+  await settle(id, '2025-03-03')
+  expect((await days())[1]).toMatchObject({ status: 'settled', punishment: 'Sing' })
+})
+
 it('returns typed rosters in join order, previews by code only, and closes the door at ten', async () => {
   expect(await groups()).toEqual([])
   const id = await create()
@@ -106,7 +208,7 @@ it('returns typed rosters in join order, previews by code only, and closes the d
   expect(await group(id)).toEqual(expected)
   expect(await groups()).toEqual([expected])
   await expect(start(id)).rejects.toThrow(/two people/)
-  await db.exec("insert into user_settings(display_name) values ('Al')")
+  await db.exec("update user_settings set display_name = 'Al'")
   await signIn(bob)
   const invitation = {
     group_id: id, group_name: 'Crew', invited_by: 'Al', member_count: 1, full: false, already_member: false,
@@ -225,6 +327,25 @@ async function workout(started: string, ended: string | null, weight = 30) {
   return id
 }
 
+it.each([
+  ['Asia/Tokyo', '2025-03-09T14:59Z', '2025-03-09'],
+  ['Asia/Tokyo', '2025-03-09T15:00Z', '2025-03-10'],
+  ['America/Los_Angeles', '2025-03-10T06:00Z', '2025-03-10'],
+  // New York's first midnight after the spring DST change, before the new zone takes effect.
+  ['America/Los_Angeles', '2025-03-10T03:59Z', '2025-03-09'],
+  ['America/Los_Angeles', '2025-03-10T04:00Z', '2025-03-10'],
+])('credits a late workout exactly once when moving from New York to %s (start %s)', async (zone, started, date) => {
+  const { id } = await pair()
+  await start(id)
+  await save(id, daily, 'America/New_York')
+  now('2025-03-09T12:00Z')
+  await save(id, daily, zone)
+  now('2025-03-11T12:00Z')
+  await workout(started, new Date(Date.parse(started) + 30 * 60_000).toISOString())
+  const days = (await group(id)).members[0].days
+  expect(days.filter(d => d.status === 'done').map(d => d.date)).toEqual([date])
+})
+
 it('applies the last edit tomorrow, preserves earlier labels and skips days before the start', async () => {
   const { id } = await pair()
   await save(id)
@@ -235,7 +356,7 @@ it('applies the last edit tomorrow, preserves earlier labels and skips days befo
   await save(id, [{ weekday: 4, label: ' Push ', extra: 'discard' }], 'UTC', 'custom', 'Jump')
   const member = (await group(id)).members[0]
   expect(member.schedule).toEqual([{ weekday: 4, label: 'Push' }])
-  expect(member.days).toEqual([{ date: '2025-03-05', status: 'planned', label: 'Train', reason: null, reviewed_by: null }])
+  expect(member.days).toEqual([{ date: '2025-03-05', status: 'planned', label: 'Train', punishment: null, reason: null, reviewed_by: null }])
   await expect(reason(id, '2025-03-04')).rejects.toThrow(/missed day/)
   now('2025-03-07T12:00Z')
   expect((await group(id)).members[0].days.map(d => [d.date, d.status, d.label])).toEqual([
@@ -308,7 +429,7 @@ it('limits reasons and settlements to eligible dates, keeps the first review, an
   await expect(review(id, '2025-03-07', false)).rejects.toThrow(/awaiting review/)
   await expect(review(id, '2025-03-09')).rejects.toThrow(/awaiting review/)
   const state = await days()
-  expect(state[0]).toEqual({ date: '2025-03-07', status: 'excused', label: 'Train', reason: 'Sick', reviewed_by: bob })
+  expect(state[0]).toEqual({ date: '2025-03-07', status: 'excused', label: 'Train', punishment: null, reason: 'Sick', reviewed_by: bob })
   expect(state[1].status).toBe('owed')
   expect(state.at(-1)?.status).toBe('waiting')
   await signIn(alice)
@@ -319,7 +440,7 @@ it('limits reasons and settlements to eligible dates, keeps the first review, an
   await expect(settle(id, '2025-03-09')).rejects.toThrow(/no punishment/)
   await workout('2025-03-08T10:00Z', '2025-03-08T11:00Z')
   await workout('2025-03-20T10:00Z', '2025-03-20T11:00Z')
-  expect((await days())[1]).toEqual({ date: '2025-03-08', status: 'done', label: 'Train', reason: null, reviewed_by: null })
+  expect((await days())[1]).toEqual({ date: '2025-03-08', status: 'done', label: 'Train', punishment: null, reason: null, reviewed_by: null })
   await signIn(bob)
   await expect(review(id, '2025-03-20')).rejects.toThrow(/awaiting review/)
 })
@@ -376,7 +497,7 @@ it('hands over on leave or account deletion and keeps only the service role repo
   await signIn(bob)
   await rename(id)
   await save(id)
-  await db.exec("insert into user_settings(display_name) values ('Bobby')")
+  await db.exec("update user_settings set display_name = 'Bobby'")
   await workout('2025-03-02T08:00Z', '2025-03-02T09:00Z')
   await signIn(cam)
   await report(id)
@@ -407,8 +528,7 @@ it('shares only the agreed profile fields, with weights as logged and all-time b
   const { id } = await pair()
   await signIn(bob)
   await db.exec(`
-    insert into user_settings(weight_unit, distance_unit, goal_weight, goal_weight_unit)
-      values ('kg', 'km', 80, 'kg');
+    update user_settings set weight_unit = 'kg', distance_unit = 'km', goal_weight = 80, goal_weight_unit = 'kg';
     insert into body_weights(measured_on, weight, unit, note) values ('2025-02-01', 91, 'kg', 'Secret');
     insert into sessions(name) values ('Setup');
     insert into sessions(started_at, ended_at)
@@ -453,7 +573,6 @@ it('keeps select * on every sync table, including tombstones, scoped to the call
     await signIn(user)
     await workout('2025-02-01T08:00Z', '2025-02-01T09:00Z')
     await db.exec(`
-      insert into user_settings default values;
       insert into templates(name) values ('A');
       insert into template_exercises(template_id, exercise_id, position)
         select t.id, e.id, 0 from templates t, exercises e limit 1;
@@ -478,7 +597,7 @@ it('returns a null avatar without the column and reads only the avatar when avai
     where table_schema = 'public' and table_name = 'user_settings' and column_name = 'avatar')`)
   if (installed) await db.exec('alter table user_settings rename column avatar to saved_avatar')
   await signIn(alice)
-  await db.exec("insert into user_settings(display_name) values ('Al')")
+  await db.exec("update user_settings set display_name = 'Al'")
   expect((await group(id)).members[0].avatar).toBeNull()
   await db.exec('reset role')
   await db.exec(installed ? 'alter table user_settings rename column saved_avatar to avatar'

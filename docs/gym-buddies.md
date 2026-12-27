@@ -29,11 +29,12 @@ without a valid reason costs the punishment that member chose for themselves.
 - **Punishment:** owed for `missed` and `owed` days. The member marks it done (`settled`).
 - **Owner:** can start, rename, reset the link and remove people. If the owner leaves or deletes their account, the
   longest-standing member takes over. The last person out deletes the group.
+  Removing someone resets the invite link immediately so they can't rejoin with the old link.
 - **Leaving** takes that person's schedule, reasons and punishments with them.
 
 ## Privacy and safety
 
-- Shared inside a group: display name, schedule, punishment, reasons, finished workouts (name, times, exercises,
+- Shared inside a group: display name, avatar, schedule, punishment, reasons, finished workouts (name, times, exercises,
   sets) and best lifts. **Never shared:** email, body weight, notes, calories, settings.
 - Guests have no account on the server, so they are asked to sign up first.
 - Anyone can leave or report a member; the owner can remove one (App Review guideline 1.2).

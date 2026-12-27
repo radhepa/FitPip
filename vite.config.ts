@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { appIcons } from './src/config/appIcons.js'
 import { brand } from './src/config/brand.js'
+import lookupFood from './api/food.js'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -17,6 +18,15 @@ export default defineConfig({
     ],
   },
   plugins: [
+    {
+      name: 'food-lookup',
+      configureServer(server) {
+        server.middlewares.use('/api/food', lookupFood)
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use('/api/food', lookupFood)
+      },
+    },
     {
       name: 'brand-html',
       transformIndexHtml(html) {

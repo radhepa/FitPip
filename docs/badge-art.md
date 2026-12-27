@@ -35,17 +35,16 @@ a second rank palette. `src/config/badgeArt.ts` maps the files and still support
 
 ## App icon
 
-The app uses the selected **Focused** close-up (version 4): Pip's big eyes, confident
-eyebrows, cream muzzle and diamond headband fill the tile. A dark navy background
-contrasts with his blue fur. The source image is
-`scripts/art/pip-focused-dark.png`; the original five concepts are in
-`docs/icon-concepts/face-closeups/`.
+The app uses the FitPip mark: the diamond and chevron from Pip's singlet, pale blue on navy.
+The source is `scripts/art/app-mark.svg`; the tab bar draws the same shape (`BrandMark` in
+`src/components/icons.tsx`). The earlier close-ups of Pip's face are kept in
+`docs/icon-concepts/face-closeups/` and `scripts/art/pip-focused-dark.png`.
 
-Replace the source PNG to revise the icon, then run `npm run icons`. It writes:
+Edit the source to revise the icon, then run `npm run icons` and `npm run ios:assets`. The first writes:
 
 - `public/favicon-<hash>.png` — 64px browser icon.
 - `public/icons/icon-192-<hash>.png` and `icon-512-<hash>.png` — standard PWA icons.
-- `public/icons/icon-maskable-512-<hash>.png` — close-up with a slight inset protecting the smile inside Android's safe area.
+- `public/icons/icon-maskable-512-<hash>.png` — the mark inset to fit Android's safe area.
 - `public/apple-touch-icon-<hash>.png` — 180px iOS home-screen icon.
 - `docs/images/fitpip-mobile-icon.png` — the same 192px icon shown in the main README.
 - `src/config/appIcons.ts` — generated paths used by the HTML, manifest and review board.
@@ -63,5 +62,5 @@ Run `node scripts/preview-art.mjs` after regenerating assets to refresh `docs/ar
 The board uses the actual shipped assets at 110px and 32px, plus a circular maskable icon.
 The preview stays in docs and is not added to the app's offline cache.
 
-Rank crests use editable SVG source, and the app icon uses the selected PNG artwork.
+Rank crests and the app icon use editable SVG source.
 Regeneration runs locally with the repository's existing Sharp dependency.

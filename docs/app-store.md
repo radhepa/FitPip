@@ -9,7 +9,7 @@ works from Windows, in a browser and Git Bash.**
 | Piece | Where |
 | --- | --- |
 | Native iOS project (iPhone only, portrait, bundle id `com.radhepa.fitpip`) | `ios/`, `capacitor.config.ts` |
-| App icon (1024 px, no transparency) and launch screen | `npm run ios:assets` writes them from `scripts/art/pip-focused-dark.png` |
+| App icon (1024 px, no transparency) and launch screen | `npm run ios:assets` writes them from `scripts/art/app-mark.svg` |
 | Native status bar colour, haptics (Taptic Engine), share sheet for exports | `src/lib/native.ts` |
 | **Delete account** in Settings (Apple rule 5.1.1(v)) | `DeleteAccountSheet`, migration `20261028000100_delete_account.sql` |
 | Privacy policy page, linked from sign-in and Settings | `/privacy` (`PrivacyScreen`) |

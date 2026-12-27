@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The diamond and chevron from Pip's singlet. -->
+  <rect width="1024" height="1024" fill="#244B79"/>
+  <path d="M512 210L638 336L512 462L386 336ZM128 359L512 544L896 359L512 818Z" fill="#B8EFFF"/>
+</svg>

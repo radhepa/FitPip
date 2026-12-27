@@ -12,7 +12,7 @@ Five close-up icon concepts for FitPip, with bold, expressive faces. Pip's blue 
 | 4 | Focused | [pip-04-focused.png](pip-04-focused.png) |
 | 5 | Cozy | [pip-05-cozy.png](pip-05-cozy.png) |
 
-**Version 4 (Focused) is selected for FitPip.** The production version has a dark navy background and lives in [pip-focused-dark.png](../../../scripts/art/pip-focused-dark.png). Run `npm run icons` to regenerate the iPhone, Android, browser and main README assets from that source.
+**Version 4 (Focused) was FitPip's icon until December 2026**, when the diamond-and-chevron mark ([app-mark.svg](../../../scripts/art/app-mark.svg)) replaced it. The version that shipped has a dark navy background and lives in [pip-focused-dark.png](../../../scripts/art/pip-focused-dark.png).
 
 The icons are opaque square images; the operating system supplies the installed icon's corner mask.
 

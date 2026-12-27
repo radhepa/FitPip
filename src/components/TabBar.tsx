@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { brand } from '../config/brand'
 import { reduceMotion } from './fx'
-import { CalendarIcon, ChartIcon, HomeIcon, MedalIcon, PipHeadIcon, ScaleIcon, UsersIcon } from './icons'
+import { BrandMark, CalendarIcon, ChartIcon, HomeIcon, MedalIcon, ScaleIcon, UsersIcon } from './icons'
 
 const TABS: { to: string; label: string; icon: ReactNode; end?: boolean; match: RegExp }[] = [
   { to: '/', label: 'Today', icon: <HomeIcon />, end: true, match: /^\/($|workout|session|settings|suggest|history|food)/ },
@@ -22,7 +22,7 @@ export function TabBar() {
   return (
     <nav className="tab-bar" aria-label="Main navigation">
       <div className="tab-brand" aria-hidden="true">
-        <PipHeadIcon />
+        <BrandMark />
         <strong>{brand.shortName}</strong>
       </div>
       <ul style={style}>

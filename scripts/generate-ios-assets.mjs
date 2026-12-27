@@ -1,9 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-// The iOS app icon and launch screen, from the same Focused Pip art as the web icons (npm run icons).
+// The iOS app icon and launch screen, from the same mark as the web icons (npm run icons).
 // Run with `npm run ios:assets` after changing the art; the files land in the Xcode asset catalog.
-const source = await readFile(new URL('./art/pip-focused-dark.png', import.meta.url))
+const source = await readFile(new URL('./art/app-mark.svg', import.meta.url))
 const assets = 'ios/App/App/Assets.xcassets'
 
 // App Store icons must be 1024x1024 with no transparency; iOS rounds the corners itself.

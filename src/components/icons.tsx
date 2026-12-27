@@ -299,10 +299,9 @@ export function CategoryIcon({ category, size }: { category: Category; size?: st
   return <Component size={size} />
 }
 
-export const PipHeadIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
-    <path fill="currentColor" d="M4 8 3 3l5 2a9 9 0 0 1 8 0l5-2-1 5a9 9 0 1 1-16 0Z" />
-    <path fill="var(--color-bg)" d="M7 9.5c1.8-2 3.1-2.4 5-1.5 1.9-.9 3.2-.5 5 1.5-.7 4-2.5 6-5 6s-4.3-2-5-6Z" />
-    <path fill="var(--color-accent)" d="M6 6.5h12v2H6z" />
+/** The FitPip mark; the app icon is drawn from the same shape in scripts/art/app-mark.svg. */
+export const BrandMark = () => (
+  <svg viewBox="128 128 768 768" className="size-7" aria-hidden="true">
+    <path fill="currentColor" d="M512 210L638 336L512 462L386 336ZM128 359L512 544L896 359L512 818Z" />
   </svg>
 )

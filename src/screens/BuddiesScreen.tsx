@@ -49,7 +49,7 @@ function MyGroups() {
           {groups.map((group, i) => <GroupCard key={group.id} group={group} index={i} />)}
         </div>
       )}
-      {!loading && actions}
+      {groups && actions}
       <Sheet open={sheet === 'create'} title="Make a group" onClose={() => setSheet(null)}><CreateForm /></Sheet>
       <Sheet open={sheet === 'code'} title="Join with a code" onClose={() => setSheet(null)}><CodeForm /></Sheet>
     </>
@@ -98,8 +98,12 @@ function CreateForm() {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    await run(async () => {
-      const id = await createGroup(name.trim(), myName.trim())
+    const again = error !== null
+    await run(async (live) => {
+      // The attempt that seemed to fail may have reached the server after all.
+      const made = again && (await listMyGroups()).find((g) => g.status === 'forming' && g.name === name.trim() && g.members.length === 1)
+      const id = made ? made.id : await createGroup(name.trim(), myName.trim())
+      if (!live()) return
       if (myName.trim() !== displayName) await setDisplayName(myName).catch(() => {})
       navigate(`/buddies/${id}`)
     })

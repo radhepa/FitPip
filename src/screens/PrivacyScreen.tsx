@@ -46,7 +46,8 @@ export function PrivacyScreen() {
         <Section title="Where it is kept">
           <p>
             On your device first, so the app works offline. With an account, it is also copied to our database (hosted by Supabase) so
-            it syncs between your devices. Guest logs stay on your device.
+            it syncs between your devices. Guest logs stay on your device. Gym buddies groups are kept only in our database, so they need a
+            connection.
           </p>
           <p>Data is sent over encrypted connections (HTTPS). Database rules let each account read and change only its own rows. The one exception is what gym buddies share, below.</p>
         </Section>
@@ -56,9 +57,9 @@ export function PrivacyScreen() {
           <p>
             <strong>Members of your group see:</strong> your name and avatar, your training schedule and punishment, whether you trained each
             day, the reasons you give for missed days, your finished workouts (name, times, exercises and sets, including ones from before you
-            joined) and your best lifts.
+            joined), your best lifts, and whether you use pounds or kilograms, miles or kilometers.
           </p>
-          <p><strong>They never see:</strong> your email, body weight, notes, calories or settings.</p>
+          <p><strong>They never see:</strong> your email, body weight, notes, calories or other settings.</p>
           <p>
             <strong>Before you join:</strong> anyone signed in who has the invite link can see the group's name, who runs it and how many
             people are in it.
@@ -90,7 +91,7 @@ export function PrivacyScreen() {
         </Section>
 
         <Section title="Your choices">
-          <p><strong>Export:</strong> Settings, Your data gives you spreadsheets or a full copy of everything.</p>
+          <p><strong>Export:</strong> Settings, Your data gives you spreadsheets or one file with everything in your log. It leaves out your gym buddies groups and your fitness assessment answers.</p>
           <p>
             <strong>Delete:</strong> Settings, Account, Delete account removes your account and all its data from our database at once, including what you shared with groups (only reports about members are kept, see Gym buddies).
             The copy on a device is erased when you delete your account there, uninstall the app, or clear the browser's site data.

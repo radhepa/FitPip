@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 // Browsers overwrite User-Agent. Relay only explicit lookups to two fixed read endpoints,
 // never the caller's headers, account, diary or cookies. Limits are per upstream IP.
 // https://openfoodfacts.github.io/openfoodfacts-server/api/#rate-limits
+// shortcut: counted per server instance and shared by everyone, use a food database of our own when searches start getting refused.
 const requests = { barcode: [] as number[], search: [] as number[] }
 
 export default async function lookupFood(req: IncomingMessage, res: ServerResponse) {
@@ -30,6 +31,8 @@ export default async function lookupFood(req: IncomingMessage, res: ServerRespon
     const reply = await fetch(url, { headers, signal: AbortSignal.timeout(9000) })
     if (!reply.ok) return res.writeHead(reply.status).end()
     const data = await reply.json()
+    // Browsers keep nothing, but Vercel answers a repeated search itself, without using up the limit.
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=86400')
     return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(data))
   } catch {
     return res.writeHead(502).end()

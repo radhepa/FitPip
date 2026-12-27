@@ -96,8 +96,9 @@ function Invite({ code }: { code: string }) {
 
   async function join(e: FormEvent) {
     e.preventDefault()
-    await run(async () => {
+    await run(async (live) => {
       const id = await joinGroup(code, name.trim())
+      if (!live()) return
       clearPendingInvite()
       // The group shows the profile name once there is one, so a name changed here is changed there too.
       if (name.trim() !== displayName) await setDisplayName(name).catch(() => {})
@@ -152,7 +153,7 @@ const SHARED = [
   'Your name and your avatar',
   'Your training schedule and your punishment',
   'Reasons you give for a missed day',
-  'Finished workouts: name, time, exercises and sets, including ones from before you joined',
+  'Finished workouts: name, time, exercises and sets in your units, including ones from before you joined',
   'Your best lifts',
 ]
 
@@ -165,7 +166,7 @@ function WhatTheySee() {
       <h2 className="mb-2 font-extrabold">Everyone in the group will see</h2>
       <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0">{SHARED.map((text) => row(text, <CheckIcon size="size-4" />, 'text-accent'))}</ul>
       <h2 className="mt-4 mb-2 font-extrabold">They never see</h2>
-      <ul className="m-0 list-none p-0">{row('Your email, body weight, notes, calories or settings', <MinusIcon size="size-4" />, 'text-muted')}</ul>
+      <ul className="m-0 list-none p-0">{row('Your email, body weight, notes, calories or other settings', <MinusIcon size="size-4" />, 'text-muted')}</ul>
       <p className="mt-3 text-muted">You can leave at any time.</p>
     </section>
   )

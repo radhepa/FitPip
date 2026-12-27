@@ -1,6 +1,7 @@
 import type { AuthSession } from './auth'
 import { seedGuestIfNew } from './guest'
 import { closeUserDb, openUserDb } from './local/context'
+import { forgetServerData } from './serverCache'
 import { startLocalOnly, startSync, stopSync } from './sync/manager'
 
 let activeUserId: string | null = null
@@ -10,6 +11,7 @@ async function switchTo(session: AuthSession | null): Promise<void> {
   const userId = session?.user.id ?? null
   if (userId === activeUserId) return // e.g. a token refresh: same person, nothing to reopen
   stopSync()
+  forgetServerData()
   closeUserDb()
   activeUserId = null
   if (!session) return

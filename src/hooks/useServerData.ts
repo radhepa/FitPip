@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { getUserId, hasDb } from '../data/local/context'
+import { forgetServerData, recall, remembering } from '../data/serverCache'
 import { DataError, errorMessage } from '../data/unwrap'
 import { useAsync } from './useAsync'
 import { useAuth } from './useAuth'
@@ -7,10 +9,6 @@ import { useSyncStatus } from './useSyncStatus'
 // Gym buddies live on the server, not on the device, so unlike everything else they need a connection.
 
 const TIMEOUT_MS = 10_000
-
-/** What each load last brought back, to show while it is read again or offline. Never written to the device. */
-const last = new Map<string, unknown>()
-export const forgetServerData = () => last.clear()
 
 /** Runs a server call, failing fast (Supabase retries an expired sign-in for 30 s) and in plain words. */
 async function reach<T>(call: () => Promise<T>): Promise<T> {
@@ -43,16 +41,25 @@ export function useServerData<T>(key: string, load: () => Promise<T>, pollMs = 0
   const id = `${session?.user.id}:${key}`
   const unsent = useSyncStatus().pending > 0
   const running = useRef(0)
-  const { data, error, loading, reload } = useAsync(async () => {
+  const { data, setData, error, loading, reload } = useAsync(async () => {
     running.current += 1
+    const remember = remembering(id)
     try {
       const result = await reach(load)
-      last.set(id, result)
+      remember(result)
       return result
+    } catch (e) {
+      if (isRefusal(e)) forgetServerData()
+      throw e
     } finally {
       running.current -= 1
     }
   }, [id, unsent])
+
+  // No longer allowed to see it, so it must not come back offline either.
+  useEffect(() => {
+    if (isRefusal(error)) setData(null)
+  }, [error, setData])
 
   useEffect(() => {
     const refresh = () => {
@@ -68,7 +75,7 @@ export function useServerData<T>(key: string, load: () => Promise<T>, pollMs = 0
     }
   }, [reload, pollMs])
 
-  const shown = data ?? (last.get(id) as T | undefined) ?? null
+  const shown = data ?? recall<T>(id) ?? null
   return { data: shown, error, loading: loading && shown === null, reload }
 }
 
@@ -77,17 +84,23 @@ export function useServerAction() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  /** Resolves true when it worked. */
-  async function run(action: () => Promise<unknown>): Promise<boolean> {
+  /**
+   * Resolves true when it worked. An action that goes on after its server call must check `live()` first:
+   * the answer can arrive after we gave up on it, or when someone else has signed in.
+   */
+  async function run(action: (live: () => boolean) => Promise<unknown>): Promise<boolean> {
+    const account = getUserId()
+    let over = false
     setBusy(true)
     setError(null)
     try {
-      await reach(action)
+      await reach(() => action(() => !over && hasDb() && getUserId() === account))
       return true
     } catch (e) {
       setError(errorMessage(e))
       return false
     } finally {
+      over = true
       setBusy(false)
     }
   }

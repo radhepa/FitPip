@@ -1,6 +1,7 @@
 import type { Session as SupabaseSession } from '@supabase/supabase-js'
 import { brand } from '../config/brand'
 import { isNativeApp } from '../lib/native'
+import { clearPendingInvite } from '../lib/pendingInvite'
 import { isConfigured, supabase } from '../lib/supabase'
 import { GUEST_USER_ID, isGuestMode, setGuestMode } from './guest'
 
@@ -142,6 +143,7 @@ export async function signOut(): Promise<void> {
     return
   }
   forgetUser()
+  clearPendingInvite()
   const { error } = await supabase.auth.signOut()
   // Without a connection the server can't be told; still end the session on this device.
   if (error) await supabase.auth.signOut({ scope: 'local' })

@@ -149,7 +149,7 @@ export function SettingsScreen() {
           </Button>
         </Card>
 
-        <Card title="Your data" hint="Spreadsheet files (CSV) of every set and weigh-in, or a full copy of everything to keep.">
+        <Card title="Your data" hint="Spreadsheet files (CSV) of every set and weigh-in, or a full copy of your log to keep.">
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
             <Button disabled={busy} onClick={() => exportFile(() => exportWorkouts(unit))}>
               Workouts (CSV)

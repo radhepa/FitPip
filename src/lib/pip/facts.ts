@@ -55,7 +55,7 @@ export function buildPipFacts(input: PipFactsInput): PipFacts {
   const habit = habitFacts(input)
   const growth = pipGrowth(input)
   const weight = weightFacts(input.weights, unit, input.goal, now)
-  const plan = input.plan ? planFacts({ ...input, plan: input.plan.plan, week: input.plan.week, histories: lifts }) : null
+  const plan = input.plan ? planFacts({ ...input, plan: input.plan.plan, week: input.plan.week }) : null
   const latestEdit = (rows: readonly { updated_at: string }[]) => rows.reduce((latest, row) => row.updated_at > latest ? row.updated_at : latest, '')
   return {
     now,

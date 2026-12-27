@@ -1,4 +1,4 @@
-// "How am I doing?": a short status in three flavours (training, body, strength) that Pip cycles through.
+// How you are doing: a short status in three flavours (training, body, strength).
 import type { PipFacts } from '../facts'
 import { bestDay } from '../liftFacts'
 import { plural } from '../text'
@@ -10,7 +10,7 @@ const sentence = (clauses: string[]) => `${clauses.join('. ')}.`
 
 function training(facts: PipFacts): string | null {
   const h = facts.habit
-  if (h.workouts === 0) return "No workouts logged yet. Your first one only takes ten minutes, and it's the hardest one."
+  if (h.workouts === 0) return null
   const week = facts.plan && facts.plan.weekPlanned > 0 ? ` (${facts.plan.weekDone} of ${facts.plan.weekPlanned} planned days)` : ''
   const clauses = [`${h.thisWeek} ${plural(h.thisWeek, 'workout')} this week${week}`]
   if (h.workouts > h.thisWeek) clauses.push(`${h.workouts} in all`)
@@ -22,7 +22,7 @@ function training(facts: PipFacts): string | null {
 
 function body(facts: PipFacts): string | null {
   const w = facts.weight
-  if (!w) return "No weigh-ins yet. Step on once and I'll start tracking your trend."
+  if (!w) return null
   const change = w.changeWeek === null ? '' : `, ${w.changeWeek > 0 ? 'up' : w.changeWeek < 0 ? 'down' : 'level'}${w.changeWeek === 0 ? '' : ` ${num(Math.abs(w.changeWeek))}`} this week`
   const clauses = [`${num(w.latest)} ${w.unit}${change}`]
   if (w.goal !== null) clauses.push(w.reached ? 'Goal reached' : `${num(Math.abs(w.remaining ?? 0))} ${w.unit} to ${num(w.goal)}`)
@@ -36,7 +36,7 @@ function strength(facts: PipFacts): string | null {
     .filter((c) => c.best.weight > c.first.weight)
     .sort((a, b) => b.best.score / b.first.score - a.best.score / a.first.score)
     .slice(0, 2)
-  if (facts.lifts.length === 0) return "No lifts logged yet. Log a few and I'll tell you what's climbing."
+  if (facts.lifts.length === 0) return null
   if (climbs.length === 0) {
     const top = [...facts.lifts].sort((a, b) => b.totalSets - a.totalSets)[0]
     return `Most-logged lift: ${top.exercise.name}. Give it a few sessions and I'll show you the climb.`
@@ -46,14 +46,7 @@ function strength(facts: PipFacts): string | null {
   return sentence(clauses)
 }
 
-const ROUNDS = [training, body, strength]
-
-/** The next status, starting from a given round and skipping any that has nothing to say. */
-export function progressMoment(facts: PipFacts, round: number): PipMoment {
-  for (let i = 0; i < ROUNDS.length; i += 1) {
-    const which = (round + i) % ROUNDS.length
-    const text = ROUNDS[which](facts)
-    if (text) return moment({ id: `summary:${which}`, text, topic: 'habit', priority: 0, cooldownHours: 0, mood: which === 0 ? 'nod' : which === 1 ? 'peekaboo' : 'flex', talk: 'progress' })
-  }
-  return moment({ id: 'summary:none', text: 'Nothing to report yet. Log a workout and I will have plenty to say.', topic: 'habit', priority: 0, cooldownHours: 0, mood: 'wave', talk: 'progress' })
+export function summaryMoments(facts: PipFacts): PipMoment[] {
+  return ([['training', training(facts), 'nod'], ['body', body(facts), 'peekaboo'], ['strength', strength(facts), 'flex']] as const)
+    .flatMap(([id, text, mood]) => (text ? [moment({ id: `summary:${id}`, text, topic: 'habit', priority: 40, mood })] : []))
 }

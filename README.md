@@ -47,13 +47,9 @@ An App Store release is planned. For now, you can use the web app at the link ab
 
 Pip is your blue panda training companion. He celebrates your records, remembers how your lifts have changed, offers a pep talk when you need one, and makes room for rest days too.
 
-Open **Pip’s growth** on Today to preview all 20 stages. At three training days a week, Pip reaches Starter around week 2, Athlete around week 24, All-Star at one year and Peak at two years. His build changes a little each training day, and he earns a new stripe on each side of his headband every fifth stage. Tap the big Pip to see him flex.
+His build changes a little with your training days, and gradually softens after two weeks off.
 
-Extra training days make smaller changes. After two weeks off, Pip gradually softens while your best stage stays on record. When you come back, he picks up from his current build.
-
-![Pip’s 20 stages from Rookie to Peak over 104 weeks](docs/images/pip-growth.png)
-
-Tap Pip on Today for another thought, ask **How am I doing?**, revisit a **Throwback**, or choose a **Pep talk**. Select **Show a trick** to cycle through 11 moves. Watch him skip rope, dribble a basketball, squat with a kettlebell or catch his balance on one foot.
+Tap Pip on Today and he says something new: how you are doing, a look back, a pep talk or a tip. He has 11 tricks too. Watch him skip rope, dribble a basketball, squat with a kettlebell or catch his balance on one foot.
 
 Pip has 10 ways to celebrate a finished workout, including a chalk clap, a dash through the finish tape and a trophy lift. Tap **Replay** to see the same one again or **Another celebration** to see a different finish.
 

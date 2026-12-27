@@ -10,14 +10,13 @@ interface Props {
   celebration: Celebration
   sets: number
   build?: number
-  reward: string | null
   pipLine: string | null
   onDismiss: () => void
   onAnother: () => void
 }
 
 /** Replay never changes the choice. Another celebration deals the next unseen finish. */
-export function PipCelebration({ celebration, sets, build, reward, pipLine, onDismiss, onAnother }: Props) {
+export function PipCelebration({ celebration, sets, build, pipLine, onDismiss, onAnother }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [replay, setReplay] = useState(0)
 
@@ -39,7 +38,7 @@ export function PipCelebration({ celebration, sets, build, reward, pipLine, onDi
       className="workout-celebration"
       style={{ '--completion-tint': celebration.accent } as CSSProperties}
       aria-labelledby="pip-complete-title"
-      aria-describedby={pipLine || reward ? 'pip-complete-message pip-complete-note' : 'pip-complete-message'}
+      aria-describedby={pipLine ? 'pip-complete-message pip-complete-note' : 'pip-complete-message'}
       onCancel={(event) => { event.preventDefault(); onDismiss() }}
     >
       <div className="completion-content">
@@ -49,12 +48,7 @@ export function PipCelebration({ celebration, sets, build, reward, pipLine, onDi
           <h2 id="pip-complete-title" className="completion-title">{celebration.title}</h2>
           <p id="pip-complete-message" className="completion-message">{celebration.message[0]}<br />{celebration.message[1]}</p>
         </div>
-        {(reward || pipLine) && (
-          <div id="pip-complete-note" className="completion-note space-y-1" aria-live="polite">
-            {reward && <p className="font-extrabold">{reward}</p>}
-            {pipLine && <p className={reward ? 'text-sm text-muted' : undefined}>{pipLine}</p>}
-          </div>
-        )}
+        {pipLine && <p id="pip-complete-note" className="completion-note" aria-live="polite">{pipLine}</p>}
         <p className="completion-saved"><CheckIcon size="size-4" /> {sets} {sets === 1 ? 'set' : 'sets'} in the books. Workout saved.</p>
         <Button autoFocus variant="primary" block onClick={onDismiss}>View workout</Button>
         <div className="completion-controls">

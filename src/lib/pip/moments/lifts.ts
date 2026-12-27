@@ -29,7 +29,7 @@ export function recordMoments(facts: PipFacts): PipMoment[] {
       history.kind === 'load'
         ? say(facts, id, RECORD_LINES, { ...common, w: num(day.weight), reps: day.reps, prevW: num(previous.weight), prevReps: previous.reps })
         : say(facts, id, RECORD_REPS_LINES, { ...common, reps: day.reps, prevReps: previous.reps })
-    return moment({ id, text, topic: 'lift', priority: 96 - i, cooldownHours: 72, mood: 'celebrate', talk: 'throwback', on: day.day })
+    return moment({ id, text, topic: 'lift', priority: 96 - i, cooldownHours: 72, mood: 'celebrate', on: day.day })
   })
 }
 
@@ -58,7 +58,6 @@ function storyFor(facts: PipFacts, history: LiftHistory, then: LiftDay, now: Lif
       priority: kind === 'weeks' ? 62 : 58,
       cooldownHours: 96,
       mood: 'flex',
-      talk: 'throwback',
     }),
   }
 }
@@ -117,5 +116,5 @@ export function heaviestMoments(facts: PipFacts): PipMoment[] {
   if (!favourite || !best || best.ageDays < 5) return []
   const id = `lift:heaviest:${favourite.exercise.id}:${best.day}`
   const text = say(facts, id, HEAVIEST_LINES, { lift: favourite.exercise.name, w: num(best.weight), reps: best.reps, unit: facts.unit, ago: agoPhrase(best.ageDays) })
-  return [moment({ id, text, topic: 'lift', priority: 50, cooldownHours: 120, mood: 'flex', talk: 'throwback' })]
+  return [moment({ id, text, topic: 'lift', priority: 50, cooldownHours: 120, mood: 'flex' })]
 }

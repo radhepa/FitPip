@@ -21,5 +21,5 @@ export function weightNotes(facts: PipFacts): PipMoment[] {
 export function wrapUpNote(facts: PipFacts): PipMoment | null {
   const today = localDateIso(facts.now)
   const about = (m: PipMoment) => m.on === today || /^(habit:(milestone|streak|weeks)|plan:done):?/.test(m.id)
-  return momentsFor(facts, { askedToday: true }).filter(about).sort(byPriority)[0] ?? null
+  return momentsFor(facts).filter(about).sort(byPriority)[0] ?? null
 }

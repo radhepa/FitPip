@@ -12,13 +12,9 @@ export interface PipMemory {
   lastPool: string | null
   /** When each personal moment was last said (ms since epoch). */
   seen: Record<string, number>
-  /** The day (YYYY-MM-DD) Pip last asked a question. */
-  askedOn: string | null
-  /** How many "How am I doing?" answers have been given, to rotate through them. */
-  rounds: number
 }
 
-export const EMPTY_MEMORY: PipMemory = { v: 1, decks: {}, pools: null, lastPool: null, seen: {}, askedOn: null, rounds: 0 }
+export const EMPTY_MEMORY: PipMemory = { v: 1, decks: {}, pools: null, lastPool: null, seen: {} }
 
 /** The most moments remembered; the oldest are forgotten first. */
 export const MAX_SEEN = 300
@@ -34,7 +30,7 @@ export function parseMemory(raw: string | null): PipMemory {
     const decks: Record<string, PipDeck> = {}
     for (const [key, candidate] of Object.entries(value.decks)) {
       const deck = readDeck(candidate)
-      if (deck && (key === 'tricks' || key.startsWith('theme:') || key.startsWith('mood:'))) decks[key] = deck
+      if (deck && (key.startsWith('theme:') || key.startsWith('mood:'))) decks[key] = deck
     }
     const seen = Object.fromEntries(Object.entries(value.seen).filter(([, at]) => typeof at === 'number' && Number.isFinite(at)))
     const pools = value.pools && Array.isArray(value.pools.order) && typeof value.pools.sig === 'string' ? value.pools : null
@@ -44,8 +40,6 @@ export function parseMemory(raw: string | null): PipMemory {
       pools,
       lastPool: typeof value.lastPool === 'string' ? value.lastPool : null,
       seen,
-      askedOn: typeof value.askedOn === 'string' ? value.askedOn : null,
-      rounds: typeof value.rounds === 'number' && Number.isFinite(value.rounds) ? Math.max(0, Math.floor(value.rounds)) : 0,
     }
   } catch {
     return EMPTY_MEMORY

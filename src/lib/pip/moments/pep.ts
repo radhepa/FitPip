@@ -13,12 +13,12 @@ export function pepMoments(facts: PipFacts): PipMoment[] {
   const w = facts.weight
 
   if (w && w.goal !== null && !w.reached && w.remaining !== null) {
-    out.push(moment({ id: `pep:goal:${today}`, text: say(facts, `pep:goal:${today}`, PEP_GOAL_LINES, { left: num(Math.abs(w.remaining)), unit: w.unit, goal: num(w.goal) }), topic: 'goal', priority: 50, cooldownHours: 12, mood: 'love', talk: 'pep' }))
+    out.push(moment({ id: `pep:goal:${today}`, text: say(facts, `pep:goal:${today}`, PEP_GOAL_LINES, { left: num(Math.abs(w.remaining)), unit: w.unit, goal: num(w.goal) }), topic: 'goal', priority: 50, cooldownHours: 12, mood: 'love' }))
   }
 
   if (facts.habit.streak >= 2) {
     const id = `pep:streak:${facts.habit.streak}`
-    out.push(moment({ id, text: say(facts, id, PEP_STREAK_LINES, { n: facts.habit.streak }), topic: 'habit', priority: 48, cooldownHours: 12, mood: 'bounce', talk: 'pep' }))
+    out.push(moment({ id, text: say(facts, id, PEP_STREAK_LINES, { n: facts.habit.streak }), topic: 'habit', priority: 48, cooldownHours: 12, mood: 'bounce' }))
   }
 
   // The lift that has climbed most over about a month.
@@ -34,9 +34,9 @@ export function pepMoments(facts: PipFacts): PipMoment[] {
   }
   if (best) {
     const id = `pep:lift:${best.lift}:${today}`
-    out.push(moment({ id, text: say(facts, id, PEP_LIFT_LINES, { lift: best.lift, gain: num(best.gain), unit: facts.unit, span: best.span }), topic: 'lift', priority: 49, cooldownHours: 24, mood: 'flex', talk: 'pep' }))
+    out.push(moment({ id, text: say(facts, id, PEP_LIFT_LINES, { lift: best.lift, gain: num(best.gain), unit: facts.unit, span: best.span }), topic: 'lift', priority: 49, cooldownHours: 24, mood: 'flex' }))
   }
 
-  out.push(moment({ id: `pep:general:${today}`, text: say(facts, `pep:general:${today}`, PEP_GENERAL_LINES), topic: 'habit', priority: 10, cooldownHours: 12, mood: 'love', talk: 'pep' }))
+  out.push(moment({ id: `pep:general:${today}`, text: say(facts, `pep:general:${today}`, PEP_GENERAL_LINES), topic: 'habit', priority: 10, cooldownHours: 12, mood: 'love' }))
   return out
 }

@@ -30,7 +30,7 @@ export function roundMoments(facts: PipFacts): PipMoment[] {
     const id = `lift:round:${history.exercise.id}:${mark}`
     const plates = facts.unit === 'lb' ? PLATES_A_SIDE[mark] : undefined
     const slots = { lift: history.exercise.name, w: mark, unit: facts.unit, plates: plates ?? '' }
-    out.push(moment({ id, text: say(facts, id, plates ? PLATE_LINES : ROUND_LINES, slots), topic: 'lift', priority: 84, cooldownHours: 240, mood: 'celebrate', talk: 'throwback', on: first.day }))
+    out.push(moment({ id, text: say(facts, id, plates ? PLATE_LINES : ROUND_LINES, slots), topic: 'lift', priority: 84, cooldownHours: 240, mood: 'celebrate', on: first.day }))
   }
   return out.slice(0, 2)
 }
@@ -53,7 +53,7 @@ export function bodyweightMoments(facts: PipFacts): PipMoment[] {
     const mult = Math.max(...reached)
     const id = `lift:bodyweight:${history.exercise.id}:${mult}`
     const text = say(facts, id, BODYWEIGHT_LINES, { lift: history.exercise.name, mult: multiplePhrase(mult), w: num(recent.weight), unit: facts.unit })
-    out.push(moment({ id, text, topic: 'lift', priority: 88, cooldownHours: 300, mood: 'celebrate', talk: 'throwback', on: recent.day }))
+    out.push(moment({ id, text, topic: 'lift', priority: 88, cooldownHours: 300, mood: 'celebrate', on: recent.day }))
   }
   return out.slice(0, 1)
 }
@@ -78,7 +78,7 @@ export function recompMoments(facts: PipFacts): PipMoment[] {
     if (lost < lostMin || gained < gainedMin || after < before * 1.1) continue
     const id = `lift:recomp:${history.exercise.id}:${now.day}`
     const text = say(facts, id, RECOMP_LINES, { lift: history.exercise.name, lost: num(lost), gained: num(gained), unit: facts.unit, then: before.toFixed(2), now: after.toFixed(2) })
-    if (!best || after / before > best.ratio) best = { ratio: after / before, moment: moment({ id, text, topic: 'lift', priority: 64, cooldownHours: 96, mood: 'flex', talk: 'throwback' }) }
+    if (!best || after / before > best.ratio) best = { ratio: after / before, moment: moment({ id, text, topic: 'lift', priority: 64, cooldownHours: 96, mood: 'flex' }) }
   }
   return best ? [best.moment] : []
 }
@@ -92,19 +92,19 @@ export function volumeMoments(facts: PipFacts): PipMoment[] {
   const count = Math.round(pounds / thing.lb)
   const id = `lift:volume:${thing.lb}`
   const text = say(facts, id, VOLUME_LINES, { total: formatWhole(total), unit: facts.unit, thing: count <= 1 ? `about ${thing.one}` : `about ${count} ${thing.many}` })
-  return [moment({ id, text, topic: 'lift', priority: 45, cooldownHours: 200, mood: 'flex', talk: 'throwback' })]
+  return [moment({ id, text, topic: 'lift', priority: 45, cooldownHours: 200, mood: 'flex' })]
 }
 
 export function favouriteMoments(facts: PipFacts): PipMoment[] {
   const fav = facts.habit.mostLogged
   if (!fav || fav.sets < 8) return []
   const id = `lift:favourite:${fav.exercise.id}`
-  return [moment({ id, text: say(facts, id, FAVOURITE_LINES, { lift: fav.exercise.name, n: fav.sets }), topic: 'lift', priority: 44, cooldownHours: 200, mood: 'love', talk: 'throwback' })]
+  return [moment({ id, text: say(facts, id, FAVOURITE_LINES, { lift: fav.exercise.name, n: fav.sets }), topic: 'lift', priority: 44, cooldownHours: 200, mood: 'love' })]
 }
 
 export function singleArmMoments(facts: PipFacts): PipMoment[] {
   const n = facts.habit.singleArmSets
   if (n < 6) return []
   const id = `lift:singlearm:${Math.floor(n / 10) * 10}`
-  return [moment({ id, text: say(facts, id, SINGLE_ARM_LINES, { n }), topic: 'lift', priority: 46, cooldownHours: 200, mood: 'flex', talk: 'throwback' })]
+  return [moment({ id, text: say(facts, id, SINGLE_ARM_LINES, { n }), topic: 'lift', priority: 46, cooldownHours: 200, mood: 'flex' })]
 }

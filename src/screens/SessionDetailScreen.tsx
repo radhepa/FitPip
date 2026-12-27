@@ -91,7 +91,7 @@ export function SessionDetailScreen() {
         subtitle={`${formatDate(s.started_at)} · ${formatTime(s.started_at)}`}
         action={<FavoriteButton sessionId={id} initial={isFavorite(s)} onError={setActionError} />}
       />
-      <WorkoutCompletion key={id} sessionId={id} justFinished={justFinished} sets={sets.length} growth={pipFacts?.growth} pipLine={pipLine} />
+      <WorkoutCompletion key={id} sessionId={id} justFinished={justFinished} sets={sets.length} build={pipFacts?.growth.build} pipLine={pipLine} />
       {lateFrom && (
         <FinishedLateNotice
           sessionId={id}

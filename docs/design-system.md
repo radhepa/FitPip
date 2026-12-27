@@ -115,7 +115,7 @@ Archivo Variable (display: titles, numbers, the clock) and Atkinson Hyperlegible
 
 ## Pip
 
-`PipSpeech` shows Pip with a speech bubble and four chips (How am I doing?, Throwback, Pep talk, Show a trick).
+`PipSpeech` shows Pip with a speech bubble. Tapping Pip is the only control: each tap brings a new line.
 Everything he says acts out a gesture, and the words match it: a flex is about strength, a yawn about
 rest, a stretch about mobility. Gestures in `pip/everyday.css`, `pip/tricks.css` and `pip/training.css` coordinate the
 paws, head, feet and tail. The dance adds floating music notes. Each lasts 2.8 seconds (`hooks/usePipGesture.ts`), then
@@ -142,11 +142,8 @@ mounted so assistive technology can announce each new line.
 
 **When.** At launch he opens with the most fitting fresh moment (or an everyday line); the opening line
 stays while you move between screens and is replaced when your data changes. A tap brings up one of your
-own moments about 60% of the time, else an everyday line. On roughly one day in three, when there is a
-workout still to do and it is before 9 pm, the first tap can bring up a question about energy, sleep, time or support with three quick
-replies; the reply can recall what you did last time on the first lift in the plan. The chips ask for a
-status (rotating between training, body and strength), a throwback, a pep talk or a trick. The trick
-deck shows every move before reshuffling, and each move has its own dialogue bank. Pip keeps recent
+own moments about 60% of the time, else an everyday line. His own moments
+include a short status on training, body and strength. Pip keeps recent
 choices in localStorage per account (`fitpip.pip-voice:<userId>`).
 The starting assessment pairs each step with a line and a brief gesture.
 
@@ -177,12 +174,10 @@ Add a blue stripe on each side of the headband at stages 5, 10, 15 and 20.
 
 `src/lib/pip/growth.ts` replays the workout history to calculate his current build and best
 stage. Both update when the timeline or workout history changes. Weigh-ins and goals have
-no effect. Keep the dialogue encouraging when Pip regains a stage after a break.
+no effect.
 
-On Today, the growth panel lets people preview any stage with the slider or arrows and jump
-to milestones with the thumbnails. Keep actual progress visible during previews. Only the first
-qualifying workout to finish for each date gets a growth reward. Replaying a celebration
-leaves the history untouched.
+The stages are hidden: nothing in the app names a stage or shows progress to the next one. They only
+set how his build looks.
 
 `Pip` is a layered SVG rig. Artwork and motion live in `src/components/pip/`. The head, ears,
 eyes, shoulders, elbows, feet, tail and headband ties have separate pivots. Each forearm rotates
@@ -194,7 +189,7 @@ weight shifts, curious head tilts, glances, double blinks and occasional ear fli
 at one wrist. When thinking, Pip taps his chin as thought dots appear. When sleeping, he rests
 his head on his tail, breathes slowly and occasionally twitches a paw.
 
-**Show a trick** rotates through 11 gestures. Each lasts 2.8 seconds and draws a matching line.
+Pip’s 11 tricks come up as he talks. Each lasts 2.8 seconds and has its own dialogue bank.
 The jump rope changes depth above the ears and under the shoes. For goblet squats the upper
 body and kettlebell move together over planted shoes. Check both extremes of Pip’s build for
 contact between his paw and the basketball and between the water bottle and his mouth.

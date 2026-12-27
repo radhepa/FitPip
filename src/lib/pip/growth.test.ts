@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { stripeCount } from '../../config/pip/growth'
 import { buildPipFacts } from './facts'
 import { NOW, bench, input, logged, run, weighIn, workout } from './fixtures.test-utils'
-import { growthReward, pipGrowth, PIP_STAGES, weeksToStage } from './growth'
+import { pipGrowth, PIP_STAGES, TRAINING_DAYS_PER_WEEK } from './growth'
 import { habitMoments } from './moments/habit'
 
 function training(count: number, daysOff = 0, perWeek = 3) {
@@ -12,7 +12,7 @@ function training(count: number, daysOff = 0, perWeek = 3) {
 
 describe('Pip grows with training history', () => {
   it('moves continuously through 20 distinct milestones in two years at three days a week', () => {
-    expect(PIP_STAGES.map(s => weeksToStage(s.start))).toEqual([
+    expect(PIP_STAGES.map(s => Math.ceil(s.start / TRAINING_DAYS_PER_WEEK))).toEqual([
       0, 2, 4, 8, 12, 16, 20, 24, 29, 35, 40, 46, 52, 59, 65, 72, 80, 88, 96, 104,
     ])
     expect(new Set(PIP_STAGES.map(s => s.name)).size).toBe(20)
@@ -38,7 +38,6 @@ describe('Pip grows with training history', () => {
       expect(change).toBeLessThan(0.011)
     }
     expect(history[313]).toMatchObject({ build: 1, steps: 312, trainingDays: 313, latest: { advanced: false } })
-    expect(growthReward(history[313], history[313].latest!.sessionId)).toBe('Pip is holding Peak form!')
   })
 
   it('makes every training day count without allowing a rush to Peak in 50 days', () => {
@@ -48,7 +47,6 @@ describe('Pip grows with training history', () => {
     expect(daily.build).toBeGreaterThan(pipGrowth(training(49, 0, 7)).build)
     expect(daily.build).toBeLessThan(0.17)
     expect(pipGrowth(training(50)).stage.name).toBe('Contender')
-    expect(growthReward(daily, daily.latest!.sessionId)).toBe('Pip grew! 9% of the way to Pacesetter.')
   })
 
   it('paces daily and regular schedules over months while supporting lighter weeks', () => {
@@ -92,12 +90,11 @@ describe('Pip grows with training history', () => {
     data.sets.push(logged(empty, bench, { weight: 100, reps: 0, duration_seconds: 0, distance_m: 0 }))
     const result = pipGrowth(data)
     expect(result).toMatchObject({ steps: 10, trainingDays: 12, latest: { age: 20 } })
-    expect(growthReward(result, empty.id)).toBeNull()
     data.sets.push(logged(empty, run, { distance_m: 250 }))
     expect(pipGrowth(data)).toMatchObject({ steps: 11, trainingDays: 13, latest: { age: 0 } })
   })
 
-  it('gives a single reward to the earliest finish, regardless of order or set count', () => {
+  it('credits the earliest finish only, regardless of order or set count', () => {
     const data = training(12)
     const first = data.sessions[0]
     const later = workout(0, { hour: 10 })
@@ -105,10 +102,7 @@ describe('Pip grows with training history', () => {
     data.sets.push(logged(later, run, { duration_seconds: 90 }), logged(first, bench, { reps: 10 }))
     const result = pipGrowth(data)
     expect(result.steps).toBe(12)
-    expect(growthReward(result, first.id)).toContain('Regular')
-    expect(growthReward(result, later.id)).toBeNull()
     expect(pipGrowth({ ...data, sessions: data.sessions.reverse() })).toEqual(result)
-    expect(habitMoments(buildPipFacts(input(data)))).toContainEqual(expect.objectContaining({ id: 'habit:growth:3', mood: 'flex' }))
   })
 
   it('resolves matching finish times consistently across offline syncs', () => {
@@ -117,8 +111,6 @@ describe('Pip grows with training history', () => {
     data.sessions.push(first)
     data.sets.push(logged(first, bench, { reps: 6 }))
     const growth = pipGrowth(data)
-    expect(growthReward(growth, first.id)).toBe('Pip reached stage 2 · Starter!')
-    expect(growthReward(growth, data.sessions[0].id)).toBeNull()
     expect(pipGrowth({ ...data, sessions: data.sessions.reverse() })).toEqual(growth)
   })
 
@@ -138,7 +130,6 @@ describe('Pip grows with training history', () => {
     data.sets.push(logged(back, run, { distance_m: 1000 }))
     const result = pipGrowth(data)
     expect(result).toMatchObject({ steps: 56, bestStage: { name: 'Athlete' }, latest: { comeback: true } })
-    expect(growthReward(result, back.id)).toContain('Back together')
     expect(habitMoments(buildPipFacts(input(data)))).toContainEqual(expect.objectContaining({ id: 'habit:reunion' }))
   })
 
@@ -150,8 +141,6 @@ describe('Pip grows with training history', () => {
     data.sets.push(logged(back, run, { duration_seconds: 600 }))
     const result = pipGrowth(data)
     expect(result.latest).toMatchObject({ advanced: true, regained: true, comeback: true })
-    expect(growthReward(result, back.id)).toBe('Pip is back at stage 5 · Pacesetter!')
-    expect(habitMoments(buildPipFacts(input(data)))).toContainEqual(expect.objectContaining({ id: 'habit:regained:5' }))
   })
 
   it('recomputes after deleting a set or editing a date and ignores weigh-ins', () => {

@@ -6,7 +6,7 @@ import { EMPTY_MEMORY, MAX_SEEN, isFresh, parseMemory, remember, type PipMemory 
 import { momentsFor } from './moments'
 import { POOLS, POOL_BY_KEY, poolKeys, poolWeights } from './pools'
 import type { PipMoment } from './types'
-import { NOTHING_TO_LOOK_BACK_ON, PERSONAL_SHARE, drawFromPool, drawGeneric, drawLaunch, drawTalk, drawTap, type VoiceContext } from './voice'
+import { PERSONAL_SHARE, drawFromPool, drawGeneric, drawLaunch, drawTap, type VoiceContext } from './voice'
 
 /** A repeatable pseudo-random source. */
 function seeded(seed: number) {
@@ -31,10 +31,11 @@ describe('memory', () => {
   })
 
   it('round-trips, and drops entries that are not numbers', () => {
-    const memory: PipMemory = { ...EMPTY_MEMORY, seen: { a: 5 }, askedOn: '2026-09-26', rounds: 3, lastPool: 'theme:cut' }
+    const memory: PipMemory = { ...EMPTY_MEMORY, seen: { a: 5 }, lastPool: 'theme:cut' }
     expect(parseMemory(JSON.stringify(memory))).toEqual(memory)
     expect(parseMemory(JSON.stringify({ ...memory, seen: { a: 5, b: 'x', c: null } })).seen).toEqual({ a: 5 })
-    expect(parseMemory(JSON.stringify({ ...memory, rounds: -4 })).rounds).toBe(0)
+    // Saved by a version that had buttons and questions.
+    expect(parseMemory(JSON.stringify({ ...memory, decks: { tricks: { order: [1], size: 11, last: 0 } }, askedOn: '2026-09-26', rounds: 3 }))).toEqual(memory)
   })
 
   it('treats a moment as fresh once its cooldown has passed', () => {
@@ -132,11 +133,6 @@ describe('launch', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('never opens with a question', () => {
-    const question = fake('ask:energy', { priority: 99, choices: [{ label: 'A', reply: 'a', mood: 'nod' }] })
-    for (let i = 0; i < 20; i += 1) expect(drawLaunch(ctx({ moments: [question] }), EMPTY_MEMORY, seeded(i)).said.choices).toBeUndefined()
-  })
-
   it('falls back to an everyday line when there is nothing to say', () => {
     const { said } = drawLaunch(ctx({ moments: [] }), EMPTY_MEMORY, seeded(1))
     expect(said.personal).toBe(false)
@@ -177,22 +173,6 @@ describe('tapping Pip', () => {
     expect(ids.filter((id) => id === 'one')).toHaveLength(1)
   })
 
-  it('asks the question first, once a day, and no more', () => {
-    const question = fake('ask:energy:today', { topic: 'checkin', choices: [{ label: 'Full tank', reply: 'Go get it.', mood: 'flex' }] })
-    let memory = EMPTY_MEMORY
-    let asked = 0
-    for (let i = 0; i < 40; i += 1) {
-      const drawn = drawTap(ctx({ moments: [question, fake('other')] }), memory, seeded(i))
-      if (drawn.said.choices) {
-        asked += 1
-        expect(memory.askedOn).toBeNull()
-        expect(drawn.memory.askedOn).not.toBeNull()
-      }
-      memory = drawn.memory
-    }
-    expect(asked).toBe(1)
-  })
-
   it('carries a moment\'s gesture along', () => {
     const drawn = drawTap(ctx({ moments: [fake('a', { mood: 'celebrate', priority: 90 })] }), EMPTY_MEMORY, () => 0)
     expect(drawn.said.mood).toBe('celebrate')
@@ -201,54 +181,26 @@ describe('tapping Pip', () => {
   })
 })
 
-describe('the conversation chips', () => {
-  it('shows each trick once per round and varies its dialogue across reloads', () => {
+describe('what he keeps between visits', () => {
+  it('brings out every trick over time, without being asked', () => {
     const random = seeded(5)
-    const lines = new Set<string>()
-    let last: PipMood | null = null
+    const moves = new Set<PipMood | null>()
     let memory = EMPTY_MEMORY
-    for (let round = 0; round < 5; round++) {
-      const moves = new Set<PipMood | null>()
-      for (let i = 0; i < PIP_TRICKS.length; i++) {
-        const draw = drawTalk('trick', ctx({ facts: null, moments: [] }), memory, random)
-        expect(draw.said.mood).not.toBe(last)
-        last = draw.said.mood
-        moves.add(last)
-        lines.add(draw.said.text)
-        memory = parseMemory(JSON.stringify(draw.memory))
-      }
-      expect(moves).toEqual(new Set(PIP_TRICKS))
+    for (let i = 0; i < 200; i += 1) {
+      const drawn = drawTap(ctx(), memory, random)
+      moves.add(drawn.said.mood)
+      memory = drawn.memory
     }
-    expect(lines.size).toBe(PIP_TRICKS.length * 5)
+    for (const trick of PIP_TRICKS) expect(moves, trick).toContain(trick)
   })
 
-  it('deals all the new moves when upgrading a partly used five-trick deck', () => {
-    const saved = { order: [3, 4], size: 5, last: 0 }
-    let memory = parseMemory(JSON.stringify({ ...EMPTY_MEMORY, decks: { tricks: saved } }))
-    const moves = PIP_TRICKS.map(() => {
-      const draw = drawTalk('trick', ctx(), memory, () => 0.99)
-      memory = draw.memory
-      return draw.said.mood
-    })
-    expect(moves[0]).not.toBe('clap')
-    expect(new Set(moves)).toEqual(new Set(PIP_TRICKS))
-  })
-
-  it('gives fresh pep talks when a personal one is on cooldown', () => {
-    const day = ctx({ moments: [fake('pep', { talk: 'pep' })] })
-    const first = drawTalk('pep', day, EMPTY_MEMORY, () => .9)
-    const second = drawTalk('pep', day, first.memory, () => .9)
-    expect(first.said.id).toBe('pep')
-    expect(second.said.text).not.toBe(first.said.text)
-  })
-
-  it('recovers from malformed stored trick, line and topic decks', () => {
+  it('recovers from malformed stored line and topic decks', () => {
     const sig = poolKeys(poolWeights(facts, 'idle')).join(',')
     const corrupt = parseMemory(JSON.stringify({
       ...EMPTY_MEMORY, pools: { sig, order: ['gone'] },
-      decks: { tricks: { order: 'bad', size: 5 }, 'mood:box': { order: [1.5, null], size: 14 } },
+      decks: { 'mood:flex': { order: 'bad', size: 5 }, 'mood:box': { order: [1.5, null], size: 14 } },
     }))
-    expect(drawTalk('trick', ctx(), corrupt).said.text).toBeTruthy()
+    expect(drawFromPool('mood:flex', corrupt, seeded(3)).said.text).toBeTruthy()
     expect(drawFromPool('mood:box', corrupt, seeded(3)).said.text).toBeTruthy()
     expect(drawGeneric(ctx(), corrupt, seeded(3)).said.text).toBeTruthy()
   })
@@ -260,62 +212,5 @@ describe('the conversation chips', () => {
       { weights: [weighIn(0, 175)] }, { displayName: 'Lena' }, { unit: 'kg' as const },
       { now: new Date(today.now.getTime() + 7 * HOUR) }, { now: new Date(today.now.getTime() + 24 * HOUR) },
     ]) expect(buildPipFacts({ ...today, ...change }).stamp).not.toBe(original)
-  })
-
-  it('"How am I doing?" rotates through training, body and strength', () => {
-    let memory = EMPTY_MEMORY
-    const texts: string[] = []
-    for (let i = 0; i < 3; i += 1) {
-      const drawn = drawTalk('progress', ctx(), memory, seeded(1))
-      texts.push(drawn.said.text)
-      memory = drawn.memory
-    }
-    expect(texts[0]).toMatch(/workout/)
-    expect(texts[1]).toMatch(/209\.8 lb/)
-    expect(texts[2]).toMatch(/→/)
-    expect(memory.rounds).toBe(3)
-  })
-
-  it('"Throwback" brings up a memory, then a different one', () => {
-    const random = seeded(4)
-    let memory = EMPTY_MEMORY
-    const first = drawTalk('throwback', ctx(), memory, random)
-    memory = first.memory
-    const second = drawTalk('throwback', ctx(), memory, random)
-    expect(first.said.personal).toBe(true)
-    expect(second.said.id).not.toBe(first.said.id)
-    expect(ctx().moments.find((m) => m.id === first.said.id)!.talk).toBe('throwback')
-  })
-
-  it('"Throwback" is kind when there is nothing to look back on', () => {
-    const empty = buildPipFacts(input())
-    const drawn = drawTalk('throwback', { facts: empty, moments: momentsFor(empty), base: 'idle', now: NOW }, EMPTY_MEMORY, seeded(1))
-    expect(drawn.said.text).toBe(NOTHING_TO_LOOK_BACK_ON)
-  })
-
-  it('"Throwback" repeats the oldest memory rather than going quiet once all have been said', () => {
-    const all = ctx().moments.filter((m) => m.talk === 'throwback')
-    let memory = EMPTY_MEMORY
-    for (const m of all) memory = remember(memory, m, NOW)
-    const drawn = drawTalk('throwback', ctx(), memory, seeded(1))
-    expect(drawn.said.personal).toBe(true)
-  })
-
-  it('"Pep talk" names your goal at least some of the time', () => {
-    const random = seeded(9)
-    let memory = EMPTY_MEMORY
-    let goal = 0
-    for (let i = 0; i < 60; i += 1) {
-      const drawn = drawTalk('pep', ctx(), memory, random)
-      if (/180/.test(drawn.said.text)) goal += 1
-      memory = drawn.memory
-    }
-    expect(goal).toBeGreaterThan(0)
-  })
-
-  it('"Pep talk" still works with no history', () => {
-    const empty = buildPipFacts(input())
-    const drawn = drawTalk('pep', { facts: empty, moments: momentsFor(empty), base: 'idle', now: NOW }, EMPTY_MEMORY, seeded(1))
-    expect(drawn.said.text.length).toBeGreaterThan(10)
   })
 })

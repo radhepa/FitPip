@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buzz } from '../components/fx'
 import type { PipMood } from '../components/pip/types'
-import { localDateIso } from '../lib/bodyWeight'
 import type { PipFacts } from '../lib/pip/facts'
 import { EMPTY_MEMORY, parseMemory, type PipMemory } from '../lib/pip/memory'
 import { momentsFor } from '../lib/pip/moments'
-import type { PipMoment, PipTalk } from '../lib/pip/types'
-import { drawLaunch, drawTalk, drawTap, type Draw, type Said, type VoiceContext } from '../lib/pip/voice'
+import type { PipMoment } from '../lib/pip/types'
+import { drawLaunch, drawTap, type Draw, type Said, type VoiceContext } from '../lib/pip/voice'
 import { usePipGesture } from './usePipGesture'
 
 const MEMORY_KEY = 'fitpip.pip-voice'
@@ -44,21 +43,17 @@ export interface PipVoice {
   /** Changes each time he says something, to restart his animation and the bubble's entrance. */
   nonce: number
   tap: () => void
-  talk: (kind: PipTalk) => void
-  /** Picks one of the quick replies to a question. */
-  choose: (index: number) => void
 }
 
 /**
- * Pip's voice on the Today card: an opening line that fits your day, another on each tap, four
- * "ask Pip" chips, and the occasional question with quick replies. `facts` is null until your
- * history (and, on Today, your plan) has loaded.
+ * Pip's voice on the Today card: an opening line that fits your day and another on each tap. `facts`
+ * is null until your history (and, on Today, your plan) has loaded.
  */
 export function usePipVoice({ userId, facts, base }: { userId: string; facts: PipFacts | null; base: PipMood }): PipVoice {
   const key = `${MEMORY_KEY}:${userId}`
   const memory = useRef<PipMemory | null>(null)
-  /** The moments for the current facts, kept between taps (they only change with your data or once Pip has asked). */
-  const cache = useRef<{ facts: PipFacts; asked: boolean; moments: PipMoment[] } | null>(null)
+  /** The moments for the current facts, kept between taps (they only change with your data). */
+  const cache = useRef<{ facts: PipFacts; moments: PipMoment[] } | null>(null)
   const taps = useRef(0)
   const interacted = useRef(false)
   /** Opened with an everyday line because your history was slow: keep it rather than swap it mid-read. */
@@ -76,11 +71,9 @@ export function usePipVoice({ userId, facts, base }: { userId: string; facts: Pi
 
   const context = useCallback((): { ctx: VoiceContext; memory: PipMemory } => {
     memory.current ??= loadMemory(key)
-    const now = new Date()
-    const asked = memory.current.askedOn === localDateIso(now)
-    if (facts && (cache.current?.facts !== facts || cache.current.asked !== asked)) cache.current = { facts, asked, moments: momentsFor(facts, { askedToday: asked }) }
+    if (facts && cache.current?.facts !== facts) cache.current = { facts, moments: momentsFor(facts) }
     const moments = facts && cache.current ? cache.current.moments : []
-    return { ctx: { facts, moments, base, now }, memory: memory.current }
+    return { ctx: { facts, moments, base, now: new Date() }, memory: memory.current }
   }, [facts, base, key])
 
   const apply = useCallback(
@@ -125,26 +118,5 @@ export function usePipVoice({ userId, facts, base }: { userId: string; facts: Pi
     apply(drawTap(ctx, current), true)
   }, [context, apply])
 
-  const talk = useCallback(
-    (kind: PipTalk) => {
-      buzz(8)
-      interacted.current = true
-      const { ctx, memory: current } = context()
-      apply(drawTalk(kind, ctx, current), true)
-    },
-    [context, apply],
-  )
-
-  const choose = useCallback(
-    (index: number) => {
-      const choice = said?.choices?.[index]
-      if (!said || !choice) return
-      buzz(8)
-      interacted.current = true
-      show({ id: `${said.id}:reply`, text: choice.reply, mood: choice.mood, personal: true }, choice.mood)
-    },
-    [said, show],
-  )
-
-  return { said, reaction, nonce, tap, talk, choose }
+  return { said, reaction, nonce, tap }
 }

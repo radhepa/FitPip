@@ -44,7 +44,7 @@ export function planMoments(facts: PipFacts): PipMoment[] {
   if (facts.habit.trainedToday && (plan?.kind !== 'planned' || allDone)) {
     const id = `plan:done:${today}`
     const sets = `${facts.habit.todaySets} ${plural(facts.habit.todaySets, 'set')}`
-    out.push(moment({ id, text: say(facts, id, DONE_LINES, { sets }), topic: 'plan', priority: 68, cooldownHours: 6, mood: 'love', talk: 'pep' }))
+    out.push(moment({ id, text: say(facts, id, DONE_LINES, { sets }), topic: 'plan', priority: 68, cooldownHours: 6, mood: 'love' }))
   } else if (plan?.kind === 'planned') {
     const partial = plan.doneCount > 0
     const id = `plan:today:${today}:${plan.doneCount}`
@@ -63,7 +63,7 @@ export function planMoments(facts: PipFacts): PipMoment[] {
     const done = plan.weekDone >= plan.weekPlanned
     const id = `plan:week:${today}:${plan.weekDone}`
     const slots = { done: plan.weekDone, planned: plan.weekPlanned, left: Math.max(0, plan.weekPlanned - plan.weekDone) }
-    out.push(moment({ id, text: say(facts, id, done ? WEEK_DONE_LINES : WEEK_LINES, slots), topic: 'plan', priority: done ? 60 : 54, cooldownHours: 12, mood: done ? 'celebrate' : 'nod', talk: 'progress' }))
+    out.push(moment({ id, text: say(facts, id, done ? WEEK_DONE_LINES : WEEK_LINES, slots), topic: 'plan', priority: done ? 60 : 54, cooldownHours: 12, mood: done ? 'celebrate' : 'nod' }))
   }
   return out
 }

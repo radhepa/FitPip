@@ -38,9 +38,6 @@ function afterBreak(units: number, days: number) {
   return Math.max(0, units - lost * UNITS_PER_STEP)
 }
 
-/** Approximate time from the current build at the reference training frequency. */
-export const weeksToStage = (remaining: number) => Math.ceil(remaining / TRAINING_DAYS_PER_WEEK)
-
 /**
  * Replay local training dates so edits, deletions and offline sync all give the same result.
  * A break affects the next starting point. Returning never restores a whole previous stage at once.
@@ -101,15 +98,4 @@ export function pipGrowth({ sessions, sets, now }: {
     trainingDays: days.size,
     latest,
   }
-}
-
-/** Copy for the workout that just finished. Replays and second sessions never add another day. */
-export function growthReward(growth: PipGrowth, sessionId: string): string | null {
-  const { latest, progress, stage, next } = growth
-  if (!latest || latest.sessionId !== sessionId || latest.age > 1) return null
-  if (latest.regained) return `Pip is back at stage ${stage.number} · ${stage.name}!`
-  if (latest.advanced) return `Pip reached stage ${stage.number} · ${stage.name}!`
-  if (latest.comeback) return 'Back together. Pip’s training again!'
-  if (!next) return 'Pip is holding Peak form!'
-  return `Pip grew! ${Math.max(1, Math.floor(progress * 100))}% of the way to ${next.name}.`
 }

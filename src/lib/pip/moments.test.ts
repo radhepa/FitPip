@@ -3,12 +3,12 @@ import { PLATES_A_SIDE } from '../../config/pip/comparisons'
 import { ex } from '../rankFixtures.test-utils'
 import { buildPipFacts } from './facts'
 import { NOW, bench, cableRow, daysAgo, input, logged, monthOnACut, squat, weighIn, workout } from './fixtures.test-utils'
-import { momentsFor, progressMoment } from './moments'
+import { momentsFor } from './moments'
 import type { PipMoment } from './types'
 
-const moments = (data = monthOnACut(), options?: { askedToday: boolean }) => momentsFor(buildPipFacts(data), options)
+const moments = (data = monthOnACut()) => momentsFor(buildPipFacts(data))
 const byId = (list: PipMoment[], prefix: string) => list.find((m) => m.id.startsWith(prefix))
-const allText = (list: PipMoment[]) => list.flatMap((m) => [m.text, ...(m.choices?.flatMap((c) => [c.label, c.reply]) ?? [])])
+const allText = (list: PipMoment[]) => list.map((m) => m.text)
 
 describe('personal moments for a month on a cut', () => {
   const list = moments()
@@ -28,7 +28,6 @@ describe('personal moments for a month on a cut', () => {
     expect(story.text).toMatch(/135/)
     expect(story.text).toMatch(/155/)
     expect(story.text).toMatch(/Bench Press/)
-    expect(story.talk).toBe('throwback')
   })
 
   it('remembers where a lift started, too', () => {
@@ -267,62 +266,24 @@ describe('today', () => {
   })
 })
 
-describe('the status chip', () => {
-  const facts = buildPipFacts(monthOnACut())
-
-  it('rotates between training, body and strength', () => {
-    expect(progressMoment(facts, 0).text).toMatch(/workout this week/)
-    expect(progressMoment(facts, 1).text).toMatch(/209\.8 lb, down 0\.6 this week\. 29\.8 lb to 180/)
-    expect(progressMoment(facts, 2).text).toMatch(/Bench Press 115 → 155 lb/)
-    expect(progressMoment(facts, 3).text).toBe(progressMoment(facts, 0).text)
+describe('how you are doing', () => {
+  it('sums up training, body and strength', () => {
+    const list = moments()
+    expect(byId(list, 'summary:training')!.text).toBe('1 workout this week. 6 in all. Last one: Upper body, two days ago.')
+    expect(byId(list, 'summary:body')!.text).toMatch(/209\.8 lb, down 0\.6 this week\. 29\.8 lb to 180/)
+    expect(byId(list, 'summary:strength')!.text).toMatch(/Bench Press 115 → 155 lb/)
   })
 
-  it('says how many in all and what the last one was', () => {
-    expect(progressMoment(facts, 0).text).toBe('1 workout this week. 6 in all. Last one: Upper body, two days ago.')
-  })
-
-  it('has something kind to say with no history at all', () => {
-    const empty = buildPipFacts(input())
-    expect(progressMoment(empty, 0).text).toMatch(/No workouts logged yet/)
-    expect(progressMoment(empty, 1).text).toMatch(/No weigh-ins yet/)
-    expect(progressMoment(empty, 2).text).toMatch(/No lifts logged yet/)
+  it('says nothing about what has not been logged yet', () => {
+    expect(byId(moments(input()), 'summary:')).toBeUndefined()
   })
 })
 
-describe('check-in questions', () => {
+describe('a planned day', () => {
   const planned = () => {
     const routine = { template: { id: 't', user_id: 'u', name: 'Push day', created_at: '', updated_at: '' }, items: [{ id: 'i', user_id: 'u', template_id: 't', exercise_id: 'bench', position: 0, target_sets: 3, target_reps: 8, target_seconds: null, created_at: '', updated_at: '' }] }
     return { plan: { kind: 'planned' as const, entries: [{ kind: 'routine' as const, item: { id: 'p', user_id: 'u', weekday: 6, position: 0, template_id: 't', exercise_id: null, category: null, created_at: '', updated_at: '' }, routine }] }, week: { planned: 4, done: 1 } }
   }
-
-  const days = Array.from({ length: 60 }, (_, i) => new Date(2026, 8, 26 - i, 9))
-  const asks = days.map((now) => ({ now, list: momentsFor(buildPipFacts(monthOnACut({ now, plan: planned() }))) })).map(({ now, list }) => ({ now, ask: list.find((m) => m.choices) }))
-
-  it('asks on some days and not others', () => {
-    const count = asks.filter((a) => a.ask).length
-    expect(count).toBeGreaterThan(8)
-    expect(count).toBeLessThan(40)
-  })
-
-  it('offers three quick replies that are fully written out', () => {
-    for (const { ask } of asks) {
-      if (!ask) continue
-      expect(ask.choices).toHaveLength(3)
-      for (const c of ask.choices!) expect(c.reply.length).toBeGreaterThan(10)
-    }
-  })
-
-  it('brings up what you did last time on the first lift', () => {
-    const replies = asks.flatMap(({ ask }) => ask?.choices?.map((c) => c.reply) ?? [])
-    expect(replies.some((r) => /Last time on Bench Press: 155 lb × 5/.test(r))).toBe(true)
-  })
-
-  it('does not ask twice in a day, before 9 pm, or when there is nothing to do', () => {
-    const now = asks.find((a) => a.ask)!.now
-    expect(momentsFor(buildPipFacts(monthOnACut({ now, plan: planned() })), { askedToday: true }).some((m) => m.choices)).toBe(false)
-    expect(momentsFor(buildPipFacts(monthOnACut({ now: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 22), plan: planned() }))).some((m) => m.choices)).toBe(false)
-    expect(momentsFor(buildPipFacts(monthOnACut({ now, plan: { plan: { kind: 'rest' }, week: { planned: 4, done: 1 } } }))).some((m) => m.choices)).toBe(false)
-  })
 
   it('does not quote minutes for a day that is just a kind of workout', () => {
     const item = { id: 'p', user_id: 'u', weekday: 6, position: 0, template_id: null, exercise_id: null, category: 'strength' as const, created_at: '', updated_at: '' }

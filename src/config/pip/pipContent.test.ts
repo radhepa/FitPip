@@ -3,7 +3,6 @@ import { PIP_TRICKS } from '../../components/pip/types'
 import { fill } from '../../lib/pip/text'
 import { MOOD_LINES } from './moodLines'
 import * as P from './personalLines'
-import { QUESTIONS } from './questions'
 import { THEMES } from './themeLines'
 
 const MOODS = ['idle', 'cheer', 'sleep', 'think', 'wave', 'bounce', 'love', 'celebrate', 'stretch', 'dance', 'peekaboo', 'flex', 'nod', 'yawn', ...PIP_TRICKS]
@@ -145,22 +144,5 @@ describe('Pip\'s personal wordings', () => {
 
   it('has a line for every weekday', () => {
     for (let day = 0; day < 7; day += 1) expect(P.WEEKDAY_LINES[day]?.length, String(day)).toBeGreaterThan(0)
-  })
-})
-
-describe('Pip\'s questions', () => {
-  it('have three quick replies each, all fully worded', () => {
-    for (const q of QUESTIONS) {
-      expect(q.choices, q.id).toHaveLength(3)
-      for (const choice of q.choices) {
-        expect(choice.label.length, choice.label).toBeLessThanOrEqual(14)
-        for (const reply of choice.replies) {
-          const text = fill(reply, { hint: 'Last time on Bench Press: 155 lb × 5, a week ago. See how that feels today.', name: 'Alex' })
-          expect(text.length, text).toBeLessThanOrEqual(190)
-        }
-      }
-      for (const prompt of q.prompts) expect(fill(prompt, { name: 'Alex' }).length).toBeLessThanOrEqual(60)
-      expect(q.prompts.some((p) => !p.includes('{name}')), q.id).toBe(true)
-    }
   })
 })

@@ -41,11 +41,11 @@ const BANDS: { at: number; lines: readonly string[] }[] = [
 
 export function weightMoments(facts: PipFacts): PipMoment[] {
   const w = facts.weight
-  if (!w) return [moment({ id: 'weight:none', text: say(facts, 'weight:none', NO_WEIGH_INS_LINES), topic: 'weight', priority: 36, cooldownHours: 48, mood: 'peekaboo', talk: 'progress' })]
+  if (!w) return [moment({ id: 'weight:none', text: say(facts, 'weight:none', NO_WEIGH_INS_LINES), topic: 'weight', priority: 36, cooldownHours: 48, mood: 'peekaboo' })]
 
   const out: PipMoment[] = []
-  const add = (id: string, lines: readonly string[], slots: Record<string, string | number>, o: Partial<Pick<PipMoment, 'priority' | 'cooldownHours' | 'mood' | 'talk'>> & { priority: number }) =>
-    out.push(moment({ id, text: say(facts, id, lines, slots), topic: 'weight', cooldownHours: 48, talk: 'progress', ...o }))
+  const add = (id: string, lines: readonly string[], slots: Record<string, string | number>, o: Partial<Pick<PipMoment, 'priority' | 'cooldownHours' | 'mood'>> & { priority: number }) =>
+    out.push(moment({ id, text: say(facts, id, lines, slots), topic: 'weight', cooldownHours: 48, ...o }))
 
   const left = w.remaining === null ? 0 : Math.abs(w.remaining)
   const base = { unit: w.unit, w: num(w.latest), goal: w.goal === null ? '' : num(w.goal), left: num(left), avg: w.average7 === null ? '' : num(w.average7) }
@@ -67,7 +67,7 @@ export function weightMoments(facts: PipFacts): PipMoment[] {
     add(`weight:gain:${w.latestDate}`, GAIN_LINES, { ...base, x: num(w.sinceStart) }, { priority: 60, mood: 'flex' })
   }
   if ((w.direction === null || w.direction === 'hold') && w.sinceStart !== null && Math.abs(w.sinceStart) >= 0.5) {
-    add(`weight:since:${w.latestDate}`, SINCE_WEIGH_LINES, sinceSlots(facts, w, base), { priority: 48, talk: 'throwback' })
+    add(`weight:since:${w.latestDate}`, SINCE_WEIGH_LINES, sinceSlots(facts, w, base), { priority: 48 })
   }
   if (w.average7 !== null && w.count >= 3) add(`weight:trend:${w.latestDate}`, TREND_LINES, base, { priority: 40, mood: 'think' })
   return out
@@ -78,7 +78,7 @@ function sinceSlots(facts: PipFacts, w: WeightFacts, base: Record<string, string
   return { ...base, ago, Ago: capitalize(ago), dir: (w.sinceStart ?? 0) < 0 ? 'down' : 'up', x: num(Math.abs(w.sinceStart ?? 0)) }
 }
 
-type Add = (id: string, lines: readonly string[], slots: Record<string, string | number>, o: Partial<Pick<PipMoment, 'priority' | 'cooldownHours' | 'mood' | 'talk'>> & { priority: number }) => number
+type Add = (id: string, lines: readonly string[], slots: Record<string, string | number>, o: Partial<Pick<PipMoment, 'priority' | 'cooldownHours' | 'mood'>> & { priority: number }) => number
 
 /** Cutting: milestones, the week's change, plateaus and new lows. */
 function losingMoments(facts: PipFacts, w: WeightFacts, base: Record<string, string | number>, add: Add): void {
@@ -103,6 +103,6 @@ function losingMoments(facts: PipFacts, w: WeightFacts, base: Record<string, str
   }
 
   if (w.sinceStart !== null && w.sinceStart < 0) {
-    add(`weight:since:${w.latestDate}`, SINCE_WEIGH_LINES, sinceSlots(facts, w, base), { priority: 52, talk: 'throwback', mood: 'flex' })
+    add(`weight:since:${w.latestDate}`, SINCE_WEIGH_LINES, sinceSlots(facts, w, base), { priority: 52, mood: 'flex' })
   }
 }

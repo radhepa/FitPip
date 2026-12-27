@@ -3,7 +3,7 @@ import { localDateIso } from '../../bodyWeight'
 import { formatWeight } from '../../format'
 import type { PipFacts } from '../facts'
 import { fill, pickVariant } from '../text'
-import type { PipChoice, PipMoment, PipTalk, PipTopic } from '../types'
+import type { PipMoment, PipTopic } from '../types'
 
 /**
  * One filled-in wording. The same wording is used all day for a given moment and another one
@@ -22,9 +22,7 @@ interface MomentOptions {
   priority: number
   cooldownHours?: number
   mood?: PipMood | null
-  talk?: PipTalk
   on?: string
-  choices?: PipChoice[]
 }
 
 export const moment = ({ cooldownHours = 24, mood = null, ...rest }: MomentOptions): PipMoment => ({ cooldownHours, mood, ...rest })

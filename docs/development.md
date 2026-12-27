@@ -111,7 +111,7 @@ Signing out preserves pending changes when the user chooses to keep them; they c
 
 ## Exercise catalog
 
-The built-in bank includes strength exercises, cardio, swimming, boxing, sports, yoga, and mobility. Imported exercise records include names, muscle targets, equipment, demo images, and instructions from [ExerciseDB](https://github.com/ExerciseDB/exercisedb-api). The imported records are copied into the user's database, so previously saved exercises do not depend on a live API response.
+The built-in bank includes strength exercises, cardio, swimming, boxing, sports, yoga, and mobility. Imported exercise records include names, muscle targets, equipment, and instructions from [ExerciseDB](https://github.com/ExerciseDB/exercisedb-api). The imported records are copied into the user's database, so previously saved exercises do not depend on a live API response. ExerciseDB's demo pictures are not shown or saved: its terms don't clearly allow it.
 
 - The starter selection is [`scripts/starter-picks.json`](../scripts/starter-picks.json). Run `node scripts/build-starter-seed.ts` to rebuild its migration; add `--refresh` to download fresh records.
 - The expanded catalog lives in [`src/config/catalog`](../src/config/catalog). Edit the appropriate family, then run `node scripts/build-catalog-migration.ts`. Commit the catalog and generated migration together. Tests check for stale generated SQL and duplicate names.

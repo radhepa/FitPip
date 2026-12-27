@@ -12,7 +12,6 @@ import {
 const bench: ExerciseDbExercise = {
   exerciseId: 'EIeI8Vf',
   name: 'barbell bench press',
-  gifUrl: 'https://static.exercisedb.dev/media/EIeI8Vf.gif',
   bodyParts: ['chest'],
   equipments: ['barbell'],
   targetMuscles: ['pectorals'],
@@ -28,7 +27,7 @@ describe('mapExerciseDb', () => {
       primary_muscles: ['chest'],
       secondary_muscles: ['triceps', 'front_delts'],
       equipment: 'barbell',
-      image_url: 'https://static.exercisedb.dev/media/EIeI8Vf.gif',
+      image_url: null,
       instructions: ['Lie flat on a bench.', 'Grasp the barbell.'],
     })
   })
@@ -40,9 +39,8 @@ describe('mapExerciseDb', () => {
   })
 
   it('keeps third-party data within our limits', () => {
-    const m = mapExerciseDb({ ...bench, name: 'x'.repeat(200), gifUrl: 'http://insecure.example/a.gif' })
+    const m = mapExerciseDb({ ...bench, name: 'x'.repeat(200) })
     expect(m.name).toHaveLength(80)
-    expect(m.image_url).toBeNull()
     const steps = Array.from({ length: 50 }, (_, i) => `Step:${i + 1} Do thing ${i}.`)
     expect(mapExerciseDb({ ...bench, instructions: steps }).instructions).toHaveLength(30)
   })

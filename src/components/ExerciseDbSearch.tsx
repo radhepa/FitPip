@@ -85,7 +85,7 @@ export function ExerciseDbSearch({ existing, onAdded }: Props) {
           )
         })}
       </ul>
-      <p className="mt-3 text-xs text-muted">Exercise data and demos from ExerciseDB.</p>
+      <p className="mt-3 text-xs text-muted">Exercise data from ExerciseDB.</p>
     </div>
   )
 }

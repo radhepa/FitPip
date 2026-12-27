@@ -65,7 +65,7 @@ export interface Exercise {
   tracking: Tracking
   /** ExerciseDB id when the exercise came from there (null for custom exercises). */
   external_id: string | null
-  /** Demo GIF hosted by ExerciseDB. */
+  /** Demo picture from ExerciseDB. Still filled on older rows, but never shown: we have no licence for it. */
   image_url: string | null
   instructions: string[]
   created_at: string

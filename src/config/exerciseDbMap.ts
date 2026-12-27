@@ -6,7 +6,6 @@ import type { Equipment, Muscle } from '../types/db.ts'
 export interface ExerciseDbExercise {
   exerciseId: string
   name: string
-  gifUrl?: string
   bodyParts?: string[]
   equipments?: string[]
   targetMuscles?: string[]
@@ -21,7 +20,8 @@ export interface MappedExercise {
   primary_muscles: Muscle[]
   secondary_muscles: Muscle[]
   equipment: Equipment
-  image_url: string | null
+  /** Always null: we have no licence to show ExerciseDB's pictures. */
+  image_url: null
   instructions: string[]
 }
 
@@ -142,7 +142,7 @@ export function mapExerciseDb(ex: ExerciseDbExercise): MappedExercise {
     primary_muscles: primary,
     secondary_muscles: secondary,
     equipment: mapEquipment(ex.equipments),
-    image_url: ex.gifUrl?.startsWith('https://') ? ex.gifUrl : null,
+    image_url: null,
     instructions: cleanInstructions(ex.instructions).slice(0, MAX_STEPS),
   }
 }

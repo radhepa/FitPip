@@ -52,8 +52,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#070b14',
-        theme_color: '#070b14',
+        background_color: '#080f1e',
+        theme_color: '#080f1e',
         icons: [
           { src: appIcons.standard192, sizes: '192x192', type: 'image/png' },
           { src: appIcons.standard512, sizes: '512x512', type: 'image/png' },

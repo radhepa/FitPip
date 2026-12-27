@@ -24,7 +24,7 @@
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Archivo Variable", "Arial Narrow", sans-serif;
-  --color-bg: #070b14;
+  --color-bg: #080f1e;
   --color-surface: #0f1729;
   --color-surface-2: #172238;
   --color-raised: #1d2a44;
@@ -534,7 +534,6 @@ button:focus-visible,
   .tab-link { min-height: 4.25rem; border-radius: 1.25rem; }
   .tab-link--active { background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
   .tab-brand { display: flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--color-text); }
-  .tab-brand svg { color: var(--color-accent); }
   .tab-brand strong { font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: .875rem; }
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { appIcons } from '../config/appIcons'
 import type { Category } from '../types/db'
 
 function Icon({ children, size = 'size-6', stroke = 1.9 }: { children: ReactNode; size?: string; stroke?: number }) {
@@ -323,9 +324,7 @@ export function CategoryIcon({ category, size }: { category: Category; size?: st
   return <Component size={size} />
 }
 
-/** The FitPip mark; the app icon is drawn from the same shape in scripts/art/app-mark.svg. */
-export const BrandMark = () => (
-  <svg viewBox="128 128 768 768" className="size-7" aria-hidden="true">
-    <path fill="currentColor" d="M512 210L638 336L512 462L386 336ZM128 359L512 544L896 359L512 818Z" />
-  </svg>
+/** Use the launcher artwork, including its navy tile, on both themes. */
+export const BrandMark = ({ size = 36 }: { size?: number }) => (
+  <img src={appIcons.standard192} width={size} height={size} className="shrink-0 rounded-[23%]" alt="" />
 )

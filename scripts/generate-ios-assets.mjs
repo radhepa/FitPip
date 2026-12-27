@@ -18,7 +18,7 @@ const SIZE = 560
 const radius = Math.round(SIZE * 0.225)
 const mask = Buffer.from(`<svg width="${SIZE}" height="${SIZE}"><rect width="${SIZE}" height="${SIZE}" rx="${radius}" fill="#fff"/></svg>`)
 const badge = await sharp(source).resize(SIZE, SIZE).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer()
-const splash = await sharp({ create: { width: CANVAS, height: CANVAS, channels: 3, background: '#070b14' } })
+const splash = await sharp({ create: { width: CANVAS, height: CANVAS, channels: 3, background: '#080f1e' } })
   .composite([{ input: badge, gravity: 'center' }])
   .png({ compressionLevel: 9 })
   .toBuffer()

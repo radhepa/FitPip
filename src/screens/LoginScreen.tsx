@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
+import { BrandMark } from '../components/icons'
 import { Pip } from '../components/Pip'
 import { ErrorBanner } from '../components/feedback'
 import { requestPasswordReset, signIn, signInAsGuest, signUp } from '../data/auth'
@@ -23,7 +24,7 @@ export function LoginScreen() {
         <div className="card card-hero mb-5 flex items-end gap-3 p-4">
           <Pip pose="idle" size={110} />
           <div className="mb-2 min-w-0">
-            <p className="gradient-text font-display text-3xl font-extrabold">{brand.name}</p>
+            <p className="mb-1 flex items-center gap-2 font-display text-3xl font-extrabold"><BrandMark />{brand.name}</p>
             <p className="text-sm font-semibold text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
           </div>
         </div>

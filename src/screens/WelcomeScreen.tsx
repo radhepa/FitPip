@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { ErrorBanner, Loading } from '../components/feedback'
-import { BackIcon, ChevronIcon } from '../components/icons'
+import { BackIcon, BrandMark, ChevronIcon } from '../components/icons'
 import { Pip, type PipReaction } from '../components/Pip'
 import { AssessmentBasics } from '../components/onboarding/AssessmentBasics'
 import { AssessmentExercise } from '../components/onboarding/AssessmentExercise'
@@ -87,8 +87,8 @@ function AssessmentFlow({ initial }: { initial: WelcomeData }) {
 
   return <main className="welcome-shell">
     <header className="welcome-header">
-      <a href="/" onClick={(e) => { e.preventDefault(); if (!busy) void finish(true) }} className="flex items-center gap-2 font-display text-xl font-extrabold" aria-label="FitPip, skip assessment">
-        <img src="/icons/icon-192.png" width="36" height="36" className="rounded-xl" alt="" />FitPip
+      <a href="/" onClick={(e) => { e.preventDefault(); if (!busy) void finish(true) }} className="flex min-h-11 items-center gap-2 font-display text-xl font-extrabold" aria-label="FitPip, skip assessment">
+        <BrandMark />FitPip
       </a>
       <Button variant="ghost" size="sm" disabled={busy} onClick={() => void finish(true)}>Do this later</Button>
     </header>

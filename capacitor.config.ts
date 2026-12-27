@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   appName: 'FitPip',
   webDir: 'dist',
   // Shown behind the page while it loads, so there is no white flash between the launch screen and the app.
-  backgroundColor: '#070b14',
+  backgroundColor: '#080f1e',
   ios: {
     // The page already pads itself with env(safe-area-inset-*) (viewport-fit=cover).
     contentInset: 'never',

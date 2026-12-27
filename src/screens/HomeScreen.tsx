@@ -9,7 +9,7 @@ import { SyncBadge } from '../components/SyncBadge'
 import { TodayFavorites } from '../components/TodayFavorites'
 import { TodayLineup } from '../components/TodayLineup'
 import { WeekStrip } from '../components/WeekStrip'
-import { ChevronIcon, SettingsIcon, SparkIcon } from '../components/icons'
+import { BrandMark, ChevronIcon, SettingsIcon, SparkIcon } from '../components/icons'
 import { SUGGEST_ENABLED } from '../config/features'
 import { BuddiesCard } from '../components/buddies/BuddiesCard'
 import { CaloriesCard } from '../components/food/CaloriesCard'
@@ -55,17 +55,18 @@ export function HomeScreen() {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)] lg:gap-10">
       <div className="min-w-0">
-        <header className="mb-5 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-bold text-muted">{greeting(now)}</p>
-            <h1 className="font-display text-[clamp(1.8rem,8vw,2.1rem)] leading-[1.05] text-balance font-extrabold">{dateLine}</h1>
-          </div>
+        <header className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
+          <p className="flex items-center gap-2 font-bold text-muted">
+            <span className="shrink-0 min-[720px]:hidden"><BrandMark size={32} /></span>
+            {greeting(now)}
+          </p>
           <div className="flex items-center gap-2">
             <SyncBadge />
             <Link to="/settings" className="icon-button" aria-label="Settings">
               <SettingsIcon size="size-5" />
             </Link>
           </div>
+          <h1 className="col-span-full mt-1 font-display text-[clamp(1.8rem,8vw,2.1rem)] leading-[1.05] text-balance font-extrabold">{dateLine}</h1>
         </header>
 
         <section className="card card-hero mb-4 p-4">

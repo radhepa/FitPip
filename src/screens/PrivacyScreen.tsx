@@ -4,7 +4,7 @@ import { brand } from '../config/brand'
 import { SUGGEST_ENABLED } from '../config/features'
 
 /** Shown at /privacy: linked from sign-in, Settings and the App Store listing. Keep it true to the code. */
-const UPDATED = '28 October 2026'
+const UPDATED = '27 December 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -22,7 +22,8 @@ export function PrivacyScreen() {
       <div className="grid grid-cols-1 gap-3">
         <Section title="The short version">
           <p>
-            {brand.name} keeps your training log so you can see it on your devices. No ads, no tracking, no analytics, and your
+            {brand.name} keeps your training log so you can see it on your devices. Other people see it only if you join a gym buddies
+            group with them. No ads, no tracking, no analytics, and your
             data is never sold or shared for marketing.
           </p>
         </Section>
@@ -33,6 +34,10 @@ export function PrivacyScreen() {
             <strong>What you enter:</strong> workouts, sets, exercises, routines, your week plan, notes, body-weight weigh-ins and goal,
             settings, and, if you choose them, a display name and the sex used to compare your lifts with strength standards.
           </p>
+          <p>
+            <strong>Gym buddies, if you use them:</strong> your groups, the schedule and punishment you post, your time zone, the reasons
+            you give for missed days, and any report you send about another member.
+          </p>
           <p>Ranks, badges and XP are worked out on your device from that data; nothing extra is collected for them.</p>
         </Section>
 
@@ -41,7 +46,26 @@ export function PrivacyScreen() {
             On your device first, so the app works offline. With an account, it is also copied to our database (hosted by Supabase) so
             it syncs between your devices. In guest mode nothing leaves your device.
           </p>
-          <p>Data is sent over encrypted connections (HTTPS). Database rules let each account read and change only its own rows.</p>
+          <p>Data is sent over encrypted connections (HTTPS). Database rules let each account read and change only its own rows. The one exception is what gym buddies share, below.</p>
+        </Section>
+
+        <Section title="Gym buddies">
+          <p>Groups are optional. Nothing is shared until you make or join one, and only people in that group can see it.</p>
+          <p>
+            <strong>Members of your group see:</strong> your name and avatar, your training schedule and punishment, whether you trained each
+            day, the reasons you give for missed days, your finished workouts (name, times, exercises and sets, including ones from before you
+            joined) and your best lifts.
+          </p>
+          <p><strong>They never see:</strong> your email, body weight, notes, calories or settings.</p>
+          <p>
+            <strong>Before you join:</strong> anyone signed in who has the invite link can see the group's name, who runs it and how many
+            people are in it.
+          </p>
+          <p>
+            <strong>Leaving</strong> stops the sharing at once and deletes the schedule, reasons and punishments you posted there. If you report
+            someone, the report (who sent it, who it is about, their name and punishment, and what you wrote) is kept so we can review it, even
+            after a group or account is gone. The group isn't told.
+          </p>
         </Section>
 
         <Section title="Other services">
@@ -62,7 +86,7 @@ export function PrivacyScreen() {
         <Section title="Your choices">
           <p><strong>Export:</strong> Settings, Your data gives you spreadsheets or a full copy of everything.</p>
           <p>
-            <strong>Delete:</strong> Settings, Account, Delete account removes your account and all its data from our database at once.
+            <strong>Delete:</strong> Settings, Account, Delete account removes your account and all its data from our database at once, including what you shared with groups (only reports about members are kept, see Gym buddies).
             The copy on a device is erased when you delete your account there, uninstall the app, or clear the browser's site data.
           </p>
         </Section>

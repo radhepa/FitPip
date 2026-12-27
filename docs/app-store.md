@@ -131,13 +131,22 @@ App Store Connect > your app > the **1.0 Prepare for Submission** page.
   only for *App Functionality*:
   - Contact Info > Email Address
   - Health & Fitness > Health (body weight) and Fitness (workouts)
-  - User Content > Other User Content (notes, routines)
+  - User Content > Other User Content (notes, routines, and for gym buddies: group names, posted schedules,
+    punishments, reasons for missed days and reports)
+  - Contact Info > Name (the display name group members see)
   - Identifiers > User ID
   - Other Data > Other Data Types (sex, only if chosen, for strength comparisons)
 - **App Review information:** create a demo account in the app (with a few workouts) and give its email and
   password. Notes:
   `You can also tap "Continue as guest" on the sign-in screen to try everything without an account. Delete
   account is in Settings > Account. FitPip works offline: data is stored on the device and synced.`
+  Also add, for gym buddies (guideline 1.2, user-generated content):
+  `Gym buddies (Buddies tab) are private groups of 2 to 10 people who join by invite link; there is no public
+  content or search. Members choose their own harmless forfeit for a missed workout, and the app asks them to keep
+  it safe and agreed. Group > menu (three dots) has Report someone, Remove someone (owner) and Leave group. We
+  review reports and act on them within 24 hours. The demo account is in a sample group.`
+  Before submitting, put the demo account in a started group with a second account so every screen has content,
+  and check the `buddy_reports` table in Supabase regularly: Apple expects reports to be acted on within 24 hours.
 - **Build:** pick the TestFlight build. **Export compliance:** already answered (no custom encryption).
 
 Then **Add for Review** > **Submit**. Reviews usually take one to three days.

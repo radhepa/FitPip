@@ -43,7 +43,7 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
     <section className="card p-4">
       <h2 className="mb-3 font-display text-lg font-extrabold">{title}</h2>
       {children}
-      {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-2 text-[.8125rem] text-pretty text-muted">{hint}</p>}
     </section>
   )
 }

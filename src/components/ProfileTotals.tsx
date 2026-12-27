@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { formatWhole } from '../lib/format'
 import type { Totals } from '../lib/profile'
 import type { WeightUnit } from '../types/db'
@@ -15,11 +14,11 @@ export function ProfileTotals({ totals, unit }: { totals: Totals; unit: WeightUn
     { label: 'Badges', value: totals.badges },
   ]
   return (
-    <section aria-label="Lifetime stats" className="stagger grid grid-cols-3 gap-2">
-      {tiles.map((tile, i) => (
-        <div key={tile.label} className="card p-3" style={{ '--i': i } as CSSProperties}>
+    <section aria-label="Lifetime stats" className="card stat-grid grid-cols-3">
+      {tiles.map((tile) => (
+        <div key={tile.label}>
           <p className="text-xs font-bold text-muted">{tile.label}</p>
-          <p className="mt-1 font-display text-[1.3rem] leading-none font-extrabold">
+          <p className="font-display text-[1.3rem] leading-none font-extrabold">
             <CountUp value={tile.value} format={tile.format} />
           </p>
         </div>

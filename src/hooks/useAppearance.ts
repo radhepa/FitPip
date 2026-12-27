@@ -21,7 +21,7 @@ function applyTheme(preference: AppearancePreference) {
   const root = document.documentElement
   root.dataset.theme = theme
   root.style.colorScheme = theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070b14' : '#f3f6fc')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#080f1e' : '#f3f6fc')
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default')
   if (isNativeApp) setStatusBarTheme(theme).catch(() => {})
 }

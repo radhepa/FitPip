@@ -29,10 +29,10 @@ export function SessionExerciseList({ blocks, exerciseById, unit, distanceUnit, 
         const lengthUnit = lengthUnitFor(category, distanceUnit)
         return (
           <section key={block.exerciseId} className="card card-tint p-3.5" style={{ '--tint': CATEGORY_INFO[category].color, '--i': i } as CSSProperties}>
-            <div className="flex items-center gap-3">
-              <CategoryTile category={category} size={2.5} />
-              <Link to={`/exercises/${block.exerciseId}`} className="min-w-0 flex-1 truncate font-extrabold">
-                {exercise?.name ?? 'Unknown exercise'}
+            <div className="flex items-center gap-2">
+              <Link to={`/exercises/${block.exerciseId}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 font-extrabold">
+                <CategoryTile category={category} size={2.5} />
+                <span className="min-w-0 leading-tight wrap-anywhere">{exercise?.name ?? 'Unknown exercise'}</span>
               </Link>
               {e1rm > 0 && (
                 <span className="pill shrink-0">
@@ -40,7 +40,7 @@ export function SessionExerciseList({ blocks, exerciseById, unit, distanceUnit, 
                 </span>
               )}
             </div>
-            <ol className="mt-2 grid grid-cols-1 gap-1 pl-1">
+            <ol className="mt-2 grid grid-cols-1 gap-1 border-t border-line pt-2 pl-1">
               {block.sets.map((set, n) => (
                 <li key={set.id} className="flex gap-3 text-sm">
                   <span className="w-5 font-bold text-muted">{n + 1}</span>

@@ -48,7 +48,7 @@ export function WorkoutRewards({ rewards, exerciseById, missingProfile }: Props)
         </h2>
         {rewards.levelAfter > rewards.levelBefore && <span className="pill">Level {rewards.levelAfter}!</span>}
       </div>
-      <p className="m-0 text-xs text-muted">{parts.join(' · ')}</p>
+      <p className="mt-1 text-[.8125rem] text-pretty text-muted">{parts.join(' · ')}</p>
 
       {xp.records.length > 0 && (
         <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-1.5 p-0" aria-label="Personal records">
@@ -79,12 +79,10 @@ export function WorkoutRewards({ rewards, exerciseById, missingProfile }: Props)
       )}
 
       {missingProfile && (
-        <p className="mt-3 text-xs text-muted">
-          <Link to="/profile" className="text-link">
-            Set up your profile
-          </Link>{' '}
+        <Link to="/profile" className="mt-3 flex min-h-11 flex-col justify-center border-t border-line pt-2 text-sm text-muted">
+          <span className="font-bold text-accent">Set up your profile</span>
           to rank your lifts against other people.
-        </p>
+        </Link>
       )}
     </section>
   )

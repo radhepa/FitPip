@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { usePendingEdit } from '../hooks/usePendingEdit'
 import { Button } from './Button'
 import { ElapsedClock } from './ElapsedClock'
@@ -42,7 +42,7 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
   usePendingEdit(rename)
 
   return (
-    <header className="card card-hero mb-2 p-4">
+    <header className="card card-hero mb-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 pt-2 pb-3">
       <input
         value={draft ?? name}
         onChange={(e) => setDraft(e.target.value)}
@@ -50,57 +50,52 @@ export function WorkoutHeader({ name, startedAt, endedAt = null, progress, onRen
         placeholder="Name this workout"
         maxLength={80}
         aria-label="Workout name"
-        className="w-full bg-transparent font-display text-[1.6rem] leading-tight font-extrabold text-ellipsis outline-none placeholder:text-muted focus:text-clip"
+        className="min-h-11 w-full rounded-lg bg-transparent font-display text-[1.4rem] leading-tight font-extrabold text-ellipsis placeholder:text-muted focus:text-clip"
       />
-      <div className="mt-3 flex items-center gap-4">
-        <div className="min-w-0 flex-1 [container-type:inline-size]">
-          {editing ? (
-            <>
-              <p className="font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold text-muted" aria-label="Recorded time">
-                {formatClock(new Date(endedAt).getTime() - new Date(startedAt).getTime())}
-              </p>
-              <TimeLink onClick={onEditTime}>
-                {formatTime(startedAt)} to {formatTime(endedAt)} · Change time
-              </TimeLink>
-            </>
-          ) : startedAt ? (
-            <>
-              <p className="gradient-text font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold">
-                <ElapsedClock startedAt={startedAt} />
-              </p>
-              <TimeLink onClick={onEditTime}>Started {formatTime(startedAt)} · Change</TimeLink>
-            </>
-          ) : (
-            <>
-              <p className="font-display text-[min(3.75rem,23cqi)] leading-none font-extrabold text-muted/60">0:00</p>
-              <p className="mt-1 text-sm font-semibold text-muted">The clock starts when you begin.</p>
-            </>
-          )}
-        </div>
-        {progress && progress.target > 0 && (
-          <ProgressRing value={progress.done / progress.target} size={76} stroke={8} label={`${progress.done} of ${countOf(progress.target, 'set')}`}>
+      <div className="col-start-1 min-w-0 [container-type:inline-size]">
+        <p
+          className={`font-display text-[min(3.5rem,23cqi)] leading-none font-extrabold ${startedAt && !editing ? 'gradient-text' : 'text-muted'}`}
+          aria-label={editing ? 'Recorded time' : undefined}
+        >
+          {editing ? formatClock(new Date(endedAt).getTime() - new Date(startedAt).getTime())
+            : startedAt ? <ElapsedClock startedAt={startedAt} /> : '0:00'}
+        </p>
+      </div>
+      {progress && progress.target > 0 && (
+        <div className="col-start-2 row-start-1 row-end-3 grid pt-2">
+          <ProgressRing value={progress.done / progress.target} size={72} stroke={7} label={`${progress.done} of ${countOf(progress.target, 'set')}`}>
             <span className="text-sm leading-tight font-extrabold">
               {progress.done}
               <span className="text-muted">/{progress.target}</span>
             </span>
           </ProgressRing>
-        )}
-      </div>
-      {startedAt && (
-        <Button variant="primary" block className="mt-4" onClick={editing ? onDone : onFinish} disabled={finishing}>
-          <CheckIcon /> {editing ? 'Done editing' : finishing ? 'Finishing…' : 'Finish workout'}
-        </Button>
+        </div>
+      )}
+      {startedAt ? (
+        <div className="col-span-full mt-3 flex items-center justify-between gap-2 border-t border-current/10 pt-2">
+          <TimeLink
+            onClick={onEditTime}
+            time={editing ? `${formatTime(startedAt)} to ${formatTime(endedAt)}` : `Started ${formatTime(startedAt)}`}
+            label={editing ? 'Change time' : 'Change'}
+          />
+          <Button variant={editing ? 'primary' : 'secondary'} size="sm" className="shrink-0 px-2.5" onClick={editing ? onDone : onFinish} disabled={finishing}>
+            <CheckIcon size="size-4" /> {editing ? 'Done editing' : finishing ? 'Finishing…' : 'Finish workout'}
+          </Button>
+        </div>
+      ) : (
+        <p className="col-span-full mt-2 text-sm font-semibold text-muted">The clock starts when you begin.</p>
       )}
     </header>
   )
 }
 
 /** The small "change time" line under the clock (just text when there is nothing to open). */
-function TimeLink({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
-  if (!onClick) return <p className="mt-1 text-sm font-semibold text-muted">{children}</p>
+function TimeLink({ onClick, time, label }: { onClick?: () => void; time: string; label: string }) {
+  if (!onClick) return <p className="text-sm font-semibold text-muted">{time}</p>
   return (
-    <button type="button" onClick={onClick} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-left text-sm font-bold text-muted underline-offset-2 hover:underline">
-      <PencilIcon size="size-4" /> {children}
+    <button type="button" onClick={onClick} className="flex min-h-11 flex-col justify-center gap-0.5 text-left text-[.8125rem] leading-tight font-semibold text-muted">
+      {time}
+      <span className="flex items-center gap-1 font-bold text-accent"><PencilIcon size="size-3.5" /> {label}</span>
     </button>
   )
 }

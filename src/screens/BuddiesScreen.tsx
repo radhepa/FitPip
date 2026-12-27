@@ -72,11 +72,11 @@ const STEPS = [
 /** The whole idea in one glance. */
 function HowItWorks() {
   return (
-    <section className="card card-hero p-5">
-      <div className="mb-4 flex justify-center gap-4" aria-hidden="true">
+    <section className="card card-hero p-4 min-[360px]:p-5">
+      <div className="mb-4 flex justify-center gap-2 min-[360px]:gap-4" aria-hidden="true">
         {EXAMPLE.map((m) => <BuddyCircle key={m.id} member={{ user_id: m.id, name: m.name, is_me: false, avatar: null }} status={m.status} size={56} />)}
       </div>
-      <h2 className="text-center font-display text-2xl leading-tight font-extrabold">It’s harder to skip when your friends can see</h2>
+      <h2 className="text-center font-display text-[clamp(1.3rem,6vw,1.5rem)] leading-tight font-extrabold text-balance">It’s harder to skip when your friends can see</h2>
       <ol className="m-0 mt-4 grid list-none grid-cols-1 gap-3 p-0">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="flex gap-3">

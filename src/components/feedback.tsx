@@ -22,7 +22,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
     <div role="alert" className="card my-3 border-danger/40 p-4 text-sm text-danger">
       <p>{message}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="mt-2 font-bold underline">
+        <button type="button" onClick={onRetry} className="mt-2 min-h-11 font-bold underline">
           Try again
         </button>
       )}
@@ -32,11 +32,11 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
 
 export function EmptyState({ title, children, art }: { title: string; children?: ReactNode; art?: ReactNode }) {
   return (
-    <div className="card card-pad flex items-center gap-4 border-dashed">
+    <div className="card card-pad flex items-start gap-3">
       {art}
       <div className="min-w-0">
-        <p className="font-bold">{title}</p>
-        {children && <div className="mt-1 max-w-lg text-sm text-muted">{children}</div>}
+        <p className="font-display text-lg leading-tight font-extrabold text-balance">{title}</p>
+        {children && <div className="mt-1 max-w-lg text-sm text-pretty text-muted">{children}</div>}
       </div>
     </div>
   )

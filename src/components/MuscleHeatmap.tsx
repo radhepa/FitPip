@@ -27,7 +27,7 @@ export function MuscleHeatmap({ levels, colors = LEVEL_COLORS, bodyColor = BODY_
   const handleClick = useCallback(({ muscle }: IMuscleStats) => onSelect(muscle), [onSelect])
 
   return (
-    <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
       {VIEWS.map(({ type, label: view }) => (
         <figure key={type} className="m-0 text-center">
           <div role="img" aria-label={`${view} view of the body with ${label}`}>

@@ -121,7 +121,7 @@ export function PlannedExerciseRow({ item, exercise, isFirst, isLast, index = 0,
       <div className="mb-3 flex items-center gap-3">
         {exercise && <CategoryTile category={exercise.category} size={2.5} />}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-extrabold">{name}</p>
+          <p className="leading-tight font-extrabold wrap-anywhere">{name}</p>
           {exercise && <p className="truncate text-sm text-muted">{exerciseSubtitle(exercise)}</p>}
         </div>
       </div>

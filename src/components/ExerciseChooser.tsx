@@ -94,7 +94,7 @@ const ChooserRow = memo(function ChooserRow({ exercise, isSelected, isAdded, onT
       >
         <CategoryTile category={exercise.category} size={2.5} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold">{exercise.name}</span>
+          <span className="line-clamp-2 leading-tight font-bold wrap-anywhere">{exercise.name}</span>
           <span className="block truncate text-sm text-muted">{isAdded ? 'Already added' : exerciseSubtitle(exercise)}</span>
         </span>
         <span

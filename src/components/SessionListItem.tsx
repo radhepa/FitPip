@@ -39,9 +39,9 @@ export function SessionListItem({ item, unit, exerciseById, index = 0 }: Props) 
     <Link to={`/session/${session.id}`} className="card pressable session-row" style={{ '--i': index } as CSSProperties}>
       <CategoryTile category={mainCategory(item, exerciseById)} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-extrabold">{sessionTitle(session)}</span>
+            <span className="line-clamp-2 leading-tight font-extrabold wrap-anywhere">{sessionTitle(session)}</span>
             {isFavorite(session) && (
               <span className="favorite-mark" role="img" aria-label="Favorite">
                 <StarIcon filled size="size-4" />
@@ -50,7 +50,7 @@ export function SessionListItem({ item, unit, exerciseById, index = 0 }: Props) 
           </span>
           <span className="shrink-0 text-xs font-semibold text-muted">{formatDate(session.started_at)}</span>
         </div>
-        <p className="truncate">{meta.join(' · ')}</p>
+        <p className="leading-snug wrap-anywhere">{meta.join(' · ')}</p>
       </div>
       <span className="session-arrow" aria-hidden="true">
         <ChevronIcon size="size-5" />

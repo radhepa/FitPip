@@ -84,7 +84,7 @@ export function TodayLineup({ plan, exercises, todays, busy, error, onCreate }: 
       {plan.kind !== 'planned' && <QuickStart busy={busy} onStart={quick} />}
       {plan.kind === 'planned' && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-bold text-muted">Do something else instead</summary>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-muted">Do something else instead</summary>
           <div className="mt-3">
             <QuickStart busy={busy} onStart={quick} />
           </div>

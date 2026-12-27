@@ -16,10 +16,8 @@ for (const directory of ['public', 'public/icons']) {
     }
   }
 }
-const render = async (size, output, inset = 0) => {
-  let image = sharp(source).resize(size - inset * 2, size - inset * 2)
-  if (inset) image = image.extend({ top: inset, bottom: inset, left: inset, right: inset, extendWith: 'copy' })
-  const png = await image.png({ compressionLevel: 9 }).toBuffer()
+const render = async (size, output) => {
+  const png = await sharp(source).resize(size, size).png({ compressionLevel: 9 }).toBuffer()
   const revision = createHash('sha256').update(png).digest('hex').slice(0, 12)
   const versioned = output.replace(/\.png$/, `-${revision}.png`)
   await writeFile(versioned, png)
@@ -28,9 +26,9 @@ const render = async (size, output, inset = 0) => {
 }
 const standard192 = await render(192, 'public/icons/icon-192.png')
 const standard512 = await render(512, 'public/icons/icon-512.png')
-// The inset keeps the chevron's tips inside Android's safe circle; repeated edge
-// pixels keep the background full bleed.
-const maskable512 = await render(512, 'public/icons/icon-maskable-512.png', 40)
+// The emblem's furthest tips are 344px from centre on the 1024px canvas
+// (Android safe radius 409.6px). Keep the gradient full bleed for every mask.
+const maskable512 = await render(512, 'public/icons/icon-maskable-512.png')
 const appleTouch = await render(180, 'public/apple-touch-icon.png')
 const favicon = await render(64, 'public/favicon.png')
 const icons = { standard192, standard512, maskable512, appleTouch, favicon }

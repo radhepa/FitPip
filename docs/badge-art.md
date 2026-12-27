@@ -35,16 +35,16 @@ a second rank palette. `src/config/badgeArt.ts` maps the files and still support
 
 ## App icon
 
-The app uses the FitPip mark: the diamond and chevron from Pip's singlet, pale blue on navy.
-The source is `scripts/art/app-mark.svg`; the tab bar draws the same shape (`BrandMark` in
-`src/components/icons.tsx`). The earlier close-ups of Pip's face are kept in
+FitPip’s emblem pairs a faceted ice-blue diamond with a blue-violet chevron on midnight navy.
+`BrandMark` in `src/components/icons.tsx` uses the 192px icon generated from
+`scripts/art/app-mark.svg`. The earlier close-ups of Pip's face are kept in
 `docs/icon-concepts/face-closeups/` and `scripts/art/pip-focused-dark.png`.
 
 Edit the source to revise the icon, then run `npm run icons` and `npm run ios:assets`. The first writes:
 
 - `public/favicon-<hash>.png` — 64px browser icon.
 - `public/icons/icon-192-<hash>.png` and `icon-512-<hash>.png` — standard PWA icons.
-- `public/icons/icon-maskable-512-<hash>.png` — the mark inset to fit Android's safe area.
+- `public/icons/icon-maskable-512-<hash>.png` — the full-bleed tile with the emblem inside Android's safe circle.
 - `public/apple-touch-icon-<hash>.png` — 180px iOS home-screen icon.
 - `docs/images/fitpip-mobile-icon.png` — the same 192px icon shown in the main README.
 - `src/config/appIcons.ts` — generated paths used by the HTML, manifest and review board.

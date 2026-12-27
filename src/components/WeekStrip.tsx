@@ -7,7 +7,7 @@ const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 /** This week at a glance: a check for days trained, a ring for today, a dot for planned days. */
 export function WeekStrip({ days }: { days: DayStatus[] }) {
   return (
-    <Link to="/plan" className="card pressable flex items-center justify-between gap-1 px-3 py-3" aria-label="This week. Open the plan.">
+    <Link to="/plan" className="card pressable flex items-center justify-between gap-1 px-3 py-2" aria-label="This week. Open the plan.">
       {days.map((day) => {
         const base = 'grid size-8 min-[340px]:size-9 place-items-center rounded-full text-sm font-extrabold transition-colors'
         const look = day.done
@@ -18,7 +18,7 @@ export function WeekStrip({ days }: { days: DayStatus[] }) {
               ? 'bg-surface-2 text-text'
               : 'text-muted'
         return (
-          <div key={day.weekday} className="flex flex-col items-center gap-1.5">
+          <div key={day.weekday} className="flex flex-col items-center gap-1">
             <span className={`text-[.7rem] font-bold ${day.isToday ? 'text-accent' : 'text-muted'}`}>{LETTERS[day.weekday]}</span>
             <span
               className={`${base} ${look}`}

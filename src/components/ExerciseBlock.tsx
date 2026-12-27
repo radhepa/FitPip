@@ -66,28 +66,32 @@ export function ExerciseBlock({ exercise, sets, plan, unit, distanceUnit, lastSe
   const setNumber = sets.length + 1
 
   return (
-    <section className="card card-tint mb-3 p-3.5" style={{ '--tint': color, '--i': index } as CSSProperties}>
-      <div className="flex items-start gap-3">
-        <CategoryTile category={exercise.category} />
+    <section className="card card-tint mb-3 p-3 min-[360px]:p-3.5" style={{ '--tint': color, '--i': index } as CSSProperties}>
+      <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <Link to={`/exercises/${exercise.id}`} className="block truncate font-display text-[1.3rem] leading-tight font-extrabold">
-            {exercise.name}
+          <Link to={`/exercises/${exercise.id}`} className="flex min-h-11 items-start gap-2.5">
+            <CategoryTile category={exercise.category} />
+            <span className="min-w-0 wrap-anywhere">
+              <span className="block font-display text-xl leading-tight font-extrabold">{exercise.name}</span>
+              <span className="block text-sm font-semibold text-muted">
+                {target ? `Target ${describeTarget(exercise, target)}` : CATEGORY_INFO[exercise.category].label}
+              </span>
+            </span>
           </Link>
-          <p className="text-sm font-semibold" style={{ color }}>
-            {target ? `Target ${describeTarget(exercise, target)}` : CATEGORY_INFO[exercise.category].label}
-          </p>
-          {lastTime && <p className="truncate text-xs text-muted">Last time: {lastTime}</p>}
+          {lastTime && <p className="mt-1 text-[.8125rem] text-muted wrap-anywhere">Last time: {lastTime}</p>}
         </div>
-        {exercise.tracking !== 'distance' && <TallyMarks completed={sets.length} target={plan?.targetSets} />}
         {onRemove && sets.length === 0 && (
-          <button type="button" onClick={onRemove} aria-label={`Remove ${exercise.name}`} className="icon-button !size-9 text-muted">
+          <button type="button" onClick={onRemove} aria-label={`Remove ${exercise.name}`} className="icon-button text-muted">
             ×
           </button>
         )}
       </div>
 
-      <div className="mt-1">
-        <NoteField label={`Note on ${exercise.name}`} addText="Add a note" maxLength={MAX_NOTE_LENGTH} value={note} onSave={onNote} />
+      <div className="mt-1 flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <NoteField label={`Note on ${exercise.name}`} addText="Add a note" maxLength={MAX_NOTE_LENGTH} value={note} onSave={onNote} />
+        </div>
+        {exercise.tracking !== 'distance' && <TallyMarks completed={sets.length} target={plan?.targetSets} />}
       </div>
 
       {sets.length > 0 && (

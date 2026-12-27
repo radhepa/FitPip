@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
+import { BrandMark } from '../components/icons'
 import { Pip } from '../components/Pip'
 import { ErrorBanner } from '../components/feedback'
 import { requestPasswordReset, signIn, signInAsGuest, signUp } from '../data/auth'
@@ -9,8 +10,6 @@ import { isConfigured } from '../lib/supabase'
 import { brand } from '../config/brand'
 import { pendingInvite } from '../lib/pendingInvite'
 
-const inputClass = 'field !min-h-14'
-
 export function LoginScreen() {
   const { session } = useAuth()
   /** Set when a guest (or an invite) sent someone here to get an account. */
@@ -18,16 +17,16 @@ export function LoginScreen() {
   if (session && !(session.guest && wanted)) return <Navigate to="/" replace />
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(3rem,12vh)] pb-8 md:px-8">
+    <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(env(safe-area-inset-top),clamp(1rem,6vh-1rem,4rem))] pb-[max(2rem,env(safe-area-inset-bottom))] md:px-8">
       <div className="mx-auto max-w-md">
-        <div className="card card-hero mb-5 flex items-end gap-3 p-4">
-          <Pip pose="idle" size={110} />
-          <div className="mb-2 min-w-0">
-            <p className="gradient-text font-display text-3xl font-extrabold">{brand.name}</p>
-            <p className="text-sm font-semibold text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
+        <div className="card card-hero mb-3 flex items-center justify-between gap-2 py-3 pr-3 pl-4">
+          <div className="min-w-0">
+            <p className="mb-1 flex items-center gap-2 font-display text-3xl font-extrabold"><BrandMark />{brand.name}</p>
+            <p className="text-sm leading-snug font-semibold text-balance text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
           </div>
+          <div className="w-20 shrink-0 min-[360px]:w-24"><Pip pose="idle" size={96} /></div>
         </div>
-        <section className="card min-w-0 p-5">
+        <section className="card min-w-0 p-4 pb-2 min-[360px]:px-5">
           {isConfigured ? <AccountForm start={wanted} /> : (
             <>
               <h1 className="font-display text-3xl font-extrabold">Train as a guest</h1>
@@ -96,11 +95,11 @@ function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
 
   return (
     <>
-      <h1 className="mb-5 font-display text-4xl leading-none font-extrabold">
+      <h1 className="mb-4 font-display text-3xl leading-tight font-extrabold">
         {mode === 'in' ? 'Welcome back' : 'Create account'}
       </h1>
 
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-3">
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-muted">Email</span>
           <input
@@ -109,7 +108,7 @@ function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </label>
         <label className="block">
@@ -121,7 +120,7 @@ function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
             autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </label>
         {notice && <p className="rounded-xl bg-accent/15 p-3 text-sm text-accent">{notice}</p>}
@@ -131,11 +130,13 @@ function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
         </Button>
         {mode === 'in' && (
           <>
-            <button type="button" onClick={forgot} disabled={busy} className="block min-h-11 w-full text-center text-sm font-semibold text-accent">
-              Forgot password?
-            </button>
-            <Button type="button" variant="ghost" block disabled={busy} onClick={() => { signInAsGuest(); navigate('/') }}>Continue as guest</Button>
-            <p className="m-0 text-center text-xs text-muted">Guest workouts stay on this device.</p>
+            <div>
+              <button type="button" onClick={forgot} disabled={busy} className="block min-h-11 w-full text-center text-sm font-semibold text-accent">
+                Forgot password?
+              </button>
+              <Button block disabled={busy} onClick={() => { signInAsGuest(); navigate('/') }}>Continue as guest</Button>
+              <p className="mt-2 text-center text-[.8125rem] text-muted">Guest workouts stay on this device.</p>
+            </div>
           </>
         )}
       </form>
@@ -148,7 +149,7 @@ function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
           setError(null)
           setNotice(null)
         }}
-        className="mt-4 min-h-11 text-sm font-semibold text-muted underline decoration-line-strong underline-offset-4"
+        className="mt-4 min-h-11 w-full border-t border-line text-center text-sm font-semibold text-accent underline underline-offset-4"
       >
         {mode === 'in' ? 'No account yet? Create one' : 'Already have an account? Sign in'}
       </button>

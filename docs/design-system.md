@@ -11,7 +11,7 @@ fun. Pip, the blue-panda mascot, is part of that.
 - Everything tappable responds: buttons and cards press in, sets pop in with a check, the tab
   highlight slides, numbers roll up, timers buzz on phones that support it.
 - Keep body text at 16px, inputs at 16px or larger and tap targets at least 44px.
-- Keep every screen usable at 360px without horizontal scrolling. Always give a `grid` an explicit
+- Keep every screen usable at 320px without horizontal scrolling. Always give a `grid` an explicit
   `grid-cols-1` base.
 - Motion stops under `prefers-reduced-motion`.
 
@@ -30,7 +30,8 @@ and are looked up through `CATEGORY_INFO` in `src/lib/activity.ts`:
 | Stretching | `#34d399` | `#059669` |
 | Sports | `#a3e635` | `#4d7c0f` |
 
-`--grad-accent` (blue to violet) is the primary action; `--grad-hero` is the hero card behind Pip,
+`--grad-accent` (blue to violet) is the primary action. Use `--grad-display` for the workout clock and
+rewards so the figures stay legible on both themes. `--grad-hero` is the hero card behind Pip,
 the workout clock and the scale. Set `--tint` on an element to colour `.icon-tile`, `.pill`,
 `.filter-chip`, `.card-tint` and `.button-tint` with a category colour (`tint(category)` in
 `CategoryTile.tsx`).
@@ -38,6 +39,8 @@ the workout clock and the scale. Set `--tint` on an element to colour `.icon-til
 ## Building blocks
 
 - `.card` (rounded 20px surface with a soft shadow), `.card-hero`, `.card-tint`, `.pressable`.
+- `.card.stat-grid` groups related figures on one surface with thin dividers. Use an explicit column
+  count and keep each figure and its label together in one cell.
 - `Button` (primary gradient, secondary, tint, ghost, danger; `size="sm"`), `.icon-button`,
   `.segmented`, `.chip-row` + `.filter-chip`, `.field`.
 - `CategoryTile` / `CategoryIcon` (one icon per activity kind), `ProgressRing`, `CountUp`,

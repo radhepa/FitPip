@@ -38,7 +38,7 @@ create table if not exists buddy.responses (
   member_id   bigint not null references buddy.members on delete cascade,
   day         date not null,
   reason      text,
-  reviewed_by uuid,
+  reviewed_by uuid references auth.users on delete set null,
   valid       boolean,
   settled     boolean not null default false,
   primary key (member_id, day)
@@ -134,6 +134,18 @@ begin
 end;
 $$;
 
+-- Enforce sync's last-write-wins rule if an older settings upload races a join after its pull.
+create or replace function buddy.skip_stale_settings()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  return null;
+end;
+$$;
+
+drop trigger if exists buddy_skip_stale_settings on public.user_settings;
+create trigger buddy_skip_stale_settings before update on public.user_settings
+  for each row when (new.updated_at < old.updated_at) execute function buddy.skip_stale_settings();
+
 create or replace function buddy.add_member(p_group uuid, p_user uuid, p_display_name text, p_time_zone text)
 returns void language plpgsql set search_path = '' as $$
 begin
@@ -147,6 +159,11 @@ begin
   end if;
   insert into buddy.members (group_id, user_id, display_name, time_zone)
   values (p_group, p_user, p_display_name, p_time_zone);
+  -- Device sync compares updated_at in milliseconds, even when its clock is ahead.
+  insert into public.user_settings (user_id, display_name) values (p_user, p_display_name)
+  on conflict (user_id) do update set display_name = excluded.display_name,
+    updated_at = greatest(excluded.updated_at, user_settings.updated_at + interval '1 millisecond')
+  where user_settings.display_name is distinct from excluded.display_name;
 end;
 $$;
 
@@ -324,12 +341,12 @@ end;
 $$;
 
 -- One source of truth for the read paths and all three day actions. Only generate
--- 14 local dates. Fetch recent starts once per member, padding the indexed UTC
--- range by one day either side for all possible zones. Convert each start using
--- that day's zone, irrespective of DST or the workout's finish date.
+-- 14 local dates. Pad the indexed UTC range by one day either side for all zones.
+-- Pick the version in force at each start once: testing each day's zone separately
+-- would overlap or skip hours when the member moves.
 create or replace view buddy.days as
 select m.id as member_id, d.day, planned.item ->> 'label' as label,
-       case when workout.done then 'done'
+       case when workout.day is not null then 'done'
             when planned.item is null then 'rest'
             when r.settled then 'settled'
             when r.valid then 'excused'
@@ -337,7 +354,7 @@ select m.id as member_id, d.day, planned.item ->> 'label' as label,
             when r.reason is not null then 'waiting'
             when d.day = live.today then 'planned'
             else 'missed' end as status,
-       r.reason, r.reviewed_by
+       r.reason, r.reviewed_by, c.punishment
 from buddy.members m
 join buddy.groups g on g.id = m.group_id and g.started_at is not null
 cross join lateral (
@@ -347,7 +364,12 @@ cross join lateral (
    order by starts_on desc limit 1
 ) live
 cross join lateral (
-  select array_agg(s.started_at) as starts from public.sessions s
+  select array_agg(distinct w.day) as days from public.sessions s
+  cross join lateral (
+    select (s.started_at at time zone time_zone)::date as day from buddy.commitments
+     where member_id = m.id and starts_on <= (s.started_at at time zone time_zone)::date
+     order by starts_on desc limit 1
+  ) w
    where s.user_id = m.user_id and s.ended_at is not null
      and s.started_at >= (live.today - 14)::timestamp at time zone 'UTC'
      and s.started_at < (live.today + 2)::timestamp at time zone 'UTC'
@@ -356,17 +378,14 @@ cross join lateral (
 cross join generate_series(0, 13) as n(ago)
 cross join lateral (select live.today - n.ago as day) d
 cross join lateral (
-  select schedule, time_zone from buddy.commitments
+  select schedule, time_zone, punishment from buddy.commitments
    where member_id = m.id and starts_on <= d.day and starts_on <= live.starts_on
    order by starts_on desc limit 1
 ) c
 left join lateral jsonb_array_elements(c.schedule) as planned(item)
   on (planned.item -> 'weekday')::integer = extract(dow from d.day)
-left join lateral (
-  select true as done from unnest(recent.starts) as w(started_at)
-   where (w.started_at at time zone c.time_zone)::date = d.day limit 1
-) workout on true
-left join buddy.responses r on r.member_id = m.id and r.day = d.day and workout.done is null
+left join unnest(recent.days) as workout(day) on workout.day = d.day
+left join buddy.responses r on r.member_id = m.id and r.day = d.day and workout.day is null
 where d.day >= (g.started_at at time zone c.time_zone)::date;
 
 create or replace function public.give_reason(p_group uuid, p_date text, p_reason text)
@@ -420,14 +439,20 @@ create or replace view buddy.profiles as
 select m.id, m.group_id, m.user_id, m.weight_unit, m.distance_unit, m.time_zone,
        jsonb_build_object(
          'user_id', m.user_id, 'name', m.name, 'avatar', m.avatar, 'is_owner', m.is_owner,
-         'is_me', m.user_id = (select auth.uid()), 'ready', m.schedule is not null,
+         'is_me', m.user_id = (select auth.uid()), 'ready', m.schedule is not null
+       ) || case when g.started_at is null or m.user_id = (select auth.uid()) or exists (
+         select 1 from buddy.members mine join buddy.commitments c on c.member_id = mine.id
+          where mine.group_id = m.group_id and mine.user_id = (select auth.uid())
+       ) then jsonb_build_object(
          'schedule', coalesce(m.schedule, '[]'), 'punishment_kind', m.punishment_kind,
          'punishment', m.punishment, 'days', coalesce(history.days, '[]')
-       ) as member
+       ) else '{"schedule":[],"punishment_kind":null,"punishment":null,"days":[]}'::jsonb end as member
 from buddy.roster m
+join buddy.groups g on g.id = m.group_id
 left join lateral (
   select jsonb_agg(jsonb_build_object(
     'date', d.day, 'status', d.status, 'label', d.label,
+    'punishment', case when d.status in ('missed', 'waiting', 'owed', 'settled') then d.punishment end,
     'reason', d.reason, 'reviewed_by', d.reviewed_by
   ) order by d.day) as days
   from buddy.days d where d.member_id = m.id

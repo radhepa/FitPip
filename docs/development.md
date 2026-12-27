@@ -36,9 +36,9 @@ Use Node.js **22.18 or newer**. The artwork and catalog scripts use native TypeS
 
 ## Database setup
 
-Apply **every** file in [`supabase/migrations`](../supabase/migrations) in ascending filename order. The migrations create the exercise bank, sessions and sets, settings, templates, weekly plans, activities, weigh-ins, sync metadata, profile fields, favorites, account deletion, and gym buddies.
+Apply **every** file in [`supabase/migrations`](../supabase/migrations) in ascending filename order. The migrations create the exercise bank, sessions and sets, settings, templates, weekly plans, activities, weigh-ins, sync metadata, profile fields, favorites, account deletion, [gym buddies](gym-buddies.md), and the optional food diary.
 
-The latest migration is [`20261227000100_groups.sql`](../supabase/migrations/20261227000100_groups.sql). It adds the tables and functions for [gym buddies](gym-buddies.md).
+The latest migration is [`20261227000200_calories.sql`](../supabase/migrations/20261227000200_calories.sql).
 
 Run migrations before creating a new account so its exercise bank can be populated by the sign-up trigger. For a personal instance, create a user in Supabase's Authentication dashboard with auto-confirm enabled and disable further sign-ups if desired. FitPip also supports account creation from the sign-in screen when Supabase permits it.
 

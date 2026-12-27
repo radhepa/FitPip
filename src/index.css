@@ -727,3 +727,59 @@ button:focus-visible,
   #food-entry label { min-width: 0; font-weight: 700; }
   #food-entry .field { margin-top: .25rem; font-weight: 500; }
 }
+
+/* ------------------------------------------------------------------------------------------
+   Gym buddies: a circle per person. --ring is the status colour, always paired with an icon.
+   ------------------------------------------------------------------------------------------ */
+@layer components {
+  .buddy-circle, .buddy-day { --ring: var(--color-muted); }
+  [data-status="done"], [data-status="settled"] { --ring: var(--color-target); }
+  [data-status="joined"], [data-status="planned"], [data-status="setup"], [data-status="tomorrow"] { --ring: var(--color-accent); }
+  [data-status="missed"], [data-status="owed"], [data-status="waiting"] { --ring: var(--cat-combat); }
+
+  .buddy-circle {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    border: max(2px, calc(var(--size) * .045)) solid var(--ring);
+    border-radius: 999px;
+    padding: max(2px, calc(var(--size) * .045));
+  }
+  .buddy-circle[data-status="setup"], .buddy-circle[data-status="tomorrow"], .buddy-circle[data-status="planned"] { border-style: dashed; }
+  .buddy-face {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    overflow: hidden;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--tint) 42%, var(--color-surface));
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * .31);
+    font-weight: 750;
+    line-height: 1;
+  }
+  .buddy-mark {
+    position: absolute;
+    right: calc(var(--size) * -.08);
+    bottom: calc(var(--size) * -.06);
+    width: max(1rem, calc(var(--size) * .34));
+    height: max(1rem, calc(var(--size) * .34));
+    border-radius: 999px;
+    padding: 2.5px;
+    background: var(--ring);
+    color: var(--color-bg);
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+  .buddy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: .85rem .35rem; }
+  .buddy-tile { display: flex; min-width: 0; flex-direction: column; align-items: center; text-align: center; }
+  .buddy-empty { width: var(--size); height: var(--size); border: 2px dashed var(--color-line-strong); border-radius: 999px; }
+  .buddy-pop { animation: buddy-pop 480ms var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  @keyframes buddy-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+  .buddy-day { width: 1.6rem; height: 1.6rem; border-radius: 999px; padding: .3rem; background: color-mix(in srgb, var(--ring) 18%, transparent); color: var(--ring); }
+  .buddy-day[data-status="done"] { background: var(--ring); color: var(--color-bg); }
+  @media (prefers-reduced-motion: reduce) { .buddy-pop { animation: none; } }
+}

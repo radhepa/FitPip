@@ -233,6 +233,30 @@ export const AlertIcon = ({ size }: P) => (
   </Icon>
 )
 
+export const ShareIcon = ({ size = 'size-5' }: P) => (
+  <Icon size={size}>
+    <path d="M12 15V3.5M7.5 7.5 12 3.5l4.5 4M5 12v7.5h14V12" />
+  </Icon>
+)
+
+export const MoreIcon = ({ size = 'size-5' }: P) => (
+  <Icon size={size} stroke={3}>
+    <path d="M5 12v.01M12 12v.01M19 12v.01" />
+  </Icon>
+)
+
+export const MinusIcon = ({ size = 'size-5' }: P) => (
+  <Icon size={size} stroke={2.6}>
+    <path d="M6 12h12" />
+  </Icon>
+)
+
+export const ChatIcon = ({ size = 'size-5' }: P) => (
+  <Icon size={size} stroke={2.2}>
+    <path d="M4 5h16v11h-8l-4.5 4v-4H4z" />
+  </Icon>
+)
+
 // ---------------------------------------------------------------------------------------------
 // One icon per kind of activity.
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Pip } from '../components/Pip'
 import { ErrorBanner } from '../components/feedback'
@@ -7,12 +7,15 @@ import { requestPasswordReset, signIn, signInAsGuest, signUp } from '../data/aut
 import { useAuth } from '../hooks/useAuth'
 import { isConfigured } from '../lib/supabase'
 import { brand } from '../config/brand'
+import { pendingInvite } from '../lib/pendingInvite'
 
 const inputClass = 'field !min-h-14'
 
 export function LoginScreen() {
   const { session } = useAuth()
-  if (session) return <Navigate to="/" replace />
+  /** Set when a guest (or an invite) sent someone here to get an account. */
+  const wanted = (useLocation().state as { account?: 'in' | 'up' } | null)?.account
+  if (session && !(session.guest && wanted)) return <Navigate to="/" replace />
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-4xl px-4 pt-[max(3rem,12vh)] pb-8 md:px-8">
@@ -25,7 +28,7 @@ export function LoginScreen() {
           </div>
         </div>
         <section className="card min-w-0 p-5">
-          {isConfigured ? <AccountForm /> : (
+          {isConfigured ? <AccountForm start={wanted} /> : (
             <>
               <h1 className="font-display text-3xl font-extrabold">Train as a guest</h1>
               <p className="my-4 text-sm text-muted">
@@ -44,13 +47,14 @@ export function LoginScreen() {
   )
 }
 
-function AccountForm() {
-  const [mode, setMode] = useState<'in' | 'up'>('in')
+function AccountForm({ start = 'in' }: { start?: 'in' | 'up' }) {
+  const navigate = useNavigate()
+  const [mode, setMode] = useState<'in' | 'up'>(start)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() => (pendingInvite() ? 'Sign in or create an account to open your invite.' : null))
 
   async function forgot() {
     setError(null)
@@ -130,7 +134,7 @@ function AccountForm() {
             <button type="button" onClick={forgot} disabled={busy} className="block min-h-11 w-full text-center text-sm font-semibold text-accent">
               Forgot password?
             </button>
-            <Button type="button" variant="ghost" block disabled={busy} onClick={signInAsGuest}>Continue as guest</Button>
+            <Button type="button" variant="ghost" block disabled={busy} onClick={() => { signInAsGuest(); navigate('/') }}>Continue as guest</Button>
             <p className="m-0 text-center text-xs text-muted">Guest workouts stay on this device.</p>
           </>
         )}

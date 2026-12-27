@@ -46,6 +46,10 @@ the workout clock and the scale. Set `--tint` on an element to colour `.icon-til
 - `WeightRuler` (weigh-in dial): follows the finger 1:1, coasts after a flick and lands on a tenth,
   tap a number to glide there. The motion is in `hooks/useRulerMotion.ts` (maths in `lib/fling.ts`) and
   writes the transform straight to the DOM each frame instead of re-rendering.
+- `BuddyCircle` (36 to 72 px): a person in a gym buddies group. The ring colour and the small icon both show
+  the status, and the accessible name says it in words. `BuddyTile` adds the name, `DayStrip` shows recent days.
+- `useServerData` / `useServerAction`: for gym buddies, which live on the server rather than on the device. They
+  fail fast offline and keep the last load in memory.
 - `fx.ts`: `buzz()` for haptics, `confetti()` for finished workouts and weight goals.
 - `.stagger` animates children in one after another (set `--i` on each).
 - CSS lives in layers: element defaults in `@layer base`, the classes above in

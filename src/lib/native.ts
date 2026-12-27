@@ -27,8 +27,18 @@ export async function nativeBuzz(pattern: number | number[]): Promise<void> {
 export async function shareFileNatively(file: { name: string; text: string }): Promise<boolean> {
   const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
   const { uri } = await Filesystem.writeFile({ path: file.name, data: file.text, directory: Directory.Cache, encoding: Encoding.UTF8 })
+  return openShareSheet(() => Share.share({ title: file.name, files: [uri] }))
+}
+
+/** The share sheet with a link. Resolves false if it was dismissed. */
+export async function shareLinkNatively(link: { title: string; text: string; url: string }): Promise<boolean> {
+  const { Share } = await import('@capacitor/share')
+  return openShareSheet(() => Share.share(link))
+}
+
+async function openShareSheet(open: () => Promise<unknown>): Promise<boolean> {
   try {
-    await Share.share({ title: file.name, files: [uri] })
+    await open()
     return true
   } catch (e) {
     // Closing the sheet rejects with "Share canceled"; anything else is a real failure.

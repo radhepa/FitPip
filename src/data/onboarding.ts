@@ -31,10 +31,13 @@ export async function loadWelcomeData() {
 
 /** Assessment answers never create workouts, lift sets, weigh-ins or XP. */
 export async function finishOnboarding(assessment?: Assessment): Promise<void> {
-  if (assessment) assessStrength(assessment)
+  if (assessment) {
+    assessStrength(assessment)
+    // Its own transaction: nested in the one below, a syncing account failed with "Transaction committed too early".
+    await saveCompareSex(assessment.sex)
+  }
   await writeTx(async () => {
     if (assessment) {
-      await saveCompareSex(assessment.sex)
       await setMeta(getDb(), ASSESSMENT, { answers: assessment, completedAt: new Date().toISOString() } satisfies SavedAssessment)
     }
     await setMeta(getDb(), COMPLETE, true)

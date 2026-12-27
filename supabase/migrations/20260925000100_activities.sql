@@ -71,7 +71,7 @@ alter table public.user_settings
   check (distance_unit in ('km', 'mi'));
 
 -- ---------------------------------------------------------------------------
--- The starter activities (hand-written; the lifting bank is generated from ExerciseDB).
+-- The starter activities (the lifting bank is in the starter_exercise_catalog migration).
 
 create or replace function public.starter_activity_catalog()
 returns table (

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORIES, EQUIPMENT, MUSCLES, TRACKINGS } from '../../types/db'
 import { ACTIVITY_BADGES, activityBadgeKey } from '../activityBadges'
 import { findStandard } from '../strengthStandards'
-import { EXTRA_CATALOG } from './index'
+import { EXTRA_CATALOG, STARTER_LIFTS } from './index'
+
+const EVERYTHING = [...STARTER_LIFTS, ...EXTRA_CATALOG]
 
 const byName = new Map(EXTRA_CATALOG.map((e) => [e.name, e]))
 const entry = (name: string) => {
@@ -14,6 +16,13 @@ const standardOf = (name: string) => findStandard(entry(name))?.key ?? null
 const badgeOf = (name: string) => activityBadgeKey(entry(name))
 
 const isLift = (e: { category: string; tracking: string }) => e.category === 'strength' && e.tracking === 'reps'
+
+describe('the starter lifts', () => {
+  it('keeps the 71 lifts, each with its own fixed key', () => {
+    expect(STARTER_LIFTS).toHaveLength(71)
+    expect(new Set(STARTER_LIFTS.map((e) => e.external_id)).size).toBe(71)
+  })
+})
 
 describe('the expanded catalogue', () => {
   it('is big, and mostly weightlifting and cardio', () => {
@@ -30,7 +39,7 @@ describe('the expanded catalogue', () => {
 
   it('has no repeated name (a repeat would be silently skipped when seeding)', () => {
     const seen = new Set<string>()
-    for (const e of EXTRA_CATALOG) {
+    for (const e of EVERYTHING) {
       const key = e.name.toLowerCase()
       expect(seen.has(key), e.name).toBe(false)
       seen.add(key)
@@ -38,7 +47,7 @@ describe('the expanded catalogue', () => {
   })
 
   it('uses only names the database accepts', () => {
-    for (const e of EXTRA_CATALOG) {
+    for (const e of EVERYTHING) {
       expect(e.name, e.name).toBe(e.name.trim())
       expect(e.name.length, e.name).toBeGreaterThan(0)
       expect(e.name.length, e.name).toBeLessThanOrEqual(80)
@@ -50,7 +59,7 @@ describe('the expanded catalogue', () => {
   })
 
   it('lists muscles sensibly', () => {
-    for (const e of EXTRA_CATALOG) {
+    for (const e of EVERYTHING) {
       expect(new Set(e.primary_muscles).size, e.name).toBe(e.primary_muscles.length)
       expect(new Set(e.secondary_muscles).size, e.name).toBe(e.secondary_muscles.length)
       for (const m of e.secondary_muscles) expect(e.primary_muscles, `${e.name}: ${m} is both`).not.toContain(m)
@@ -68,7 +77,7 @@ describe('the expanded catalogue', () => {
   })
 
   it('gives every exercise short, clear instructions', () => {
-    for (const e of EXTRA_CATALOG) {
+    for (const e of EVERYTHING) {
       expect(e.instructions.length, e.name).toBeGreaterThanOrEqual(1)
       expect(e.instructions.length, e.name).toBeLessThanOrEqual(4)
       for (const line of e.instructions) {

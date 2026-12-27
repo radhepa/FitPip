@@ -2,8 +2,8 @@
 // than under src. Run with the rest of the tests: npm test.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { EXTRA_CATALOG } from '../src/config/catalog/index.ts'
-import { CATALOG_MIGRATION_FILE, renderCatalogMigration } from '../src/config/catalog/renderSql.ts'
+import { EXTRA_CATALOG, STARTER_LIFTS } from '../src/config/catalog/index.ts'
+import { CATALOG_MIGRATION_FILE, STARTER_MIGRATION_FILE, renderCatalogMigration, renderStarterMigration } from '../src/config/catalog/renderSql.ts'
 
 const read = (path: string) => readFileSync(path, 'utf8')
 const unquote = (sql: string) => sql.replace(/''/g, "'")
@@ -15,10 +15,16 @@ function earlierNames(): string[] {
     const sql = read(`supabase/migrations/${file}`)
     for (const m of sql.matchAll(/^\s*\('((?:[^']|'')+)',\s*'(?:cardio|swim|yoga|stretch|combat|sport|strength)'/gm)) names.push(unquote(m[1]))
   }
-  const lifts = read('supabase/migrations/20260921000210_starter_exercise_catalog.sql')
+  const lifts = read(STARTER_MIGRATION_FILE)
   for (const m of lifts.matchAll(/^\s*\('[^']+',\s*'((?:[^']|'')+)',\s*'\{/gm)) names.push(unquote(m[1]))
   return names
 }
+
+describe('the starter-lift migration', () => {
+  it('is generated from src/config/catalog/starterLifts.ts (run: node scripts/build-catalog-migration.ts)', () => {
+    expect(read(STARTER_MIGRATION_FILE)).toBe(renderStarterMigration(STARTER_LIFTS))
+  })
+})
 
 describe('the expanded-catalogue migration', () => {
   it('is generated from src/config/catalog (run: node scripts/build-catalog-migration.ts)', () => {

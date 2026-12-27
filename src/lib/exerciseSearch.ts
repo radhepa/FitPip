@@ -2,10 +2,13 @@ import type { Exercise } from '../types/db'
 import { CATEGORY_INFO } from './activity'
 import { muscleLabel } from './format'
 
-/** The searchable text of each exercise, built once per exercise object (search runs on every key). */
-const haystacks = new WeakMap<Exercise, string>()
+/** What search needs: a saved exercise, or an entry in the starter catalogue. */
+type Searchable = Pick<Exercise, 'name' | 'primary_muscles' | 'secondary_muscles' | 'equipment' | 'category'>
 
-function haystackOf(exercise: Exercise): string {
+/** The searchable text of each exercise, built once per exercise object (search runs on every key). */
+const haystacks = new WeakMap<Searchable, string>()
+
+function haystackOf(exercise: Searchable): string {
   let haystack = haystacks.get(exercise)
   if (haystack === undefined) {
     const category = CATEGORY_INFO[exercise.category]
@@ -25,7 +28,7 @@ function haystackOf(exercise: Exercise): string {
 }
 
 /** Every word typed must appear in the name, a muscle, the equipment or the kind of activity. */
-export function matchesQuery(exercise: Exercise, query: string): boolean {
+export function matchesQuery(exercise: Searchable, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length === 0) return true
   const haystack = haystackOf(exercise)
@@ -33,7 +36,7 @@ export function matchesQuery(exercise: Exercise, query: string): boolean {
 }
 
 /** "Chest, Front delts · Barbell" for lifts; "Yoga · Hamstrings, Calves" for everything else. */
-export function exerciseSubtitle(exercise: Exercise): string {
+export function exerciseSubtitle(exercise: Searchable): string {
   const muscles = exercise.primary_muscles.map(muscleLabel).join(', ')
   if (exercise.category && exercise.category !== 'strength') {
     const label = CATEGORY_INFO[exercise.category]?.label ?? ''

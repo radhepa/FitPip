@@ -50,6 +50,13 @@
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   --grad-accent: linear-gradient(115deg, #1b60d8, #5e40d9);
   --grad-display: linear-gradient(105deg, #c8f4ff, #80caff 55%, #b2a7ff);
+  /* The wordmark's gem (four facets) and split stem. */
+  --mark-gem-1: #f4fdff;
+  --mark-gem-2: #b4ecff;
+  --mark-gem-3: #8adcff;
+  --mark-gem-4: #5ea6ff;
+  --mark-stem-l: #a5e1ff;
+  --mark-stem-r: #6e7bff;
   --grad-hero: linear-gradient(125deg, #19385d, #182c59 48%, #24224c);
   --glow: 0 6px 16px -7px rgba(67, 104, 255, .52);
   --shadow-card: 0 4px 12px -6px rgba(0, 6, 22, .45);
@@ -84,6 +91,12 @@ html[data-theme="light"] {
   --color-plate: #e6effb;
   --color-plate-ink: #163657;
   --grad-display: linear-gradient(105deg, #064fad, #5838bd);
+  --mark-gem-1: #6ccbfa;
+  --mark-gem-2: #2c9bee;
+  --mark-gem-3: #1b7fde;
+  --mark-gem-4: #0b56b8;
+  --mark-stem-l: #2c9bee;
+  --mark-stem-r: #5838bd;
   --grad-hero: linear-gradient(125deg, #ddf5ff, #e2ecff 48%, #edeaff);
   --glow: 0 6px 14px -7px rgba(36, 75, 200, .40);
   --shadow-card: 0 2px 4px rgba(18, 49, 93, .025), 0 6px 16px -10px rgba(18, 49, 93, .14);
@@ -569,8 +582,7 @@ button:focus-visible,
   .tab-bar .tab-indicator { display: none; }
   .tab-link { min-height: 4.25rem; border-radius: 1.25rem; }
   .tab-link--active { background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
-  .tab-brand { display: flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--color-text); }
-  .tab-brand strong { font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: .875rem; }
+  .tab-brand { display: flex; justify-content: center; padding-top: .35rem; color: var(--color-text); }
 }
 
 /* Keep all six destinations reachable on landscape phones and short windows. */

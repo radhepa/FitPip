@@ -1,7 +1,7 @@
 -- FitPip / exercises table, starter-bank seeding, sign-up trigger.
 -- Paste into the Supabase SQL Editor and run. Safe to re-run.
 -- The starter data itself lives in the next migration (starter_exercise_catalog),
--- which is generated from ExerciseDB.
+-- which is generated from src/config/catalog/starterLifts.ts.
 
 create table if not exists public.exercises (
   id                uuid primary key default gen_random_uuid(),
@@ -11,7 +11,7 @@ create table if not exists public.exercises (
   primary_muscles   public.muscle[] not null default '{}',
   secondary_muscles public.muscle[] not null default '{}',
   equipment         public.equipment_type not null default 'other',
-  -- Set when the exercise came from ExerciseDB (github.com/ExerciseDB/exercisedb-api).
+  -- Fixed key of a starter lift; null for everything else.
   external_id       text,
   image_url         text check (image_url is null or image_url like 'https://%'),
   instructions      text[] not null default '{}',
@@ -43,7 +43,7 @@ create policy "exercises_owner_all" on public.exercises
 
 -- ---------------------------------------------------------------------------
 -- Copies the starter catalog into one user's own exercises.
--- Idempotent: anything already there (same name or same ExerciseDB id) is skipped.
+-- Idempotent: anything already there (same name or same starter key) is skipped.
 -- Not callable by clients directly (see load_starter_exercises below).
 -- ---------------------------------------------------------------------------
 create or replace function public.seed_starter_exercises(p_user_id uuid)

@@ -1,7 +1,7 @@
 import type { Exercise } from '../types/db'
 
-/** How-to steps, for the exercises that have them. ExerciseDB's pictures are not shown: we have no licence for them. */
-export function ExerciseGuide({ exercise }: { exercise: Pick<Exercise, 'instructions' | 'external_id'> }) {
+/** How-to steps, for the exercises that have them. */
+export function ExerciseGuide({ exercise }: { exercise: Pick<Exercise, 'instructions'> }) {
   if (exercise.instructions.length === 0) return null
 
   return (
@@ -14,7 +14,6 @@ export function ExerciseGuide({ exercise }: { exercise: Pick<Exercise, 'instruct
           ))}
         </ol>
       </details>
-      {exercise.external_id && <p className="mt-2 text-xs text-muted">Steps from ExerciseDB.</p>}
     </section>
   )
 }

@@ -72,10 +72,6 @@ export function PrivacyScreen() {
             Common foods and recent entries are searched on your device. When you submit a packaged food search, including as a guest,
             Vercel forwards your search words or barcode to <strong>Open Food Facts</strong>. Your diary and account details stay out of the request.
           </p>
-          <p>
-            <strong>ExerciseDB</strong> (oss.exercisedb.dev): when you search its library, your search words go to it.
-            Nothing about you or your workouts is sent.
-          </p>
           {SUGGEST_ENABLED && (
             <p>
               <strong>OpenRouter</strong>: when you ask for a workout suggestion, a summary of your recent training (muscle volume,

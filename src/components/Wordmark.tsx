@@ -1,0 +1,19 @@
+import { brand } from '../config/brand'
+
+// Archivo's own outlines, with both i's redrawn. Heights are measured up from the baseline (y = 0).
+const LETTERS =
+  'M0 0V-687H527V-547H179V-399H485V-262H179V0ZM1102 12Q1050 12 1014 -4Q979 -19 961 -50Q944 -81 944 -125V-408H875V-527H949L983 -681H1107V-527H1210V-408H1107V-165Q1107 -136 1118 -122Q1129 -107 1158 -107H1210V-5Q1197 0 1177 4Q1158 8 1138 10Q1118 12 1102 12ZM1314 0V-687H1692Q1762 -687 1811 -659Q1861 -630 1887 -580Q1914 -529 1914 -461Q1914 -391 1887 -340Q1859 -289 1809 -260Q1758 -232 1688 -232H1493V0ZM1493 -370H1646Q1688 -370 1710 -393Q1732 -417 1732 -459Q1732 -488 1723 -508Q1713 -527 1694 -537Q1675 -548 1646 -548H1493ZM2288 186V-527H2422L2436 -454H2443Q2470 -499 2511 -519Q2553 -539 2604 -539Q2672 -539 2720 -509Q2768 -479 2794 -418Q2820 -357 2820 -262Q2820 -170 2794 -109Q2768 -48 2720 -18Q2672 12 2607 12Q2575 12 2547 5Q2519 -2 2497 -17Q2474 -32 2458 -54H2452V186ZM2553 -116Q2590 -116 2613 -131Q2635 -146 2645 -175Q2655 -204 2655 -246V-281Q2655 -323 2645 -352Q2635 -382 2613 -396Q2590 -411 2553 -411Q2517 -411 2495 -394Q2472 -378 2461 -347Q2451 -317 2451 -275V-252Q2451 -222 2457 -197Q2462 -172 2475 -154Q2487 -136 2507 -126Q2526 -116 2553 -116Z'
+const SECOND_I = 'M1999 -548L2081 -444L2163 -548V0H1999ZM2081 -710L2197 -594L2081 -478L1965 -594Z'
+
+/** The name with the app icon's emblem as the first i: its diamond is the dot, its chevron is the split stem. */
+export const Wordmark = ({ className = 'h-9' }: { className?: string }) => (
+  <svg viewBox="0 -710 2820 896" role="img" aria-label={brand.shortName} className={`block w-auto ${className}`}>
+    <path fill="currentColor" d={LETTERS + SECOND_I} />
+    <path fill="var(--mark-stem-l)" d="M628 -548L710 -444V0H628Z" />
+    <path fill="var(--mark-stem-r)" d="M792 -548L710 -444V0H792Z" />
+    <path fill="var(--mark-gem-1)" d="M710 -710V-594H594Z" />
+    <path fill="var(--mark-gem-2)" d="M710 -710V-594H826Z" />
+    <path fill="var(--mark-gem-3)" d="M710 -478V-594H594Z" />
+    <path fill="var(--mark-gem-4)" d="M710 -478V-594H826Z" />
+  </svg>
+)

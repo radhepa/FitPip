@@ -63,9 +63,9 @@ export interface Exercise {
   equipment: Equipment
   category: Category
   tracking: Tracking
-  /** ExerciseDB id when the exercise came from there (null for custom exercises). */
+  /** Fixed key of a starter lift, so a renamed one is never added twice (null for everything else). */
   external_id: string | null
-  /** Demo picture from ExerciseDB. Still filled on older rows, but never shown: we have no licence for it. */
+  /** Never filled or shown. The column stays because older copies of the app send it. */
   image_url: string | null
   instructions: string[]
   created_at: string

@@ -1,4 +1,3 @@
-import type { MappedExercise } from '../config/exerciseDbMap'
 import { compareText } from '../lib/compareText'
 import type { Exercise } from '../types/db'
 import { addMissingGuestExercises } from './guest'
@@ -7,6 +6,8 @@ import { invalidError, duplicateError, inUseError, newId, nowIso, ownerId, putRo
 import { loadStarterExercisesOnline } from './sync/actions'
 
 export type ExerciseInput = Pick<Exercise, 'name' | 'primary_muscles' | 'secondary_muscles' | 'equipment' | 'category' | 'tracking'>
+/** An entry from our own list also brings its how-to steps, and its fixed key if it is a starter lift. */
+type NewExercise = ExerciseInput & Partial<Pick<Exercise, 'instructions' | 'external_id'>>
 
 const cleanName = (name: string): string => {
   const trimmed = name.trim()
@@ -14,7 +15,7 @@ const cleanName = (name: string): string => {
   return trimmed
 }
 
-/** The server keeps one exercise per name (ignoring case) and one per ExerciseDB id. */
+/** The server keeps one exercise per name (ignoring case) and one per starter key. */
 async function assertUnique(name: string, externalId: string | null, exceptId?: string): Promise<void> {
   const lowered = name.toLowerCase()
   const clash = (await rowsOf('exercises').toArray()).some(
@@ -27,23 +28,12 @@ export async function listExercises(): Promise<Exercise[]> {
   return (await rowsOf('exercises').toArray()).sort((a, b) => compareText(a.name, b.name))
 }
 
-export async function createExercise(input: ExerciseInput): Promise<Exercise> {
+export async function createExercise(input: NewExercise): Promise<Exercise> {
   const name = cleanName(input.name)
   const now = nowIso()
-  const exercise: Exercise = { id: newId(), user_id: ownerId(), ...input, name, external_id: null, image_url: null, instructions: [], created_at: now, updated_at: now }
+  const exercise: Exercise = { id: newId(), user_id: ownerId(), external_id: null, image_url: null, instructions: [], ...input, name, created_at: now, updated_at: now }
   await writeTx(async () => {
-    await assertUnique(name, null)
-    await putRow('exercises', exercise, { isNew: true })
-  })
-  return exercise
-}
-
-/** Saves an ExerciseDB exercise (already mapped to our vocabulary) into the user's bank. */
-export async function importExercise(mapped: MappedExercise): Promise<Exercise> {
-  const now = nowIso()
-  const exercise: Exercise = { id: newId(), user_id: ownerId(), category: 'strength', tracking: 'reps', ...mapped, created_at: now, updated_at: now }
-  await writeTx(async () => {
-    await assertUnique(cleanName(exercise.name), exercise.external_id)
+    await assertUnique(name, exercise.external_id)
     await putRow('exercises', exercise, { isNew: true })
   })
   return exercise

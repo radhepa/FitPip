@@ -11,6 +11,7 @@ import { LIFTER_MOBILITY } from './mobility.ts'
 import { CABLE_CORE_AND_LEGS, CABLE_TWO_HANDED, SINGLE_ARM_CABLE } from './singleArmCable.ts'
 
 export type { CatalogEntry } from './entry.ts'
+export { STARTER_LIFTS } from './starterLifts.ts'
 
 /** Lifting first, then cardio, in the order they read best when browsing. */
 export const EXTRA_CATALOG: CatalogEntry[] = [

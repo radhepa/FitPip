@@ -111,12 +111,11 @@ Signing out preserves pending changes when the user chooses to keep them; they c
 
 ## Exercise catalog
 
-The built-in bank includes strength exercises, cardio, swimming, boxing, sports, yoga, and mobility. Imported exercise records include names, muscle targets, equipment, and instructions from [ExerciseDB](https://github.com/ExerciseDB/exercisedb-api). The imported records are copied into the user's database, so previously saved exercises do not depend on a live API response. ExerciseDB's demo pictures are not shown or saved: its terms don't clearly allow it.
+The built-in bank includes strength exercises, cardio, swimming, boxing, sports, yoga, and mobility. The how-to steps are written for FitPip and there are no demo pictures. Every account gets its own copy of the bank, so it works offline and people can edit it.
 
-- The starter selection is [`scripts/starter-picks.json`](../scripts/starter-picks.json). Run `node scripts/build-starter-seed.ts` to rebuild its migration; add `--refresh` to download fresh records.
-- The expanded catalog lives in [`src/config/catalog`](../src/config/catalog). Edit the appropriate family, then run `node scripts/build-catalog-migration.ts`. Commit the catalog and generated migration together. Tests check for stale generated SQL and duplicate names.
-- ExerciseDB vocabulary is normalized in [`src/config/exerciseDbMap.ts`](../src/config/exerciseDbMap.ts).
-- **Add exercise → Find in ExerciseDB** requires a connection and saves the selected record locally.
+- The catalog lives in [`src/config/catalog`](../src/config/catalog). Edit the appropriate family (the first 71 lifts are in `starterLifts.ts`), then run `node scripts/build-catalog-migration.ts`. Commit the catalog and generated migrations together. Tests check for stale generated SQL and duplicate names.
+- Databases that ran `20260921000210_starter_exercise_catalog.sql` before 2026-12-27 hold older how-to text. Run that file again, then `20261227000400_own_starter_steps.sql`.
+- **Add exercise → Find one** searches the same catalog on the device, so it needs no connection.
 - Ranking requires a compatible movement-specific reference table. Unsupported variations, including most single-arm cable lifts, remain unranked while still being available to log. See the [strength-ranking notes](strength-ranking.md) for supported comparisons and logging conventions.
 
 ## Optional workout suggestions

@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
-import { BrandMark } from '../components/icons'
 import { Pip } from '../components/Pip'
+import { Wordmark } from '../components/Wordmark'
 import { ErrorBanner } from '../components/feedback'
 import { requestPasswordReset, signIn, signInAsGuest, signUp } from '../data/auth'
 import { useAuth } from '../hooks/useAuth'
 import { isConfigured } from '../lib/supabase'
-import { brand } from '../config/brand'
 import { pendingInvite } from '../lib/pendingInvite'
 
 export function LoginScreen() {
@@ -21,7 +20,7 @@ export function LoginScreen() {
       <div className="mx-auto max-w-md">
         <div className="card card-hero mb-3 flex items-center justify-between gap-2 py-3 pr-3 pl-4">
           <div className="min-w-0">
-            <p className="mb-1 flex items-center gap-2 font-display text-3xl font-extrabold"><BrandMark />{brand.name}</p>
+            <Wordmark className="mb-2 h-11" />
             <p className="text-sm leading-snug font-semibold text-balance text-muted">Lift, run, swim, stretch. Pip keeps count.</p>
           </div>
           <div className="w-20 shrink-0 min-[360px]:w-24"><Pip pose="idle" size={96} /></div>

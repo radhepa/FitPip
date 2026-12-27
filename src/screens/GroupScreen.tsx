@@ -42,7 +42,7 @@ function Loaded() {
     // Only the lobby is live: people's circles appear as they join.
     forming ? POLL_MS : 0,
   )
-  const [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState<'menu' | 'leave' | null>(null)
 
   if (isRefusal(error)) {
     return (
@@ -69,17 +69,17 @@ function Loaded() {
         backTo="/buddies"
         title={group.name}
         subtitle={groupSummary(group)}
-        action={<button type="button" className="icon-button" aria-label="Group options" onClick={() => setMenu(true)}><MoreIcon /></button>}
+        action={<button type="button" className="icon-button" aria-label="Group options" onClick={() => setMenu('menu')}><MoreIcon /></button>}
       />
       <StaleNotice error={error} onRetry={reload} />
       {group.status === 'forming' ? (
         <Lobby group={group} me={me} onChanged={reload} />
       ) : !me.ready ? (
-        <CommitmentStep group={group} onSaved={reload} onLeave={() => setMenu(true)} />
+        <CommitmentStep group={group} onSaved={reload} onLeave={() => setMenu('leave')} />
       ) : (
         <ActiveGroup group={group} me={me} onChanged={reload} />
       )}
-      {menu && <GroupMenu group={group} me={me} onChanged={reload} onClose={() => setMenu(false)} />}
+      {menu && <GroupMenu start={menu} group={group} me={me} onChanged={reload} onClose={() => setMenu(null)} />}
     </>
   )
 }

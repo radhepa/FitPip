@@ -12,10 +12,10 @@ type View = 'menu' | 'rename' | 'link' | 'remove' | 'report' | 'leave'
 const TITLE: Record<View, string> = { menu: 'Group options', rename: 'Rename group', link: 'New invite link', remove: 'Remove someone', report: 'Report someone', leave: 'Leave group' }
 
 /** Everything you can do to a group, each confirmed in the same sheet. */
-export function GroupMenu({ group, me, onChanged, onClose }: { group: Group; me: GroupMember; onChanged: () => void; onClose: () => void }) {
+export function GroupMenu({ start, group, me, onChanged, onClose }: { start: 'menu' | 'leave'; group: Group; me: GroupMember; onChanged: () => void; onClose: () => void }) {
   const navigate = useNavigate()
   const { busy, error, run } = useServerAction()
-  const [view, setView] = useState<View>('menu')
+  const [view, setView] = useState<View>(start)
   const [name, setName] = useState(group.name)
   const [who, setWho] = useState<GroupMember | null>(null)
   const [reason, setReason] = useState('')

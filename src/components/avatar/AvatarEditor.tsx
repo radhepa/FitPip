@@ -8,7 +8,7 @@ import { buzz } from '../fx'
 import { Sheet } from '../Sheet'
 import { Avatar } from './Avatar'
 
-const TABS: Record<AvatarPart, string> = { shape: 'Shape', color: 'Colour', eyes: 'Eyes', design: 'Design', extra: 'Extra' }
+const TABS: Record<AvatarPart, string> = { shape: 'Shape', color: 'Color', eyes: 'Eyes', design: 'Design', extra: 'Extra' }
 
 /** Makes your avatar: a large live one on top, and every option shown on the avatar you have so far. */
 export function AvatarEditor({ onClose }: { onClose: () => void }) {

@@ -1,4 +1,5 @@
 import type { DistanceUnit, Sex, UserSettings, WeightUnit } from '../types/db'
+import { parseAvatar, type AvatarConfig } from '../lib/avatar'
 import { REST_DEFAULT, REST_MAX, REST_MIN } from '../lib/rest'
 import { getUserId } from './local/context'
 import { invalidError, nowIso, putRow, rowsOf, writeTx } from './local/store'
@@ -12,15 +13,16 @@ export const DEFAULT_SETTINGS: UserSettings = {
   rest_seconds: REST_DEFAULT,
   compare_sex: null,
   display_name: null,
+  avatar: null,
 }
 
 export const MAX_DISPLAY_NAME = 40
 
 /**
- * Columns added with the profile. A saved row leaves them out until they have a value, so the rest
- * of the settings keep syncing to a database that hasn't had the profile update yet.
+ * Columns added with the profile and the avatar. A saved row leaves them out until they have a value, so the rest
+ * of the settings keep syncing to a database that hasn't had those updates yet.
  */
-const PROFILE_COLUMNS = ['compare_sex', 'display_name'] as const
+const PROFILE_COLUMNS = ['compare_sex', 'display_name', 'avatar'] as const
 
 export async function getSettings(): Promise<UserSettings> {
   const row = await rowsOf('user_settings').get(getUserId())
@@ -34,6 +36,7 @@ export async function getSettings(): Promise<UserSettings> {
     rest_seconds: row.rest_seconds ?? REST_DEFAULT,
     compare_sex: row.compare_sex ?? null,
     display_name: row.display_name ?? null,
+    avatar: parseAvatar(row.avatar),
   }
 }
 
@@ -79,3 +82,5 @@ export async function saveDisplayName(name: string): Promise<string | null> {
   await save({ display_name: value })
   return value
 }
+
+export const saveAvatar = (avatar: AvatarConfig) => save({ avatar })

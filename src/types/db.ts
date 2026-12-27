@@ -1,5 +1,7 @@
 // Hand-written row types. Keep in sync with supabase/migrations/.
 
+import type { AvatarConfig } from '../lib/avatar.ts'
+
 export const MUSCLES = [
   'chest',
   'front_delts',
@@ -134,6 +136,8 @@ export interface UserSettings {
   compare_sex: Sex | null
   /** Name shown on the profile. */
   display_name: string | null
+  /** The chosen avatar; null shows the default for the user id. */
+  avatar: AvatarConfig | null
 }
 
 /** One weigh-in. Kept in the unit it was entered in. */

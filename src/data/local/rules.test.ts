@@ -5,7 +5,7 @@ import { setActiveDbForTests } from './context'
 import { FitPipDB } from './db'
 import { beginSession, createWorkout, finishSession, listFavoriteSessions, setFavorite } from '../sessions'
 import { logSet } from '../sets'
-import { getSettings, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../settings'
+import { getSettings, saveAvatar, saveCompareSex, saveDisplayName, saveDistanceUnit, saveGoalWeight, saveRestSeconds, saveWeightUnit } from '../settings'
 import { addTemplateExercises, createTemplate, deleteTemplate, getTemplate, listTemplates, renameTemplate, updateTemplateExercise } from '../templates'
 import { addWeekPlanItems, clearWeekday, listWeekPlan, removeWeekPlanItem, saveWeekPlanOrder } from '../weekPlan'
 import { deleteBodyWeight, listBodyWeights, saveBodyWeight } from '../bodyWeights'
@@ -131,11 +131,11 @@ describe('weigh-ins', () => {
 describe('settings', () => {
   it('starts with defaults, then remembers each change', async () => {
     device()
-    expect(await getSettings()).toEqual({ weight_unit: 'lb', distance_unit: 'mi', goal_weight: null, goal_weight_unit: null, rest_seconds: 90, compare_sex: null, display_name: null })
+    expect(await getSettings()).toEqual({ weight_unit: 'lb', distance_unit: 'mi', goal_weight: null, goal_weight_unit: null, rest_seconds: 90, compare_sex: null, display_name: null, avatar: null })
     await saveWeightUnit('kg')
     await saveDistanceUnit('km')
     await saveGoalWeight({ weight: 75, unit: 'kg' })
-    expect(await getSettings()).toEqual({ weight_unit: 'kg', distance_unit: 'km', goal_weight: 75, goal_weight_unit: 'kg', rest_seconds: 90, compare_sex: null, display_name: null })
+    expect(await getSettings()).toEqual({ weight_unit: 'kg', distance_unit: 'km', goal_weight: 75, goal_weight_unit: 'kg', rest_seconds: 90, compare_sex: null, display_name: null, avatar: null })
     await saveGoalWeight(null)
     expect((await getSettings()).goal_weight).toBeNull()
   })
@@ -159,9 +159,23 @@ describe('profile settings', () => {
     const row = (await db.user_settings.get('user-1'))!
     expect('compare_sex' in row).toBe(false)
     expect('display_name' in row).toBe(false)
+    expect('avatar' in row).toBe(false)
     await saveCompareSex('male')
     await saveWeightUnit('lb')
     expect(await db.user_settings.get('user-1')).toMatchObject({ compare_sex: 'male', weight_unit: 'lb' })
+  })
+})
+
+describe('avatar', () => {
+  it('is null until chosen, then kept, and a damaged one still reads safely', async () => {
+    const db = device()
+    expect((await getSettings()).avatar).toBeNull()
+    const avatar = { shape: 'hex', color: 'tide', eyes: 'dot', design: 'dip', extra: 'cap' } as const
+    await saveAvatar(avatar)
+    await saveWeightUnit('kg')
+    expect(await getSettings()).toMatchObject({ avatar, weight_unit: 'kg' })
+    await db.user_settings.update('user-1', { avatar: { ...avatar, shape: 'from-the-future' } as never })
+    expect((await getSettings()).avatar).toEqual({ ...avatar, shape: 'block' })
   })
 })
 

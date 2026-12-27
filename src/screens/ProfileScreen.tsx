@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ActivityBadges } from '../components/ActivityBadges'
+import { AvatarEditor } from '../components/avatar/AvatarEditor'
 import { ErrorBanner, Loading } from '../components/feedback'
 import { GroupRanks } from '../components/GroupRanks'
 import { HowRanksWork } from '../components/HowRanksWork'
@@ -19,6 +20,7 @@ export function ProfileScreen() {
   const { unit, distanceUnit, displayName } = useSettings()
   const { profile, bodyweight, bodyweightFromAssessment, loading, error, reload } = useProfile()
   const [editing, setEditing] = useState(false)
+  const [editingAvatar, setEditingAvatar] = useState(false)
 
   if (error && !profile) return <ErrorBanner error={error} onRetry={reload} />
   if (loading || !profile) return <Loading label="Working out your ranks…" />
@@ -32,7 +34,7 @@ export function ProfileScreen() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
         <div className="grid min-w-0 grid-cols-1 gap-4">
-          <ProfileHero name={displayName} profile={profile} onEdit={() => setEditing(true)} />
+          <ProfileHero name={displayName} profile={profile} onEdit={() => setEditing(true)} onEditAvatar={() => setEditingAvatar(true)} />
           {profile.startingRank && <StartingRankCard result={profile.startingRank} />}
           {needsSetup && <ProfileSetupCard missing={profile.missing} bodyweight={bodyweight} unit={unit} />}
           <ProfileTotals totals={profile.totals} unit={unit} />
@@ -58,6 +60,7 @@ export function ProfileScreen() {
       </div>
 
       <ProfileEditSheet open={editing} onClose={() => setEditing(false)} />
+      {editingAvatar && <AvatarEditor onClose={() => setEditingAvatar(false)} />}
     </>
   )
 }

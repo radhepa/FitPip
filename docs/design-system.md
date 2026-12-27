@@ -51,6 +51,24 @@ the workout clock and the scale. Set `--tint` on an element to colour `.icon-til
 - CSS lives in layers: element defaults in `@layer base`, the classes above in
   `@layer components`, so Tailwind utilities always win.
 
+## Avatar
+
+Each person's own picture: one plain body with two eyes, no mouth and no words. Pip is the mascot and does the
+talking; an avatar never speaks. It is shown in the profile hero and the Edit profile sheet.
+`<Avatar config seed size mood? animated? label? />` (`components/avatar`) draws it; `AvatarEditor` changes it.
+
+- **Data:** `lib/avatar.ts` holds option ids only (shape, colour, eyes, design, extra), saved in
+  `user_settings.avatar`. Null means "never chosen": the default comes from the user id, the same on every
+  device. Always pass the person's user id as `seed`. `Avatar` checks `config` itself, so an avatar from another
+  version of the app draws safely. Only add ids, at the end of a list.
+- **Drawing:** `parts.tsx`. Every body fills the same box and keeps the same face area clear, so parts combine
+  without special cases. A new colour sets its own eye, design and extra tones; check it on both themes.
+- **Moods:** `idle`, `happy` (for a finished workout) and `resting` (for a rest day) change the eyes and the pose,
+  so they read without motion.
+- **Motion:** transforms on HTML layers only (never inside the SVG, which would be redrawn every frame): breathing,
+  a blink, a glance and a hop on tap, out of step between avatars. Under 40px it is still, with larger eyes and no fine patterns. It pauses off-screen and in a hidden
+  tab; reduced motion shows the pose alone.
+
 ## Speed and feel on phones
 
 - Moving between screens should never show an empty page. Screen data goes through `useAsync` with a

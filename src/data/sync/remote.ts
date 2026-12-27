@@ -83,6 +83,9 @@ export function failureFrom(reply: Reply): SyncFailure {
   if (code === 'PGRST204' && /favorite/.test(message)) {
     return new SyncFailure('permanent', 'Favorite workouts need a database update. Run supabase/migrations/20260929000100_favorite_workouts.sql in the Supabase SQL Editor.', code)
   }
+  if (code === 'PGRST204' && /avatar/.test(message)) {
+    return new SyncFailure('permanent', 'Saving your avatar needs a database update. Run supabase/migrations/20261227000050_avatar.sql in the Supabase SQL Editor.', code)
+  }
   if (code === 'PGRST204' && /compare_sex|display_name/.test(message)) {
     return new SyncFailure('permanent', 'Your profile settings need a database update. Run supabase/migrations/20260928000100_profile.sql in the Supabase SQL Editor.', code)
   }

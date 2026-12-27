@@ -4,7 +4,7 @@ import { brand } from '../config/brand'
 import { SUGGEST_ENABLED } from '../config/features'
 
 /** Shown at /privacy: linked from sign-in, Settings and the App Store listing. Keep it true to the code. */
-const UPDATED = '28 October 2026'
+const UPDATED = '27 December 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -33,6 +33,7 @@ export function PrivacyScreen() {
             <strong>What you enter:</strong> workouts, sets, exercises, routines, your week plan, notes, body-weight weigh-ins and goal,
             settings, and, if you choose them, a display name and the sex used to compare your lifts with strength standards.
           </p>
+          <p><strong>Your avatar:</strong> the look you pick is stored with your settings, and people in your gym buddy groups see it.</p>
           <p>Ranks, badges and XP are worked out on your device from that data; nothing extra is collected for them.</p>
         </Section>
 

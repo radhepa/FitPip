@@ -131,9 +131,11 @@ App Store Connect > your app > the **1.0 Prepare for Submission** page.
   only for *App Functionality*:
   - Contact Info > Email Address
   - Health & Fitness > Health (body weight) and Fitness (workouts)
+  - Health & Fitness > Health (optional food diary, calories, nutrients and goal)
   - User Content > Other User Content (notes, routines)
   - Identifiers > User ID
   - Other Data > Other Data Types (sex, only if chosen, for strength comparisons)
+- **Food search:** Vercel relays submitted words or barcodes to Open Food Facts without an account ID. Review Search History disclosures for any logs retained by these services. Common food searches stay on device.
 - **App Review information:** create a demo account in the app (with a few workouts) and give its email and
   password. Notes:
   `You can also tap "Continue as guest" on the sign-in screen to try everything without an account. Delete

@@ -4,7 +4,7 @@ import { brand } from '../config/brand'
 import { SUGGEST_ENABLED } from '../config/features'
 
 /** Shown at /privacy: linked from sign-in, Settings and the App Store listing. Keep it true to the code. */
-const UPDATED = '28 October 2026'
+const UPDATED = '27 December 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -33,19 +33,24 @@ export function PrivacyScreen() {
             <strong>What you enter:</strong> workouts, sets, exercises, routines, your week plan, notes, body-weight weigh-ins and goal,
             settings, and, if you choose them, a display name and the sex used to compare your lifts with strength standards.
           </p>
+          <p>If you turn on calorie tracking, we store your goal and food diary, including meals, portions and nutrients. Turning it off keeps your entries private and hides the diary.</p>
           <p>Ranks, badges and XP are worked out on your device from that data; nothing extra is collected for them.</p>
         </Section>
 
         <Section title="Where it is kept">
           <p>
             On your device first, so the app works offline. With an account, it is also copied to our database (hosted by Supabase) so
-            it syncs between your devices. In guest mode nothing leaves your device.
+            it syncs between your devices. Guest logs stay on your device.
           </p>
           <p>Data is sent over encrypted connections (HTTPS). Database rules let each account read and change only its own rows.</p>
         </Section>
 
         <Section title="Other services">
           <p><strong>Supabase</strong> runs sign-in and the database. <strong>Vercel</strong> hosts the website version of the app.</p>
+          <p>
+            Common foods and recent entries are searched on your device. When you submit a packaged food search, including as a guest,
+            Vercel forwards your search words or barcode to <strong>Open Food Facts</strong>. Your diary and account details stay out of the request.
+          </p>
           <p>
             <strong>ExerciseDB</strong> (oss.exercisedb.dev): when you search its library, your search words go to it, and exercise
             pictures load from it. Nothing about you or your workouts is sent.

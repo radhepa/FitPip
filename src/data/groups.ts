@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import type { BuddyProfile, Group, InvitePreview, PunishmentKind, ScheduleDay } from '../types/groups'
+import { requestSync } from './sync/manager'
 import { unwrap } from './unwrap'
 
 // Groups live only on the server and need a connection. Other people's rows must never reach the
@@ -17,13 +18,18 @@ export const listMyGroups = () => call<Group[]>('my_groups')
 export const getGroup = (id: string) => call<Group>('get_group', { p_group: id })
 export const getBuddy = (id: string, userId: string) => call<BuddyProfile>('get_buddy', { p_group: id, p_user: userId })
 
+/** Entering a group also saves the name to the settings on the server: fetch that before the next edit here. */
+async function enter(fn: 'create_group' | 'join_group', args: Record<string, unknown>): Promise<string> {
+  const id = await call<string>(fn, { ...args, p_time_zone: deviceTimeZone() })
+  void requestSync()
+  return id
+}
+
 /** Returns the new group's id. */
-export const createGroup = (name: string, displayName: string) =>
-  call<string>('create_group', { p_name: name, p_display_name: displayName, p_time_zone: deviceTimeZone() })
+export const createGroup = (name: string, displayName: string) => enter('create_group', { p_name: name, p_display_name: displayName })
 export const previewInvite = (code: string) => call<InvitePreview>('preview_invite', { p_code: code })
 /** Returns the group's id. Joining a group you are already in changes nothing. */
-export const joinGroup = (code: string, displayName: string) =>
-  call<string>('join_group', { p_code: code, p_display_name: displayName, p_time_zone: deviceTimeZone() })
+export const joinGroup = (code: string, displayName: string) => enter('join_group', { p_code: code, p_display_name: displayName })
 
 /** The owner turns a forming group into an active one (two people or more). */
 export const startGroup = (id: string) => call<null>('start_group', { p_group: id })

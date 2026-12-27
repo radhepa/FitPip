@@ -17,6 +17,7 @@ import { TallyMarks } from './TallyMarks'
 import { TimeEntry } from './TimeEntry'
 
 export interface NewEntry {
+  id?: string
   weight: number
   reps: number
   rpe: number | null
@@ -116,7 +117,7 @@ export function ExerciseBlock({ exercise, sets, plan, unit, distanceUnit, lastSe
           setNumber={setNumber}
           color={color}
           timerKey={timerKey}
-          onLog={(seconds) => onLog({ weight: 0, reps: 0, rpe: null, durationSeconds: seconds, distanceM: null })}
+          onLog={(seconds, id) => onLog({ id, weight: 0, reps: 0, rpe: null, durationSeconds: seconds, distanceM: null })}
         />
       )}
       {exercise.tracking === 'distance' && (

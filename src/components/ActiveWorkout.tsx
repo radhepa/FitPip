@@ -70,7 +70,7 @@ export function ActiveWorkout({ sessionId, startedAt, plan, sets, exercises, uni
     guard(async () => {
       const setOrder = sets.reduce((max, s) => Math.max(max, s.set_order), -1) + 1
       const row = await logSet({ sessionId, exerciseId: exercise.id, setOrder, requireOpen: !editing, ...entry })
-      onSetsChange((prev) => [...prev, row])
+      onSetsChange((prev) => (prev.some((s) => s.id === row.id) ? prev : [...prev, row]))
       pending.remove(exercise.id)
       const earlier = earlierSets[exercise.id]
       const isRecord = !!earlier && recordSetIds(bestsOf(earlier, exercise), [...sets.filter((s) => s.exercise_id === exercise.id), row], exercise).has(row.id)

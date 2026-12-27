@@ -201,6 +201,15 @@ describe('rest timer length', () => {
     expect(await getSettings()).toMatchObject({ weight_unit: 'kg', rest_seconds: 90 })
   })
 
+  it('counts an edit as later than the row it changes, even when this clock is behind', async () => {
+    const db = device()
+    await saveWeightUnit('kg')
+    const ahead = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    await db.user_settings.update('user-1', { updated_at: ahead })
+    await saveRestSeconds(120)
+    expect(await db.user_settings.get('user-1')).toMatchObject({ rest_seconds: 120, updated_at: new Date(Date.parse(ahead) + 1).toISOString() })
+  })
+
   it('queues the change to sync like any other setting', async () => {
     const db = device()
     await saveRestSeconds(120)
@@ -239,6 +248,16 @@ describe('favorite workouts', () => {
 })
 
 describe('late workout writes', () => {
+  it('logs a countdown that ends in two tabs once', async () => {
+    const db = device()
+    const plank = await createExercise({ ...lift('Plank'), tracking: 'time' })
+    const session = await createWorkout({ plan: [] })
+    const entry = { id: 'countdown-1', sessionId: session.id, exerciseId: plank.id, setOrder: 0, reps: 0, weight: 0, rpe: null, durationSeconds: 30 }
+    const [one, two] = await Promise.all([logSet(entry), logSet(entry)])
+    expect(two).toEqual(one)
+    expect(await db.sets.count()).toBe(1)
+  })
+
   it('rejects stale live entries but still allows explicit edits to a finished workout', async () => {
     const db = device()
     const bench = await createExercise(lift('Bench'))

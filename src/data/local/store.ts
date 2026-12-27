@@ -3,7 +3,7 @@ import { DataError } from '../unwrap'
 import { getDb, getUserId } from './context'
 import type { FitPipDB, PendingChange } from './db'
 import { emitLocalWrite } from './events'
-import { keyOf, type RowOf, type TableName } from './tables'
+import { keyOf, timeOf, type RowOf, type TableName } from './tables'
 
 /** Typed access to one of the on-device tables. */
 export function rowsOf<T extends TableName>(name: T, db: FitPipDB = getDb()): Table<RowOf<T>, string> {
@@ -61,8 +61,13 @@ async function markDelete(db: FitPipDB, table: TableName, pk: string): Promise<v
 /** Saves a row on the device and queues it for the server. `isNew` is true for a brand-new row. */
 export async function putRow<T extends TableName>(table: T, row: RowOf<T>, options: { isNew: boolean }): Promise<void> {
   const db = getDb()
+  const pk = keyOf(table, row)
+  // The later edit wins when syncing. On a phone whose clock is behind, an edit must still count as
+  // later than the copy it was made to.
+  const before = timeOf((await rowsOf(table, db).get(pk))?.updated_at)
+  if (before > timeOf(row.updated_at)) row = { ...row, updated_at: new Date(before + 1).toISOString() }
   await rowsOf(table, db).put(row)
-  await markUpsert(db, table, keyOf(table, row), options.isNew)
+  await markUpsert(db, table, pk, options.isNew)
 }
 
 export async function putRows<T extends TableName>(table: T, rows: RowOf<T>[], options: { isNew: boolean }): Promise<void> {

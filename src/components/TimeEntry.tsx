@@ -20,10 +20,11 @@ interface Props {
   color: string
   /** Keeps a running countdown through leaving the screen or the app closing (one per workout + activity). */
   timerKey?: string
-  onLog: (seconds: number) => Promise<void>
+  /** `id` belongs to the countdown: every tab showing it logs the same set, not one each. */
+  onLog: (seconds: number, id?: string) => Promise<void>
 }
 
-type Timer = { state: 'idle' } | { state: 'running'; endsAt: number; total: number } | { state: 'paused'; left: number; total: number }
+type Timer = { state: 'idle' } | { state: 'running'; endsAt: number; total: number; id?: string } | { state: 'paused'; left: number; total: number; id?: string }
 
 const IDLE: Timer = { state: 'idle' }
 
@@ -32,6 +33,7 @@ const isTimer = (value: unknown): value is Timer => {
   const t = value as Record<string, unknown>
   if (t.state === 'idle') return true
   if (typeof t.total !== 'number' || t.total <= 0) return false
+  if (t.id !== undefined && typeof t.id !== 'string') return false
   // A countdown that ended more than an hour ago is stale, not a hold to log now.
   if (t.state === 'running') return typeof t.endsAt === 'number' && Date.now() - t.endsAt < 60 * 60 * 1000
   return t.state === 'paused' && typeof t.left === 'number'
@@ -49,6 +51,7 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
   const seconds = parseDuration(text)
   const left = timer.state === 'running' ? Math.max(0, timer.endsAt - now) : timer.state === 'paused' ? timer.left : 0
   const total = timer.state === 'idle' ? 0 : timer.total
+  const id = timer.state === 'idle' ? undefined : timer.id
 
   async function log(value: number) {
     if (busy) return
@@ -56,7 +59,7 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
     setTimer(IDLE)
     setBusy(true)
     try {
-      await onLog(value)
+      await onLog(value, id)
     } finally {
       setBusy(false)
     }
@@ -88,11 +91,11 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
         </ProgressRing>
         <div className="workout-actions w-full">
           {timer.state === 'running' ? (
-            <Button onClick={() => setTimer({ state: 'paused', left: Math.max(0, timer.endsAt - Date.now()), total })}>
+            <Button onClick={() => setTimer({ state: 'paused', left: Math.max(0, timer.endsAt - Date.now()), total, id })}>
               <PauseIcon /> Pause
             </Button>
           ) : (
-            <Button onClick={() => setTimer({ state: 'running', endsAt: Date.now() + left, total })}>
+            <Button onClick={() => setTimer({ state: 'running', endsAt: Date.now() + left, total, id })}>
               <PlayIcon /> Resume
             </Button>
           )}
@@ -116,7 +119,7 @@ export function TimeEntry({ initialSeconds, noun, setNumber, color, timerKey, on
             if (seconds === null) return
             logged.current = false
             buzz(10)
-            setTimer({ state: 'running', endsAt: Date.now() + seconds * 1000, total: seconds * 1000 })
+            setTimer({ state: 'running', endsAt: Date.now() + seconds * 1000, total: seconds * 1000, id: crypto.randomUUID() })
           }}
         >
           <PlayIcon /> Start timer

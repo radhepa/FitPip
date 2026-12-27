@@ -1,7 +1,7 @@
 /**
  * What a person's avatar looks like, as option ids only: the drawing lives in components/avatar.
  * Ids are saved and shared with gym buddies, so never rename or reuse one. Add new ones at the end of a
- * list; that also changes the default of people who never saved an avatar.
+ * list.
  */
 export const AVATAR_OPTIONS = {
   shape: { block: 'Block', orb: 'Orb', tile: 'Tile', pill: 'Pill', hex: 'Hex', ridge: 'Ridge', wedge: 'Wedge', base: 'Base' },
@@ -32,9 +32,15 @@ export function hashText(text: string): number {
   return (h ^ (h >>> 16)) >>> 0
 }
 
-/** The avatar someone has before choosing one, worked out from their user id. Extras are theirs to add. */
+/**
+ * How many of each list the defaults are dealt from. Frozen: options added later must not change the avatar of
+ * people who never picked one, or draw it differently in two versions of the app. Extras are theirs to add.
+ */
+const DEALT: Record<AvatarPart, number> = { shape: 8, color: 12, eyes: 7, design: 8, extra: 1 }
+
+/** The avatar someone has before choosing one, worked out from their user id. */
 export const defaultAvatar = (seed: string): AvatarConfig =>
-  build((part, ids) => (part === 'extra' ? 'none' : ids[hashText(`${part}:${seed}`) % ids.length]))
+  build((part, ids) => ids[hashText(`${part}:${seed}`) % DEALT[part]])
 
 /** Any combination, for Shuffle. */
 export const randomAvatar = (): AvatarConfig => build((_, ids) => ids[Math.floor(Math.random() * ids.length)])

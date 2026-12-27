@@ -17,7 +17,7 @@ export function AvatarEditor({ onClose }: { onClose: () => void }) {
   const seed = session?.user.id ?? ''
   const [look, setLook] = useState(() => avatar ?? defaultAvatar(seed))
   // On a short phone the options need the room more.
-  const [previewSize] = useState(() => (window.innerHeight < 720 ? 116 : 168))
+  const [previewSize] = useState(() => (window.innerHeight < 720 ? 96 : 168))
   const [part, setPart] = useState<AvatarPart>('shape')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)

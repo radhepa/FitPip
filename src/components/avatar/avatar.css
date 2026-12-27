@@ -19,7 +19,7 @@
 .avatar[data-paused] * { animation-play-state: paused !important; }
 
 /* Editor. */
-.avatar-stage { position: relative; display: grid; place-items: center; border: 1px solid var(--card-border); border-radius: 1.25rem; padding: .75rem; background: var(--grad-hero); }
+.avatar-stage { position: relative; display: grid; place-items: center; border: 1px solid var(--card-border); border-radius: 1.25rem; padding: .5rem; background: var(--grad-hero); }
 .avatar-tabs button { padding: 0; min-height: 2.75rem; }
 .avatar-option {
   display: grid;

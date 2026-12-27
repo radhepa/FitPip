@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createExercise, deleteExercise, listExercises, updateExercise } from '../exercises'
 import { setActiveDbForTests } from '../local/context'
@@ -61,6 +62,25 @@ describe('food diary', () => {
     name: 'Test, food', brand: null, serving: 'portion', servings: 1.5, kcal: 100, protein: 2.5, carbs: null, fat: 0,
     source: 'custom', external_id: null, meal: 'lunch', eaten_on: '2026-03-01',
   }
+
+  it('upgrades a version 1 device in place and pulls older food without resetting workout cursors', async () => {
+    const db = newDevice()
+    const legacy = new Dexie(db.name)
+    legacy.version(1).stores({
+      exercises: 'id, name', sessions: 'id, started_at, template_id', sets: 'id, session_id, exercise_id',
+      templates: 'id', template_exercises: 'id, template_id, exercise_id', week_plan_items: 'id, weekday, template_id, exercise_id',
+      body_weights: 'id, measured_on', user_settings: 'user_id', pending: 'key, table, op', meta: 'key',
+    })
+    const cursor = '2026-03-01T00:00:00.000Z'
+    await legacy.table('meta').bulkPut([{ key: 'initialSyncDone', value: true }, { key: 'cursor:sessions', value: cursor }])
+    await legacy.table('sessions').put({ id: 'old' })
+    legacy.close()
+    server.seed('food_entries', { ...input, id: 'other-device' })
+    await sync(db)
+    expect(await db.sessions.get('old')).toBeDefined()
+    expect((await db.meta.get('cursor:sessions'))?.value).toBe(cursor)
+    expect(await listFoodDay(input.eaten_on)).toHaveLength(1)
+  })
 
   it('leaves unchosen columns out and remembers the goal when switching off', async () => {
     const db = newDevice()

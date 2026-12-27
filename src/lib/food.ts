@@ -24,6 +24,14 @@ export function foodTotals(entries: (Food & { servings: number })[]) {
 
 export const rounded = (value: number) => Math.round(value).toLocaleString()
 
+export function portionLabel(food: Food, servings = 1) {
+  if (servings === 1) return food.serving
+  if (food.serving === '100 g' || food.serving === '100 ml') {
+    return `${Number((servings * 100).toFixed(4))} ${food.serving.slice(4)}`
+  }
+  return `${servings} × ${food.serving}`
+}
+
 /** Use the last portion logged for each distinct food. Sorting is stable, so ties favour recent foods. */
 export function savedFoods(entries: FoodEntry[]) {
   const seen = new Map<string, { food: FoodEntry; count: number }>()

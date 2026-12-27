@@ -21,7 +21,7 @@ export const MAX_DISPLAY_NAME = 40
 /**
  * Leave new columns out until set so existing preferences can sync before a migration.
  */
-const OPTIONAL_COLUMNS = ['compare_sex', 'display_name', 'calorie_tracking', 'calorie_goal'] as const
+const PROFILE_COLUMNS = ['compare_sex', 'display_name'] as const
 
 export async function getSettings(): Promise<UserSettings> {
   const row = await rowsOf('user_settings').get(getUserId())
@@ -46,8 +46,11 @@ async function save(patch: Partial<UserSettings>): Promise<void> {
     const existing = await rowsOf('user_settings').get(userId)
     const now = nowIso()
     const row: StoredSettings = { ...DEFAULT_SETTINGS, user_id: userId, created_at: existing?.created_at ?? now, ...existing, ...patch, updated_at: now }
-    for (const column of OPTIONAL_COLUMNS) {
-      if (row[column] === null && existing?.[column] == null && !(column in patch)) delete (row as Partial<StoredSettings>)[column]
+    for (const column of PROFILE_COLUMNS) {
+      if (row[column] === null && !(existing && column in existing) && !(column in patch)) delete (row as Partial<StoredSettings>)[column]
+    }
+    for (const column of ['calorie_tracking', 'calorie_goal'] as const) {
+      if (row[column] === null) delete (row as Partial<StoredSettings>)[column]
     }
     await putRow('user_settings', row, { isNew: !existing })
   })

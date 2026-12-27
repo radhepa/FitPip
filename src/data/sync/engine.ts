@@ -251,7 +251,7 @@ async function push(db: FitPipDB, remote: Remote, outcome: SyncOutcome, foodAvai
       entries.filter((entry) => payloads.has(entry.key)),
       async (batch) => {
         const rows = batch.map((entry) => payloads.get(entry.key)!)
-        if (table !== 'user_settings' || !rows[0].calorie_tracking) return remote.upsert(table, rows)
+        if (table !== 'user_settings' || (!rows[0].calorie_tracking && rows[0].calorie_goal == null)) return remote.upsert(table, rows)
         if (foodAvailable) {
           try {
             return await remote.upsert(table, rows)

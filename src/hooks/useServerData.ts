@@ -22,7 +22,8 @@ async function reach<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await Promise.race([call(), giveUp])
   } catch (e) {
-    if (e instanceof DataError && (e.code === '42501' || e.code?.startsWith('PGRST30'))) throw new Error('Your sign-in expired. Sign in again to see your buddies.')
+    // The group functions raise everything as P0001, so a missing sign-in is told apart by its words.
+    if (e instanceof DataError && (e.code === '42501' || e.code?.startsWith('PGRST30') || /^sign in to/i.test(e.message))) throw new Error('Your sign-in expired. Sign in again to see your buddies.')
     if (e instanceof Error && /failed to fetch|networkerror|load failed/i.test(e.message)) throw new Error("Can't reach the server. Check your connection and try again.")
     throw e
   } finally {

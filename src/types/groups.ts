@@ -37,6 +37,8 @@ export interface GroupDay {
 export interface GroupMember {
   user_id: string
   name: string
+  /** Their avatar as stored; read it with parseAvatar. */
+  avatar: unknown
   is_owner: boolean
   is_me: boolean
   /** False until they have posted a schedule and chosen a punishment. */
